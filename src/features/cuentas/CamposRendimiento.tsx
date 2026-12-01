@@ -5,20 +5,23 @@
 //   - Corriente, ahorro u otra: interruptor "Cuenta remunerada" y su TAE. Si
 //     está activado, la app suma cada día los intereses al saldo (como Revolut).
 //   - Inversión: rentabilidad anual esperada, solo para calcular la previsión.
-//   - En ambos casos, una aportación mensual opcional para la previsión.
+//   - En ambos casos, una aportación mensual opcional para la previsión y el
+//     interruptor "Descontar IRPF" para que la previsión muestre lo que queda
+//     después de pagar el impuesto sobre lo ganado.
 //   - Efectivo: no muestra nada (el dinero en mano no da intereses).
 // =============================================================================
 
-// Componentes básicos de React Native (Switch es el interruptor sí/no).
-import { StyleSheet, Switch, Text, View } from 'react-native';
+// Componente de texto de React Native.
+import { Text } from 'react-native';
 
 // Componentes compartidos.
 import { CampoTexto } from '@/compartido/componentes/CampoTexto';
+import { Interruptor } from '@/compartido/componentes/Interruptor';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de importes y símbolo de la moneda.
 import { parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { colores, espacio, estilosTexto } from '@/compartido/tema';
+import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Datos de la app (moneda elegida).
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -43,6 +46,8 @@ interface Props {
   aportacion: string; // Aportación mensual escrita.
   onAportacion: (texto: string) => void; // Cambia la aportación.
   errorAportacion: string | null; // Error de la aportación (si lo hay).
+  irpf: boolean; // ¿Se descuenta el IRPF en la previsión?
+  onIrpf: (valor: boolean) => void; // Cambia el interruptor del IRPF.
 }
 
 // ¿Este tipo de cuenta puede ser remunerada? (todas menos inversión y efectivo).
@@ -53,6 +58,10 @@ export function admiteTae(tipo: TipoCuenta): boolean {
 
 // Componente CamposRendimiento.
 export function CamposRendimiento(props: Props) {
+  // Textos del modo actual.
+  const { texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Moneda elegida (para el símbolo del campo de aportación).
   const moneda = useAlmacen((estado) => estado.moneda);
   // Función para mostrar importes.
@@ -70,6 +79,15 @@ export function CamposRendimiento(props: Props) {
       ayuda="Dinero que añades a esta cuenta cada mes. Solo se usa para la previsión."
     />
   );
+  // Interruptor del IRPF, común a las dos secciones.
+  const interruptorIrpf = (
+    <Interruptor
+      titulo="Descontar IRPF"
+      descripcion="La previsión restará el impuesto que pagarías por lo ganado (19 % hasta 6.000 €, luego por tramos)."
+      valor={props.irpf}
+      onCambiar={props.onIrpf}
+    />
+  );
 
   // Cuentas de inversión: rentabilidad esperada y aportación.
   if (props.tipo === 'inversion') {
@@ -77,7 +95,7 @@ export function CamposRendimiento(props: Props) {
     return (
       <Tarjeta titulo="Previsión de la inversión">
         {/* Explicación. */}
-        <Text style={estilosTexto.secundario}>
+        <Text style={texto.secundario}>
           Con estos datos verás cuánto podría valer esta inversión dentro de 3, 6 y 12 meses. No cambian el saldo: el
           valor real lo actualizas tú cuando quieras.
         </Text>
@@ -94,6 +112,8 @@ export function CamposRendimiento(props: Props) {
         />
         {/* Aportación mensual. */}
         {campoAportacion}
+        {/* IRPF. */}
+        {interruptorIrpf}
       </Tarjeta>
     );
   }
@@ -109,23 +129,13 @@ export function CamposRendimiento(props: Props) {
   // Cuentas corriente, de ahorro u otras: cuenta remunerada.
   return (
     <Tarjeta titulo="Cuenta remunerada">
-      {/* Fila con el texto y el interruptor. */}
-      <View style={estilos.fila}>
-        {/* Textos. */}
-        <View style={estilos.flexible}>
-          {/* Pregunta. */}
-          <Text style={estilosTexto.normal}>Esta cuenta da intereses</Text>
-          {/* Explicación. */}
-          <Text style={estilosTexto.secundario}>Como la de Revolut: los intereses se suman al saldo cada día.</Text>
-        </View>
-        {/* Interruptor sí/no. */}
-        <Switch
-          value={props.remunerada} // Valor actual.
-          onValueChange={props.onRemunerada} // Al cambiarlo.
-          trackColor={{ true: colores.primario, false: colores.borde }} // Color del fondo (encendido/apagado).
-          accessibilityLabel="Esta cuenta da intereses" // Descripción para lectores de pantalla.
-        />
-      </View>
+      {/* Interruptor sí/no con su explicación. */}
+      <Interruptor
+        titulo="Esta cuenta da intereses"
+        descripcion="Como la de Revolut: los intereses se suman al saldo cada día."
+        valor={props.remunerada}
+        onCambiar={props.onRemunerada}
+      />
       {/* Si está activado, pedimos la TAE y la aportación. */}
       {props.remunerada ? (
         <>
@@ -142,24 +152,22 @@ export function CamposRendimiento(props: Props) {
           />
           {/* Estimación de lo que se gana con el saldo actual. */}
           {alMes > 0 ? (
-            <Text style={[estilosTexto.normal, estilos.estimacion]}>
+            <Text style={[texto.normal, estilos.estimacion]}>
               Con este saldo ganarás unos {dinero(alMes)} al mes ({dinero(props.saldo * ((taeNumero as number) / 100))} al año).
             </Text>
           ) : null}
           {/* Aportación mensual. */}
           {campoAportacion}
+          {/* IRPF. */}
+          {interruptorIrpf}
         </>
       ) : null}
     </Tarjeta>
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
-  // Fila del interruptor.
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
-  // Elemento que ocupa el espacio sobrante.
-  flexible: { flex: 1, gap: 2 },
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Texto de la estimación en verde.
-  estimacion: { color: colores.ingreso },
-});
+  estimacion: { color: c.ingreso, paddingVertical: espacio.xs },
+}));

@@ -6,7 +6,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
@@ -15,19 +15,24 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
 import { formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
-import { colores, espacio, estilosTexto, radio, tipografia } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Tipos del cálculo.
 import type { EstadoMes, ResumenMes } from './capacidad';
 
-// Aspecto de cada estado: texto de la etiqueta, color e icono.
-const ASPECTO: Record<EstadoMes, { texto: string; color: string; fondo: string; icono: NombreIcono }> = {
-  'sin-ingresos': { texto: 'Sin datos', color: colores.textoSecundario, fondo: colores.fondo, icono: 'help-circle' }, // Sin ingresos.
-  bien: { texto: 'Vas bien', color: colores.ingreso, fondo: colores.primarioSuave, icono: 'happy-outline' }, // Bien.
-  justo: { texto: 'Vas justo', color: colores.aviso, fondo: colores.avisoSuave, icono: 'warning-outline' }, // Justo.
-  excedido: { texto: 'Te has pasado', color: colores.gasto, fondo: colores.gastoSuave, icono: 'alert-circle-outline' }, // Excedido.
-};
+// Aspecto de cada estado (texto de la etiqueta, color, fondo e icono) con los colores del modo actual.
+// Se exporta porque la página de Inicio también lo usa.
+export function aspectoEstado(estado: EstadoMes, c: Colores): { texto: string; color: string; fondo: string; icono: NombreIcono } {
+  // Sin ingresos: gris.
+  if (estado === 'sin-ingresos') return { texto: 'Sin datos', color: c.textoSecundario, fondo: c.tarjetaSuave, icono: 'help-circle' };
+  // Bien: verde.
+  if (estado === 'bien') return { texto: 'Vas bien', color: c.ingreso, fondo: c.ingresoSuave, icono: 'happy-outline' };
+  // Justo: naranja.
+  if (estado === 'justo') return { texto: 'Vas justo', color: c.aviso, fondo: c.avisoSuave, icono: 'warning-outline' };
+  // Excedido: rojo.
+  return { texto: 'Te has pasado', color: c.gasto, fondo: c.gastoSuave, icono: 'alert-circle-outline' };
+}
 
 // Propiedades de la tarjeta.
 interface Props {
@@ -39,8 +44,12 @@ interface Props {
 export function TarjetaCapacidad({ resumen, media }: Props) {
   // Función para mostrar importes.
   const dinero = useMoneda();
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Aspecto según el estado del mes.
-  const aspecto = ASPECTO[resumen.estado];
+  const aspecto = aspectoEstado(resumen.estado, colores);
   // ¿Queda dinero (o justo cero)?
   const quedaDinero = resumen.disponible >= 0;
   // ¿El mes ya ha terminado?
@@ -51,6 +60,7 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
     // Tarjeta con título y etiqueta de estado a la derecha.
     <Tarjeta
       titulo="Capacidad de gasto"
+      icono="wallet-outline"
       derecha={
         // Etiqueta de color con icono y texto del estado.
         <View style={[estilos.etiqueta, { backgroundColor: aspecto.fondo }]}>
@@ -60,15 +70,15 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
       }
     >
       {/* Texto pequeño encima de la cifra. */}
-      <Text style={estilosTexto.secundario}>
+      <Text style={texto.secundario}>
         {mesPasado ? (quedaDinero ? 'Te sobró del día a día' : 'Te pasaste en') : quedaDinero ? 'Te queda para gastar' : 'Te has pasado en'}
       </Text>
       {/* Cifra grande: lo disponible (en positivo), coloreada según el estado. */}
-      <Text style={[estilosTexto.cifra, { color: quedaDinero ? colores.texto : colores.gasto }]}>
+      <Text style={[texto.cifra, { color: quedaDinero ? colores.texto : colores.gasto }]}>
         {dinero(Math.abs(resumen.disponible))}
       </Text>
       {/* De cuánto era la capacidad total. */}
-      <Text style={estilosTexto.secundario}>
+      <Text style={texto.secundario}>
         de {dinero(resumen.capacidadGastoVariable)} para gastos del día a día este mes
       </Text>
       {/* Barra con la parte ya gastada. */}
@@ -76,9 +86,9 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
       {/* Fila con lo gastado y el porcentaje. */}
       <View style={estilos.fila}>
         {/* Gastado. */}
-        <Text style={estilosTexto.secundario}>Gastado: {dinero(resumen.gastosVariables)}</Text>
+        <Text style={texto.secundario}>Gastado: {dinero(resumen.gastosVariables)}</Text>
         {/* Porcentaje consumido. */}
-        <Text style={estilosTexto.secundario}>{formatearPorcentaje(resumen.proporcionConsumida)}</Text>
+        <Text style={texto.secundario}>{formatearPorcentaje(resumen.proporcionConsumida)}</Text>
       </View>
 
       {/* Consejo diario: solo si quedan días y dinero. */}
@@ -116,20 +126,24 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
 }
 
 // Pequeño componente para cada consejo: icono + texto.
-function Consejo({ icono, color = colores.textoSecundario, children }: { icono: NombreIcono; color?: string; children: React.ReactNode }) {
+function Consejo({ icono, color, children }: { icono: NombreIcono; color?: string; children: React.ReactNode }) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos la fila del consejo.
   return (
     <View style={estilos.consejo}>
       {/* Icono. */}
-      <Icono nombre={icono} tamano={18} color={color} />
-      {/* Texto del consejo. */}
-      <Text style={[estilosTexto.normal, estilos.flexible, color !== colores.textoSecundario && { color }]}>{children}</Text>
+      <Icono nombre={icono} tamano={18} color={color ?? colores.textoSecundario} />
+      {/* Texto del consejo (en el color indicado, si lo hay). */}
+      <Text style={[texto.normal, estilos.flexible, color ? { color } : null]}>{children}</Text>
     </View>
   );
 }
 
-// Estilos de la tarjeta.
-const estilos = StyleSheet.create({
+// Estilos de la tarjeta (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos(() => ({
   // Etiqueta de estado tipo "píldora".
   etiqueta: {
     flexDirection: 'row', // Icono y texto en fila.
@@ -149,4 +163,4 @@ const estilos = StyleSheet.create({
   flexible: { flex: 1 },
   // Texto en negrita.
   negrita: { fontWeight: '700' },
-});
+}));

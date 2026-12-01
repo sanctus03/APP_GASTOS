@@ -1,0 +1,76 @@
+// =============================================================================
+// PRUEBAS DE LOS CÁLCULOS DE MOVIMIENTOS
+// -----------------------------------------------------------------------------
+// Comprueban que los gastos se reparten bien entre las categorías del gráfico
+// de quesitos.
+// =============================================================================
+
+// Funciones a probar.
+import { ID_OTRAS, quesitosPorCategoria, totalesPorCategoria } from './calculos';
+// Tipo de los movimientos.
+import type { Movimiento } from './tipos';
+
+// Crea un gasto de prueba con la categoría y el importe indicados.
+function gasto(categoriaId: string, importe: number): Movimiento {
+  // Devolvemos un movimiento con datos mínimos.
+  return {
+    id: `${categoriaId}-${importe}`, // Id inventado.
+    tipo: 'gasto', // Es un gasto.
+    importe, // Importe.
+    fecha: '2026-12-01', // Fecha cualquiera.
+    categoriaId, // Categoría.
+    cuentaId: null, // Sin cuenta.
+    nota: '', // Sin nota.
+    recurrenteId: null, // Gasto del día a día.
+  };
+}
+
+// Pruebas de los totales por categoría.
+describe('totalesPorCategoria', () => {
+  // Suma por categoría y ordena de mayor a menor.
+  test('suma cada categoría y ordena de mayor a menor', () => {
+    // Dos compras de supermercado y una cena.
+    const totales = totalesPorCategoria([gasto('supermercado', 30), gasto('restaurantes', 50), gasto('supermercado', 40)]);
+    // Supermercado (70) va primero y restaurantes (50) después.
+    expect(totales.map((t) => [t.categoriaId, t.total])).toEqual([
+      ['supermercado', 70],
+      ['restaurantes', 50],
+    ]);
+    // Las proporciones suman 1.
+    expect(totales[0].proporcion + totales[1].proporcion).toBeCloseTo(1);
+  });
+});
+
+// Pruebas de los quesitos.
+describe('quesitosPorCategoria', () => {
+  // Si caben, cada categoría es un quesito.
+  test('una categoría por quesito si caben', () => {
+    // Tres categorías con un máximo de 6.
+    const quesitos = quesitosPorCategoria([gasto('ocio', 10), gasto('ropa', 20), gasto('salud', 30)]);
+    // Tres quesitos, ninguno es "Otras".
+    expect(quesitos.map((q) => q.id)).toEqual(['salud', 'ropa', 'ocio']);
+  });
+
+  // Si no caben, las pequeñas se juntan en "Otras categorías".
+  test('junta las categorías pequeñas en "Otras"', () => {
+    // Cinco categorías con un máximo de 3 quesitos.
+    const quesitos = quesitosPorCategoria(
+      [gasto('vivienda', 500), gasto('supermercado', 200), gasto('ocio', 50), gasto('ropa', 30), gasto('salud', 20)],
+      3,
+    );
+    // Dos categorías solas y una "Otras".
+    expect(quesitos.map((q) => q.id)).toEqual(['vivienda', 'supermercado', ID_OTRAS]);
+    // "Otras" suma 50 + 30 + 20 = 100.
+    expect(quesitos[2].total).toBe(100);
+    // Y recuerda qué categorías incluye.
+    expect(quesitos[2].categoriaIds).toEqual(['ocio', 'ropa', 'salud']);
+    // Las proporciones de todos los quesitos suman 1.
+    expect(quesitos.reduce((suma, q) => suma + q.proporcion, 0)).toBeCloseTo(1);
+  });
+
+  // Sin gastos no hay quesitos.
+  test('sin gastos no hay quesitos', () => {
+    // Lista vacía.
+    expect(quesitosPorCategoria([])).toEqual([]);
+  });
+});

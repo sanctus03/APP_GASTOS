@@ -14,7 +14,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 // useState guarda lo que el usuario va escribiendo.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -26,7 +26,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Funciones de formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { colores, espacio, estilosTexto, radio } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 // Utilidades: crear ids y pedir confirmación.
 import { confirmar, crearId } from '@/compartido/utilidades';
 // Fechas: hoy y sumar días.
@@ -42,6 +42,10 @@ import { COLORES_CUENTA, TIPOS_CUENTA, type TipoCuenta } from './tipos';
 
 // Componente del formulario.
 export default function FormularioCuenta() {
+  // Colores y textos del modo actual (claro u oscuro).
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Leemos el parámetro "id" de la ruta ('nueva' o el id de la cuenta).
   const { id } = useLocalSearchParams<{ id: string }>();
   // Lista de cuentas.
@@ -71,6 +75,8 @@ export default function FormularioCuenta() {
   );
   // Aportación mensual para la previsión (como texto).
   const [aportacion, setAportacion] = useState(existente?.aportacionMensual ? importeATexto(existente.aportacionMensual) : '');
+  // ¿Se descuenta el IRPF en la previsión?
+  const [irpf, setIrpf] = useState(existente?.irpf === true);
   // Indica si el usuario ya intentó guardar (para mostrar errores solo a partir de entonces).
   const [intentado, setIntentado] = useState(false);
 
@@ -131,6 +137,7 @@ export default function FormularioCuenta() {
       restoIntereses: usaTae && yaRemunerada ? (existente?.restoIntereses ?? 0) : 0,
       rentabilidadEsperada: usaRentabilidad ? rentabilidadNumero : null, // Rentabilidad esperada (inversión).
       aportacionMensual: usaAportacion ? aportacionNumero : null, // Aportación mensual.
+      irpf: usaAportacion ? irpf : false, // IRPF (solo en remuneradas e inversión).
     });
     // Cerramos el formulario y volvemos a la pantalla anterior.
     router.back();
@@ -221,6 +228,8 @@ export default function FormularioCuenta() {
         aportacion={aportacion}
         onAportacion={setAportacion}
         errorAportacion={intentado ? errorAportacion : null}
+        irpf={irpf}
+        onIrpf={setIrpf}
       />
       {/* Botón de guardar. */}
       <Boton titulo="Guardar" icono="checkmark" onPress={guardar} />
@@ -231,7 +240,7 @@ export default function FormularioCuenta() {
         {/* Icono de candado. */}
         <Icono nombre="lock-closed-outline" tamano={16} color={colores.textoSecundario} />
         {/* Texto de la nota. */}
-        <Text style={[estilosTexto.secundario, estilos.flexible]}>
+        <Text style={[texto.secundario, estilos.flexible]}>
           Tus datos se guardan solo en este dispositivo. La app nunca te pedirá las claves de tu banco.
         </Text>
       </View>
@@ -239,8 +248,8 @@ export default function FormularioCuenta() {
   );
 }
 
-// Estilos del formulario.
-const estilos = StyleSheet.create({
+// Estilos del formulario (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Fila de círculos de color.
   colores: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
   // Círculo de color.
@@ -249,4 +258,4 @@ const estilos = StyleSheet.create({
   nota: { flexDirection: 'row', gap: espacio.s, alignItems: 'flex-start' },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
-});
+}));

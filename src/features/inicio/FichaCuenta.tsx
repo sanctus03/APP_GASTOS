@@ -4,11 +4,12 @@
 //   - FichaCuenta: un recuadro por cuenta con su icono, nombre, banco, saldo y
 //     una barra con la parte del dinero total que tiene. Al tocarla se edita.
 //   - FichaNuevaCuenta: recuadro con borde discontinuo para añadir una cuenta.
-// Se colocan en una cuadrícula de dos columnas en la página de Inicio.
+// Se colocan en una fila que se desliza de lado en la página de Inicio, así
+// que todas tienen el mismo ancho (ANCHO_FICHA).
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
@@ -16,7 +17,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Formato de porcentajes e importes.
 import { formatearPorcentaje, importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { colores, espacio, estilosTexto, radio } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, sombraSuave, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
 // Saber si una cuenta da intereses.
@@ -25,6 +26,9 @@ import { esRemunerada } from '@/features/cuentas/intereses';
 import { infoTipoCuenta } from '@/features/cuentas/tipos';
 // Tipo de cada trozo del reparto.
 import type { PorcionCuenta } from './calculos';
+
+// Ancho de cada ficha en píxeles (la fila deslizable lo usa para "encajar" las fichas).
+export const ANCHO_FICHA = 176;
 
 // -----------------------------------------------------------------------------
 // FichaCuenta
@@ -37,6 +41,10 @@ interface PropsFicha {
 
 // Recuadro con la información de una cuenta.
 export function FichaCuenta({ porcion, onPress }: PropsFicha) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Separamos la cuenta y su proporción.
   const { cuenta, proporcion } = porcion;
   // Función para mostrar importes.
@@ -71,30 +79,35 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
           <Icono nombre={tipo.icono} color={cuenta.color} tamano={20} />
         </View>
         {/* Porcentaje del dinero total. */}
-        <Text style={estilosTexto.secundario}>{formatearPorcentaje(proporcion)}</Text>
+        <Text style={[texto.secundario, estilos.porcentaje]}>{formatearPorcentaje(proporcion)}</Text>
       </View>
       {/* Nombre de la cuenta (una línea, con "..." si es largo). */}
       <Text style={estilos.nombre} numberOfLines={1}>
         {cuenta.nombre}
       </Text>
       {/* Tipo y banco. */}
-      <Text style={estilosTexto.secundario} numberOfLines={1}>
+      <Text style={[texto.secundario, estilos.subtitulo]} numberOfLines={1}>
         {subtitulo}
       </Text>
-      {/* Etiqueta de rendimiento (si la hay). */}
+      {/* Saldo grande; en rojo si es negativo. */}
+      <Text style={[estilos.saldo, cuenta.saldo < 0 && { color: colores.gasto }]} numberOfLines={1} adjustsFontSizeToFit>
+        {dinero(cuenta.saldo)}
+      </Text>
+      {/* Etiqueta de rendimiento (si la hay); si no, un hueco del mismo alto para que las fichas igualen. */}
       {rendimiento ? (
         // Pastilla verde con icono.
         <View style={estilos.etiquetaRendimiento}>
           {/* Icono de crecimiento. */}
           <Icono nombre="trending-up" color={colores.ingreso} tamano={12} />
           {/* Texto. */}
-          <Text style={estilos.textoRendimiento}>{rendimiento}</Text>
+          <Text style={estilos.textoRendimiento} numberOfLines={1}>
+            {rendimiento}
+            {cuenta.irpf ? ' · IRPF' : ''}
+          </Text>
         </View>
-      ) : null}
-      {/* Saldo grande; en rojo si es negativo. */}
-      <Text style={[estilos.saldo, cuenta.saldo < 0 && { color: colores.gasto }]} numberOfLines={1} adjustsFontSizeToFit>
-        {dinero(cuenta.saldo)}
-      </Text>
+      ) : (
+        <View style={estilos.huecoRendimiento} />
+      )}
       {/* Barra con la parte del total, en el color de la cuenta. */}
       <BarraProgreso proporcion={proporcion} color={cuenta.color} alto={6} />
     </Pressable>
@@ -106,6 +119,10 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
 // -----------------------------------------------------------------------------
 // Recuadro para añadir una cuenta nueva.
 export function FichaNuevaCuenta({ onPress }: { onPress: () => void }) {
+  // Colores del modo actual.
+  const { colores } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Dibujamos la ficha.
   return (
     // Recuadro pulsable con borde discontinuo.
@@ -121,61 +138,72 @@ export function FichaNuevaCuenta({ onPress }: { onPress: () => void }) {
         <Icono nombre="add" color={colores.primario} tamano={24} />
       </View>
       {/* Texto. */}
-      <Text style={[estilos.nombre, { color: colores.primario }]}>Añadir cuenta</Text>
+      <Text style={[estilos.nombre, estilos.textoNueva, { color: colores.primario }]}>Añadir cuenta</Text>
     </Pressable>
   );
 }
 
-// Estilos de las fichas.
-const estilos = StyleSheet.create({
-  // Recuadro base: ocupa casi media fila para que quepan dos por fila.
+// Estilos de las fichas (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
+  // Recuadro base con ancho fijo (todas iguales en la fila deslizable).
   ficha: {
-    flexBasis: '46%', // Algo menos de la mitad (el resto es la separación).
-    flexGrow: 1, // Crece para rellenar la fila.
-    backgroundColor: colores.tarjeta, // Fondo blanco.
+    width: ANCHO_FICHA, // Ancho fijo.
+    backgroundColor: c.tarjeta, // Fondo de tarjeta.
     borderRadius: radio.l, // Esquinas redondeadas.
     borderWidth: 1, // Borde fino...
-    borderColor: colores.borde, // ...gris claro.
+    borderColor: c.borde, // ...del color de borde.
     padding: espacio.l, // Relleno interior.
     paddingTop: espacio.l + 4, // Algo más arriba para dejar sitio a la franja de color.
     gap: espacio.xs, // Separación entre elementos.
     overflow: 'hidden', // Recorta la franja de color con las esquinas redondeadas.
+    ...sombraSuave(c), // Sombra suave (solo en modo claro).
   },
   // Franja de color pegada arriba, de lado a lado.
-  franja: { position: 'absolute', top: 0, left: 0, right: 0, height: 5 },
+  franja: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },
   // Opacidad al pulsar.
-  pulsada: { opacity: 0.7 },
+  pulsada: { opacity: 0.75 },
   // Fila del icono y el porcentaje.
   filaSuperior: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: espacio.xs },
   // Círculo del icono.
   circulo: { width: 40, height: 40, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Porcentaje del total, en negrita suave.
+  porcentaje: { fontWeight: '700' },
   // Nombre de la cuenta en seminegrita.
-  nombre: { fontSize: 15, fontWeight: '600', color: colores.texto },
+  nombre: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
+  // Subtítulo (tipo y banco), algo más pequeño.
+  subtitulo: { fontSize: tipografia.pequeno },
   // Saldo grande y en negrita.
-  saldo: { fontSize: 20, fontWeight: '800', color: colores.texto, marginTop: espacio.xs, marginBottom: espacio.xs },
+  saldo: { fontSize: 21, fontWeight: '800', color: c.texto, marginTop: espacio.s, letterSpacing: -0.3 },
   // Pastilla de rendimiento: verde claro, ajustada a su contenido.
   etiquetaRendimiento: {
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     alignSelf: 'flex-start', // Solo ocupa lo que necesita.
     gap: 4, // Separación.
-    backgroundColor: '#E8F5EC', // Verde muy claro.
+    backgroundColor: c.ingresoSuave, // Verde muy suave.
     borderRadius: radio.total, // Forma de píldora.
     paddingVertical: 2, // Relleno vertical.
     paddingHorizontal: espacio.s, // Relleno horizontal.
-    marginTop: 2, // Separación con el subtítulo.
+    marginBottom: espacio.xs, // Separación con la barra.
+    maxWidth: '100%', // Nunca más ancha que la ficha.
   },
+  // Hueco del mismo alto que la pastilla (para cuentas sin rendimiento).
+  huecoRendimiento: { height: 20, marginBottom: espacio.xs },
   // Texto de la pastilla de rendimiento.
-  textoRendimiento: { color: colores.ingreso, fontSize: 12, fontWeight: '700' },
-  // Ficha de "añadir": borde discontinuo verde, sin fondo y con el contenido centrado.
+  textoRendimiento: { color: c.ingreso, fontSize: 12, fontWeight: '700', flexShrink: 1 },
+  // Ficha de "añadir": borde discontinuo, sin fondo y con el contenido centrado.
   nueva: {
+    width: 132, // Más estrecha que una ficha normal.
     borderStyle: 'dashed', // Borde discontinuo.
-    borderColor: colores.primario, // Verde.
+    borderColor: c.primario, // Color principal.
     paddingTop: espacio.l, // Sin hueco extra arriba (esta ficha no tiene franja).
     backgroundColor: 'transparent', // Sin fondo.
     alignItems: 'center', // Centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
-    minHeight: 110, // Alto mínimo (si comparte fila, se iguala con la ficha de al lado).
     gap: espacio.s, // Separación entre icono y texto.
+    shadowOpacity: 0, // Sin sombra.
+    elevation: 0, // Sin sombra en Android.
   },
-});
+  // Texto "Añadir cuenta" centrado.
+  textoNueva: { textAlign: 'center' },
+}));

@@ -1,30 +1,32 @@
 // =============================================================================
 // NAVEGACIÓN PRINCIPAL (RAÍZ DE LA APP)
 // -----------------------------------------------------------------------------
-// Este es el primer componente que se dibuja. Hace cuatro cosas:
+// Este es el primer componente que se dibuja. Hace cinco cosas:
 //   1. Mantiene la pantalla de carga (splash) hasta que se leen los datos.
 //   2. Suma los intereses diarios de las cuentas remuneradas al abrir la app
 //      (y cada vez que vuelve a primer plano).
-//   3. Define una "pila" (Stack) de pantallas: las pestañas son la base y los
+//   3. Aplica el modo claro u oscuro a toda la navegación (cabeceras, fondos y
+//      barra de estado del móvil).
+//   4. Define una "pila" (Stack) de pantallas: las pestañas son la base y los
 //      formularios se abren encima como ventanas (modales).
-//   4. Aplica los colores comunes de las cabeceras.
+//   5. En la web, pinta el fondo de la página con el color del modo elegido.
 // =============================================================================
 
-// Stack es el navegador de pantallas apiladas de Expo Router.
-import { Stack } from 'expo-router';
+// Stack es el navegador de pantallas apiladas; ThemeProvider y los temas de navegación dan color a todo.
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 // SplashScreen controla la pantalla de carga inicial.
 import * as SplashScreen from 'expo-splash-screen';
 // StatusBar controla la barra de estado del móvil (hora, batería...).
 import { StatusBar } from 'expo-status-bar';
-// useEffect ejecuta código cuando cambian ciertos valores.
-import { useEffect } from 'react';
-// AppState avisa cuando la app pasa a primer plano o a segundo plano.
-import { AppState } from 'react-native';
+// useEffect ejecuta código cuando cambian ciertos valores; useMemo guarda cálculos.
+import { useEffect, useMemo } from 'react';
+// AppState avisa cuando la app pasa a primer plano; Platform dice si estamos en la web.
+import { AppState, Platform } from 'react-native';
 
 // Fecha de hoy.
 import { hoyTexto } from '@/compartido/fechas';
-// Colores del tema.
-import { colores } from '@/compartido/tema';
+// Tema (modo claro u oscuro).
+import { useTema } from '@/compartido/tema';
 // Almacén de datos y hook que avisa cuando los datos guardados ya se han cargado.
 import { useAlmacen, useDatosCargados } from '@/datos/almacen';
 
@@ -35,12 +37,42 @@ SplashScreen.preventAutoHideAsync();
 export default function LayoutRaiz() {
   // ¿Se han cargado ya los datos del dispositivo?
   const cargados = useDatosCargados();
+  // Colores del modo actual y si es oscuro.
+  const { colores, oscuro } = useTema();
+
+  // Tema de la navegación con nuestros colores (fondos de pantalla, cabeceras y bordes).
+  const temaNavegacion = useMemo(() => {
+    // Partimos del tema oscuro o claro de la navegación.
+    const base = oscuro ? DarkTheme : DefaultTheme;
+    // Sustituimos sus colores por los nuestros.
+    return {
+      ...base, // Resto de ajustes del tema base.
+      colors: {
+        ...base.colors, // Colores que no cambiamos.
+        primary: colores.primario, // Color principal.
+        background: colores.fondo, // Fondo de las pantallas.
+        card: colores.fondo, // Fondo de cabeceras y barra de pestañas.
+        text: colores.texto, // Textos.
+        border: colores.borde, // Bordes.
+      },
+    };
+  }, [colores, oscuro]);
 
   // Cuando los datos estén listos, ocultamos la pantalla de carga.
   useEffect(() => {
     // Solo si ya están cargados.
     if (cargados) SplashScreen.hideAsync();
   }, [cargados]);
+
+  // En la web, pintamos el fondo de la página con el color del modo (se ve al estirar la página).
+  useEffect(() => {
+    // Solo en la web, donde existe "document".
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    // Color de fondo de la página.
+    document.body.style.backgroundColor = colores.fondo;
+    // Indicamos al navegador si la página es clara u oscura (barras de desplazamiento, formularios...).
+    document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
+  }, [colores, oscuro]);
 
   // Cuando los datos estén listos, sumamos los intereses pendientes de las cuentas remuneradas.
   useEffect(() => {
@@ -62,15 +94,16 @@ export default function LayoutRaiz() {
 
   // Dibujamos la navegación.
   return (
-    <>
-      {/* Barra de estado con iconos oscuros (el fondo de la app es claro). */}
-      <StatusBar style="dark" />
+    <ThemeProvider value={temaNavegacion}>
+      {/* Barra de estado: iconos claros en modo oscuro y oscuros en modo claro. */}
+      <StatusBar style={oscuro ? 'light' : 'dark'} />
       {/* Pila de pantallas con estilos comunes para las cabeceras. */}
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colores.tarjeta }, // Fondo blanco de la cabecera.
+          headerStyle: { backgroundColor: colores.fondo }, // Cabecera del mismo color que el fondo.
+          headerShadowVisible: false, // Sin línea de sombra bajo la cabecera.
           headerTintColor: colores.primario, // Color del botón "atrás".
-          headerTitleStyle: { color: colores.texto }, // Color del título.
+          headerTitleStyle: { color: colores.texto, fontWeight: '700' }, // Título en negrita.
           contentStyle: { backgroundColor: colores.fondo }, // Fondo de las pantallas.
         }}
       >
@@ -84,9 +117,7 @@ export default function LayoutRaiz() {
         <Stack.Screen name="movimiento/[id]" options={{ presentation: 'modal', title: 'Movimiento' }} />
         {/* Formulario de ingreso mensual o gasto fijo, como ventana modal. */}
         <Stack.Screen name="recurrente/[id]" options={{ presentation: 'modal', title: 'Plan mensual' }} />
-        {/* Ajustes, como ventana modal. */}
-        <Stack.Screen name="ajustes" options={{ presentation: 'modal', title: 'Ajustes' }} />
       </Stack>
-    </>
+    </ThemeProvider>
   );
 }

@@ -1,7 +1,14 @@
 // Pruebas automáticas de las funciones de formato (se ejecutan con "npm test").
 
 // Importamos las funciones que vamos a probar.
-import { formatearPorcentaje, parsearImporte, redondear } from './formato';
+import {
+  formatearCompacto,
+  formatearPorcentaje,
+  numeroATexto,
+  parsearImporte,
+  porcentajeATexto,
+  redondear,
+} from './formato';
 
 // Grupo de pruebas de parsearImporte: comprobamos que entiende lo que escribe el usuario.
 describe('parsearImporte', () => {
@@ -54,9 +61,6 @@ describe('formatearPorcentaje', () => {
     expect(formatearPorcentaje(1)).toBe('100 %'); // Completo.
   });
 });
-
-// Importamos las funciones de formato añadidas para los porcentajes y los gráficos.
-import { formatearCompacto, numeroATexto, porcentajeATexto } from './formato';
 
 // Pruebas del formato de números, porcentajes y cifras abreviadas.
 describe('numeroATexto, porcentajeATexto y formatearCompacto', () => {

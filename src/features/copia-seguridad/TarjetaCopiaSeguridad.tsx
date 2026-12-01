@@ -1,5 +1,5 @@
 // =============================================================================
-// TARJETA "COPIA DE SEGURIDAD" (EN AJUSTES)
+// TARJETA "COPIA DE SEGURIDAD" (EN CONFIGURACIÓN)
 // -----------------------------------------------------------------------------
 // Tus datos solo viven en este dispositivo. Esta tarjeta permite:
 //   - Guardar una copia: crea un archivo con todos tus datos y abre el menú
@@ -11,7 +11,7 @@
 // useState guarda el mensaje que se muestra tras guardar o recuperar.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -20,7 +20,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fecha corta para mostrar la fecha de la copia.
 import { fechaCorta } from '@/compartido/fechas';
 // Tema visual.
-import { colores, espacio, estilosTexto } from '@/compartido/tema';
+import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Pedir confirmación.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -38,6 +38,10 @@ interface Mensaje {
 
 // Componente de la tarjeta.
 export function TarjetaCopiaSeguridad() {
+  // Colores y textos del modo actual (claro u oscuro).
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Acción para sustituir los datos por los de una copia.
   const restaurarDatos = useAlmacen((estado) => estado.restaurarDatos);
   // Mensaje actual (null = ninguno).
@@ -49,9 +53,9 @@ export function TarjetaCopiaSeguridad() {
     // Fecha y hora actuales.
     const ahora = new Date();
     // Texto de la copia con los datos actuales del almacén.
-    const texto = crearTextoCopia(useAlmacen.getState(), ahora);
+    const contenido = crearTextoCopia(useAlmacen.getState(), ahora);
     // Guardamos el archivo y, al terminar, mostramos un mensaje según el resultado.
-    guardarArchivo(nombreArchivoCopia(ahora), texto)
+    guardarArchivo(nombreArchivoCopia(ahora), contenido)
       .then((resultado) => {
         // Si el usuario canceló, quitamos cualquier mensaje anterior.
         if (resultado === 'cancelado') return setMensaje(null);
@@ -75,11 +79,11 @@ export function TarjetaCopiaSeguridad() {
     // Intentamos todo el proceso; cualquier error se muestra en la tarjeta.
     try {
       // Mostramos el selector de archivos y leemos el texto del archivo elegido.
-      const texto = await elegirArchivo();
+      const contenido = await elegirArchivo();
       // Si no eligió nada, terminamos.
-      if (texto === null) return;
+      if (contenido === null) return;
       // Comprobamos el archivo y obtenemos sus datos (lanza un error si no es válido).
-      const copia = leerCopia(texto);
+      const copia = leerCopia(contenido);
       // Fecha de la copia para mostrarla (solo el día).
       const fecha = copia.fecha ? fechaCorta(copia.fecha.slice(0, 10)) : 'fecha desconocida';
       // Pedimos confirmación, porque se sustituyen los datos actuales.
@@ -102,9 +106,9 @@ export function TarjetaCopiaSeguridad() {
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Copia de seguridad">
+    <Tarjeta titulo="Copia de seguridad" icono="cloud-upload-outline">
       {/* Explicación. */}
-      <Text style={estilosTexto.secundario}>
+      <Text style={texto.secundario}>
         Tus datos solo están en este dispositivo. Guarda una copia de vez en cuando para no perderlos si cambias de móvil
         o se borran los datos del navegador.
       </Text>
@@ -125,7 +129,7 @@ export function TarjetaCopiaSeguridad() {
             tamano={18}
           />
           {/* Texto del mensaje con el mismo color. */}
-          <Text style={[estilosTexto.normal, estilos.flexible, { color: mensaje.error ? colores.gasto : colores.ingreso }]}>
+          <Text style={[texto.normal, estilos.flexible, { color: mensaje.error ? colores.gasto : colores.ingreso }]}>
             {mensaje.texto}
           </Text>
         </View>
@@ -134,10 +138,10 @@ export function TarjetaCopiaSeguridad() {
   );
 }
 
-// Estilos de la tarjeta.
-const estilos = StyleSheet.create({
+// Estilos de la tarjeta (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Fila del mensaje.
   mensaje: { flexDirection: 'row', gap: espacio.s, alignItems: 'flex-start' },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
-});
+}));
