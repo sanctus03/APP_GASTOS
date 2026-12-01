@@ -166,8 +166,8 @@ export function TarjetaPatrimonio({ total, numeroCuentas }: { total: number; num
   return (
     <Tarjeta
       titulo="Tu dinero"
-      // Enlace a la pestaña Cuentas.
-      derecha={<Boton titulo="Ver cuentas" variante="texto" compacto onPress={() => router.navigate('/cuentas')} />}
+      // Enlace a la página de Inicio, donde están las cuentas.
+      derecha={<Boton titulo="Ver cuentas" variante="texto" compacto onPress={() => router.navigate('/')} />}
     >
       {/* Total. */}
       <Text style={[estilos.total, total < 0 && { color: colores.gasto }]}>{dinero(total)}</Text>

@@ -2,7 +2,8 @@
 // BARRA DE PESTAÑAS INFERIOR
 // -----------------------------------------------------------------------------
 // Define las 5 pestañas de la app, su orden, su icono y su título:
-//   Resumen · Movimientos · Plan · Cuentas · Reparto
+//   Inicio · Resumen · Movimientos · Plan · Reparto
+// Las cuentas se ven y se editan desde Inicio, la página principal.
 // =============================================================================
 
 // Navegación: router para abrir Ajustes.
@@ -26,6 +27,23 @@ function iconoPestana(nombre: NombreIcono) {
   };
 }
 
+// Botón con un engranaje que abre la pantalla de Ajustes (va en la cabecera).
+function BotonAjustes() {
+  // Devolvemos el botón.
+  return (
+    // Zona pulsable.
+    <Pressable
+      onPress={() => router.push('/ajustes')} // Abre Ajustes.
+      accessibilityLabel="Ajustes" // Descripción para lectores de pantalla.
+      hitSlop={10} // Zona táctil ampliada.
+      style={{ paddingHorizontal: espacio.l }} // Separación del borde.
+    >
+      {/* Icono de engranaje. */}
+      <Icono nombre="settings-outline" color={colores.primario} tamano={22} />
+    </Pressable>
+  );
+}
+
 // Componente de la barra de pestañas.
 export default function LayoutPestanas() {
   // Dibujamos las pestañas.
@@ -40,25 +58,20 @@ export default function LayoutPestanas() {
         sceneStyle: { backgroundColor: colores.fondo }, // Fondo de cada pestaña.
       }}
     >
-      {/* Pestaña Resumen, con un engranaje en la cabecera para abrir Ajustes. */}
+      {/* Pestaña Inicio (página principal): dinero total y cuentas. Engranaje para abrir Ajustes. */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Resumen', // Título de la cabecera y de la pestaña.
-          tabBarIcon: iconoPestana('pie-chart'), // Icono.
-          headerRight: () => (
-            // Botón de ajustes.
-            <Pressable
-              onPress={() => router.push('/ajustes')} // Abre Ajustes.
-              accessibilityLabel="Ajustes" // Descripción.
-              hitSlop={10} // Zona táctil ampliada.
-              style={{ paddingHorizontal: espacio.l }} // Separación del borde.
-            >
-              {/* Icono de engranaje. */}
-              <Icono nombre="settings-outline" color={colores.primario} tamano={22} />
-            </Pressable>
-          ),
+          title: 'Cuentas Claras', // Título de la cabecera.
+          tabBarLabel: 'Inicio', // Nombre corto en la barra de pestañas.
+          tabBarIcon: iconoPestana('home'), // Icono de casa.
+          headerRight: BotonAjustes, // Botón de ajustes en la cabecera.
         }}
+      />
+      {/* Pestaña Resumen del mes, también con el engranaje de Ajustes. */}
+      <Tabs.Screen
+        name="resumen"
+        options={{ title: 'Resumen del mes', tabBarLabel: 'Resumen', tabBarIcon: iconoPestana('pie-chart'), headerRight: BotonAjustes }}
       />
       {/* Pestaña Movimientos. */}
       <Tabs.Screen name="movimientos" options={{ title: 'Movimientos', tabBarIcon: iconoPestana('swap-vertical') }} />
@@ -67,8 +80,6 @@ export default function LayoutPestanas() {
         name="plan"
         options={{ title: 'Ingresos y gastos fijos', tabBarLabel: 'Plan', tabBarIcon: iconoPestana('calendar') }}
       />
-      {/* Pestaña Cuentas. */}
-      <Tabs.Screen name="cuentas" options={{ title: 'Cuentas', tabBarIcon: iconoPestana('wallet') }} />
       {/* Pestaña Reparto. */}
       <Tabs.Screen
         name="reparto"

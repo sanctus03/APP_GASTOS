@@ -1,0 +1,266 @@
+// =============================================================================
+// PANTALLA DE UNA CUENTA (DETALLE)
+// -----------------------------------------------------------------------------
+// Se abre al tocar una cuenta en la página de Inicio. Muestra:
+//   1. Una cabecera con el color de la cuenta: saldo, tipo, banco y, si es
+//      remunerada, su TAE y los intereses ganados este mes.
+//   2. En cuentas de inversión y remuneradas: la previsión a 3, 6 y 12 meses.
+//   3. Los ingresos y gastos fijos que van a esta cuenta.
+//   4. Sus últimos movimientos.
+// El botón "Editar" de la cabecera abre el formulario de la cuenta.
+// =============================================================================
+
+// Navegación.
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+// Componentes básicos de React Native.
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+// Componentes compartidos.
+import { Boton } from '@/compartido/componentes/Boton';
+import { Icono } from '@/compartido/componentes/Icono';
+import { EstadoVacio, FilaLista } from '@/compartido/componentes/Listas';
+import { Pantalla } from '@/compartido/componentes/Pantalla';
+import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// Fechas.
+import { fechaCorta, mesActual } from '@/compartido/fechas';
+// Formato de porcentajes.
+import { importeATexto } from '@/compartido/formato';
+// Tema visual.
+import { colores, espacio, estilosTexto, radio, tipografia } from '@/compartido/tema';
+// Datos de la app.
+import { useAlmacen } from '@/datos/almacen';
+// Formato de dinero.
+import { useMoneda } from '@/datos/useMoneda';
+// Categorías (icono y color de cada movimiento).
+import { buscarCategoria } from '@/features/movimientos/categorias';
+// Previsión a 3, 6 y 12 meses.
+import { tienePrevision } from '@/features/prevision/calculos';
+import { TarjetaPrevision } from '@/features/prevision/TarjetaPrevision';
+// Intereses de las cuentas remuneradas.
+import { esRemunerada, interesesDelMes, interesesMensualesEstimados } from './intereses';
+// Información de los tipos de cuenta.
+import { infoTipoCuenta } from './tipos';
+
+// Número de movimientos recientes que se muestran.
+const MOVIMIENTOS_RECIENTES = 5;
+
+// Abre el formulario para editar la cuenta.
+function editarCuenta(id: string) {
+  // Navegamos a la ruta /editar-cuenta/[id].
+  router.push({ pathname: '/editar-cuenta/[id]', params: { id } });
+}
+
+// Componente de la pantalla.
+export default function PantallaDetalleCuenta() {
+  // Id de la cuenta, que viene en la dirección (/cuenta/<id>).
+  const { id } = useLocalSearchParams<{ id: string }>();
+  // Datos del almacén.
+  const cuenta = useAlmacen((estado) => estado.cuentas.find((c) => c.id === id)); // La cuenta.
+  const movimientos = useAlmacen((estado) => estado.movimientos); // Todos los movimientos.
+  const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
+  // Función para mostrar importes.
+  const dinero = useMoneda();
+
+  // Si la cuenta no existe (por ejemplo, se acaba de borrar), lo indicamos.
+  if (!cuenta) {
+    // Pantalla con un mensaje y un botón para volver.
+    return (
+      <Pantalla>
+        {/* Título de la cabecera. */}
+        <Stack.Screen options={{ title: 'Cuenta' }} />
+        {/* Mensaje. */}
+        <Tarjeta>
+          <EstadoVacio icono="help-circle-outline" titulo="Esta cuenta ya no existe" mensaje="Puede que la hayas eliminado.">
+            {/* Botón para volver al inicio. */}
+            <Boton titulo="Volver al inicio" icono="home-outline" onPress={() => router.dismissTo('/')} />
+          </EstadoVacio>
+        </Tarjeta>
+      </Pantalla>
+    );
+  }
+
+  // Información del tipo de cuenta (icono y nombre).
+  const tipo = infoTipoCuenta(cuenta.tipo);
+  // ¿Da intereses?
+  const remunerada = esRemunerada(cuenta);
+  // Intereses cobrados este mes en esta cuenta.
+  const interesesMes = interesesDelMes(movimientos, mesActual(), cuenta.id);
+  // Ingresos y gastos fijos que van a esta cuenta.
+  const fijos = recurrentes.filter((r) => r.cuentaId === cuenta.id);
+  // Últimos movimientos de la cuenta, del más reciente al más antiguo.
+  const recientes = movimientos
+    .filter((m) => m.cuentaId === cuenta.id) // Solo los de esta cuenta.
+    .sort((a, b) => b.fecha.localeCompare(a.fecha)) // Del más nuevo al más viejo.
+    .slice(0, MOVIMIENTOS_RECIENTES); // Solo los primeros.
+
+  // Dibujamos la pantalla.
+  return (
+    <Pantalla>
+      {/* Cabecera: nombre de la cuenta y botón "Editar". */}
+      <Stack.Screen
+        options={{
+          title: cuenta.nombre, // Nombre de la cuenta como título.
+          headerRight: () => (
+            // Botón "Editar".
+            <Pressable onPress={() => editarCuenta(cuenta.id)} hitSlop={10} accessibilityRole="button" style={estilos.botonCabecera}>
+              {/* Texto del botón. */}
+              <Text style={estilos.textoBotonCabecera}>Editar</Text>
+            </Pressable>
+          ),
+        }}
+      />
+
+      {/* Bloque de color con el saldo. */}
+      <View style={[estilos.cabecera, { backgroundColor: cuenta.color }]}>
+        {/* Fila: icono del tipo y tipo · banco. */}
+        <View style={estilos.filaCabecera}>
+          {/* Círculo con el icono. */}
+          <View style={estilos.circulo}>
+            {/* Icono blanco. */}
+            <Icono nombre={tipo.icono} color={colores.blanco} tamano={18} />
+          </View>
+          {/* Tipo y banco. */}
+          <Text style={estilos.textoSuave}>{[tipo.etiqueta, cuenta.banco].filter(Boolean).join(' · ')}</Text>
+        </View>
+        {/* Saldo grande. */}
+        <Text style={estilos.saldo} numberOfLines={1} adjustsFontSizeToFit>
+          {dinero(cuenta.saldo)}
+        </Text>
+        {/* Pastillas con la TAE o la rentabilidad esperada. */}
+        <View style={estilos.pastillas}>
+          {/* TAE de las cuentas remuneradas. */}
+          {remunerada ? <Pastilla icono="sparkles" texto={`TAE ${importeATexto(cuenta.tae as number)} %`} /> : null}
+          {/* Intereses de este mes (solo si ya se ha ganado algo). */}
+          {remunerada && interesesMes > 0 ? <Pastilla icono="trending-up" texto={`+${dinero(interesesMes)} este mes`} /> : null}
+          {/* Rentabilidad esperada de las cuentas de inversión. */}
+          {cuenta.tipo === 'inversion' && cuenta.rentabilidadEsperada ? (
+            <Pastilla icono="trending-up" texto={`${importeATexto(cuenta.rentabilidadEsperada)} % al año (esperado)`} />
+          ) : null}
+          {/* Aportación mensual. */}
+          {cuenta.aportacionMensual ? <Pastilla icono="add-circle" texto={`${dinero(cuenta.aportacionMensual)} al mes`} /> : null}
+        </View>
+        {/* Explicación de los intereses diarios. */}
+        {remunerada ? (
+          <Text style={estilos.textoSuave}>
+            Los intereses se suman al saldo cada día. Con el saldo actual, unos{' '}
+            {dinero(interesesMensualesEstimados(cuenta.saldo, cuenta.tae as number))} al mes.
+          </Text>
+        ) : null}
+      </View>
+
+      {/* Previsión (solo en cuentas de inversión y remuneradas). */}
+      {tienePrevision(cuenta) ? <TarjetaPrevision cuenta={cuenta} /> : null}
+
+      {/* Ingresos y gastos fijos de esta cuenta (si los hay). */}
+      {fijos.length > 0 ? (
+        <Tarjeta titulo="Ingresos y gastos fijos">
+          {/* Una fila por cada uno. */}
+          {fijos.map((fijo) => {
+            // Categoría del ingreso o gasto fijo.
+            const categoria = buscarCategoria(fijo.categoriaId);
+            // Fila.
+            return (
+              <FilaLista
+                key={fijo.id} // Clave única.
+                icono={categoria.icono} // Icono de la categoría.
+                colorIcono={categoria.color} // Color de la categoría.
+                titulo={fijo.nombre} // Nombre.
+                subtitulo={`Cada mes, día ${fijo.diaDelMes}`} // Cuándo.
+                valor={`${fijo.tipo === 'gasto' ? '−' : '+'}${dinero(fijo.importe)}`} // Importe con signo.
+                colorValor={fijo.tipo === 'gasto' ? colores.gasto : colores.ingreso} // Rojo o verde.
+              />
+            );
+          })}
+        </Tarjeta>
+      ) : null}
+
+      {/* Últimos movimientos. */}
+      <Tarjeta titulo="Últimos movimientos">
+        {/* Si no hay, un mensaje; si hay, la lista. */}
+        {recientes.length === 0 ? (
+          <Text style={estilosTexto.secundario}>Todavía no hay movimientos en esta cuenta.</Text>
+        ) : (
+          recientes.map((movimiento) => {
+            // Categoría del movimiento.
+            const categoria = buscarCategoria(movimiento.categoriaId);
+            // ¿Es un gasto?
+            const esGasto = movimiento.tipo === 'gasto';
+            // Fila; al tocarla se abre el movimiento para editarlo.
+            return (
+              <FilaLista
+                key={movimiento.id} // Clave única.
+                icono={categoria.icono} // Icono de la categoría.
+                colorIcono={categoria.color} // Color de la categoría.
+                titulo={movimiento.nota || categoria.nombre} // Nota o categoría.
+                subtitulo={fechaCorta(movimiento.fecha)} // Fecha.
+                valor={`${esGasto ? '−' : '+'}${dinero(movimiento.importe)}`} // Importe con signo.
+                colorValor={esGasto ? colores.gasto : colores.ingreso} // Rojo o verde.
+                onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: movimiento.id } })} // Editar.
+              />
+            );
+          })
+        )}
+      </Tarjeta>
+
+      {/* Botón para editar la cuenta. */}
+      <Boton titulo="Editar cuenta" icono="create-outline" variante="secundario" onPress={() => editarCuenta(cuenta.id)} />
+    </Pantalla>
+  );
+}
+
+// Pastilla blanca transparente con icono y texto (dentro de la cabecera de color).
+function Pastilla({ icono, texto }: { icono: 'sparkles' | 'trending-up' | 'add-circle'; texto: string }) {
+  // Dibujamos la pastilla.
+  return (
+    <View style={estilos.pastilla}>
+      {/* Icono. */}
+      <Icono nombre={icono} color={colores.blanco} tamano={14} />
+      {/* Texto. */}
+      <Text style={estilos.textoPastilla}>{texto}</Text>
+    </View>
+  );
+}
+
+// Blanco con transparencia para textos secundarios sobre el color de la cuenta.
+const BLANCO_SUAVE = 'rgba(255, 255, 255, 0.85)';
+// Blanco muy transparente para fondos.
+const BLANCO_FONDO = 'rgba(255, 255, 255, 0.2)';
+
+// Estilos de la pantalla.
+const estilos = StyleSheet.create({
+  // Botón "Editar" de la cabecera.
+  botonCabecera: { paddingHorizontal: espacio.l },
+  // Texto del botón "Editar".
+  textoBotonCabecera: { color: colores.primario, fontSize: tipografia.normal, fontWeight: '600' },
+  // Bloque de color con el saldo.
+  cabecera: { borderRadius: radio.l + 4, padding: espacio.xl, gap: espacio.s },
+  // Fila del icono y el tipo.
+  filaCabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  // Círculo del icono.
+  circulo: {
+    width: 32, // Ancho.
+    height: 32, // Alto.
+    borderRadius: radio.total, // Redondo.
+    backgroundColor: BLANCO_FONDO, // Blanco transparente.
+    alignItems: 'center', // Centrado.
+    justifyContent: 'center', // Centrado.
+  },
+  // Texto blanco suave.
+  textoSuave: { color: BLANCO_SUAVE, fontSize: tipografia.normal },
+  // Saldo grande en blanco.
+  saldo: { color: colores.blanco, fontSize: 38, fontWeight: '800' },
+  // Contenedor de pastillas.
+  pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
+  // Pastilla.
+  pastilla: {
+    flexDirection: 'row', // Icono y texto en fila.
+    alignItems: 'center', // Centrados.
+    gap: espacio.xs, // Separación.
+    backgroundColor: BLANCO_FONDO, // Fondo blanco transparente.
+    borderRadius: radio.total, // Forma de píldora.
+    paddingVertical: espacio.xs + 2, // Relleno vertical.
+    paddingHorizontal: espacio.m, // Relleno horizontal.
+  },
+  // Texto de la pastilla.
+  textoPastilla: { color: colores.blanco, fontSize: tipografia.pequeno, fontWeight: '600' },
+});

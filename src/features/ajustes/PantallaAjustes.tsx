@@ -1,7 +1,8 @@
 // =============================================================================
 // PANTALLA "AJUSTES"
 // -----------------------------------------------------------------------------
-// Moneda, datos de ejemplo, borrado de datos e información de privacidad.
+// Moneda, datos de ejemplo, borrado de datos, copia de seguridad e información
+// de privacidad.
 // Se abre desde el icono de engranaje del Resumen.
 // =============================================================================
 
@@ -26,6 +27,8 @@ import { colores, espacio, estilosTexto } from '@/compartido/tema';
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Tarjeta para guardar y recuperar copias de seguridad.
+import { TarjetaCopiaSeguridad } from '@/features/copia-seguridad/TarjetaCopiaSeguridad';
 
 // Componente de la pantalla.
 export default function PantallaAjustes() {
@@ -96,6 +99,9 @@ export default function PantallaAjustes() {
         {/* Borrar todo. */}
         <Boton titulo="Borrar todos los datos" icono="trash-outline" variante="peligro" onPress={borrar} />
       </Tarjeta>
+
+      {/* Copia de seguridad: guardar y recuperar todos los datos. */}
+      <TarjetaCopiaSeguridad />
 
       {/* Versión de la app. */}
       <Text style={[estilosTexto.secundario, estilos.centrado]}>
