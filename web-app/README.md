@@ -1,0 +1,48 @@
+# Web app (instalar en el iPhone sin App Store)
+
+Esta carpeta contiene todo lo necesario para publicar **Cuentas Claras** como una **web app**: una página web que, al añadirla a la pantalla de inicio del iPhone, se abre como una app normal (con su icono, a pantalla completa y sin las barras de Safari), funciona **sin conexión** y guarda los datos **solo en el iPhone**.
+
+La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `main` (lo hace el flujo [`.github/workflows/publicar-web.yml`](../.github/workflows/publicar-web.yml)).
+
+## Cómo instalarla en el iPhone
+
+1. Abre la dirección de la app en **Safari**: <https://sanctus03.github.io/APP_GASTOS/>
+2. Pulsa el botón **Compartir** (el cuadrado con una flecha hacia arriba).
+3. Elige **Añadir a pantalla de inicio** y pulsa **Añadir**.
+4. Abre la app siempre desde el nuevo icono **Cuentas Claras**.
+
+> Importante: los datos de la app abierta desde el icono son **distintos** de los de Safari. Usa siempre el icono. Para pasar datos de un sitio a otro (o a otro móvil), usa **Ajustes → Copia de seguridad**.
+
+## Archivos
+
+| Archivo | Qué hace |
+| --- | --- |
+| `preparar-web-app.mjs` | Se ejecuta después de `expo export -p web`. Añade los iconos, el manifiesto, las etiquetas para el iPhone, el service worker, `404.html` y `.nojekyll` a la carpeta `dist/`. |
+| `sw-plantilla.js` | Plantilla del **service worker**: el programa que guarda una copia de la app en el móvil para que abra al instante y funcione sin conexión. |
+| `iconos/` | Iconos de la app para la pantalla de inicio (iPhone y Android). |
+| `generar-iconos.py` | Script que dibujó los iconos (solo hace falta si quieres cambiar su diseño). |
+
+## Cómo se genera la web app
+
+```bash
+npm run web:exportar
+```
+
+Esta orden hace dos cosas:
+
+1. `expo export -p web` convierte la app en una web normal dentro de `dist/`.
+2. `node web-app/preparar-web-app.mjs` la convierte en web app.
+
+La dirección donde se publica (`/APP_GASTOS`) se configura en `app.json`, en `experiments.baseUrl`. Si el repositorio cambia de nombre, hay que cambiarla allí.
+
+Para probarla en el ordenador: `npx expo serve` y abre la dirección que indica, añadiendo `/APP_GASTOS/` al final.
+
+## Cómo funciona sin conexión
+
+La primera vez que se abre la app, el **service worker** descarga y guarda todos sus archivos (unos 2 MB). A partir de ahí:
+
+- **Al abrir la app** intenta traer la última versión de internet. Si no hay conexión, o tarda más de 3 segundos, abre la copia guardada.
+- **El resto de archivos** (código, iconos, fuentes) salen siempre de la copia guardada, así la app abre al instante.
+- **Cuando se publica una versión nueva**, el service worker la descarga solo y la usa la siguiente vez que se abre la app. Si no ves un cambio, cierra la app del todo y vuelve a abrirla.
+
+Tus datos (cuentas, movimientos...) no forman parte de esta copia: se guardan aparte, en el almacenamiento del navegador, y nunca salen del dispositivo.
