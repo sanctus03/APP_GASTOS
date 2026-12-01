@@ -1,0 +1,216 @@
+// =============================================================================
+// FORMULARIO DE MOVIMIENTO (GASTO O INGRESO)
+// -----------------------------------------------------------------------------
+// Sirve para apuntar un gasto o ingreso nuevo, o para editar uno existente.
+//   - Ruta /movimiento/nuevo?tipo=gasto   → apuntar un gasto.
+//   - Ruta /movimiento/nuevo?tipo=ingreso → apuntar un ingreso extra.
+//   - Ruta /movimiento/<id>               → editar ese movimiento.
+// Al guardar, si el movimiento tiene una cuenta, su saldo se actualiza solo.
+// =============================================================================
+
+// Navegación.
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+// Estado local del formulario.
+import { useState } from 'react';
+// Componentes básicos de React Native.
+import { StyleSheet, Text, View } from 'react-native';
+
+// Componentes compartidos.
+import { Boton } from '@/compartido/componentes/Boton';
+import { CampoTexto } from '@/compartido/componentes/CampoTexto';
+import { Icono } from '@/compartido/componentes/Icono';
+import { Pantalla } from '@/compartido/componentes/Pantalla';
+import { SelectorFecha } from '@/compartido/componentes/SelectorFecha';
+import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
+import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// Fechas.
+import { fechaEnMes, hoyTexto, mesActual } from '@/compartido/fechas';
+// Formato de importes.
+import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
+// Tema visual.
+import { colores, espacio, estilosTexto, radio } from '@/compartido/tema';
+// Utilidades.
+import { confirmar, crearId } from '@/compartido/utilidades';
+// Datos de la app.
+import { useAlmacen } from '@/datos/almacen';
+// Categorías.
+import { categoriaPorDefecto, categoriasDeTipo } from './categorias';
+// Tipos.
+import type { TipoMovimiento } from './tipos';
+
+// Componente del formulario.
+export default function FormularioMovimiento() {
+  // Parámetros de la ruta: id ('nuevo' o el id) y tipo (solo al crear).
+  const parametros = useLocalSearchParams<{ id: string; tipo?: string }>();
+  // Todos los datos que necesitamos del almacén.
+  const movimientos = useAlmacen((estado) => estado.movimientos); // Movimientos.
+  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
+  const mesSeleccionado = useAlmacen((estado) => estado.mesSeleccionado); // Mes que se está viendo.
+  const moneda = useAlmacen((estado) => estado.moneda); // Moneda.
+  const guardarMovimiento = useAlmacen((estado) => estado.guardarMovimiento); // Acción guardar.
+  const eliminarMovimiento = useAlmacen((estado) => estado.eliminarMovimiento); // Acción eliminar.
+
+  // Movimiento original si estamos editando.
+  const existente = movimientos.find((m) => m.id === parametros.id);
+  // Tipo inicial: el del movimiento, el de la ruta o "gasto".
+  const tipoInicial: TipoMovimiento = existente?.tipo ?? (parametros.tipo === 'ingreso' ? 'ingreso' : 'gasto');
+  // Cuenta propuesta para movimientos nuevos: la del último movimiento de ese tipo, o la primera cuenta.
+  const cuentaPropuesta =
+    [...movimientos].reverse().find((m) => m.tipo === tipoInicial && m.cuentaId)?.cuentaId ?? cuentas[0]?.id ?? null;
+  // Fecha propuesta: hoy si estamos viendo el mes actual; si no, el día 1 del mes que se está viendo.
+  const fechaPropuesta = mesSeleccionado === mesActual() ? hoyTexto() : fechaEnMes(mesSeleccionado, 1);
+
+  // Estado de cada campo.
+  const [tipo, setTipo] = useState<TipoMovimiento>(tipoInicial); // Gasto o ingreso.
+  const [importe, setImporte] = useState(existente ? importeATexto(existente.importe) : ''); // Importe (texto).
+  const [categoriaId, setCategoriaId] = useState(existente?.categoriaId ?? categoriaPorDefecto(tipoInicial)); // Categoría.
+  // Cuenta (comprobamos que siga existiendo).
+  const [cuentaId, setCuentaId] = useState<string | null>(
+    existente ? (cuentas.some((c) => c.id === existente.cuentaId) ? existente.cuentaId : null) : cuentaPropuesta,
+  );
+  const [fecha, setFecha] = useState(existente?.fecha ?? fechaPropuesta); // Fecha.
+  const [nota, setNota] = useState(existente?.nota ?? ''); // Nota.
+  const [intentado, setIntentado] = useState(false); // ¿Se intentó guardar?
+
+  // Si el movimiento viene de un ingreso mensual o gasto fijo, buscamos cuál.
+  const recurrente = existente?.recurrenteId ? recurrentes.find((r) => r.id === existente.recurrenteId) : undefined;
+  // Convertimos el importe escrito en número.
+  const importeNumero = parsearImporte(importe);
+  // Error del importe: tiene que ser un número mayor que 0.
+  const errorImporte = importeNumero === null || importeNumero <= 0 ? 'Escribe un importe mayor que 0, por ejemplo 12,50' : null;
+
+  // Cambia el tipo y, si la categoría actual no es de ese tipo, pone la de por defecto.
+  function cambiarTipo(nuevoTipo: TipoMovimiento) {
+    // Guardamos el nuevo tipo.
+    setTipo(nuevoTipo);
+    // Comprobamos si la categoría elegida pertenece al nuevo tipo.
+    const valida = categoriasDeTipo(nuevoTipo).some((c) => c.id === categoriaId);
+    // Si no pertenece, ponemos la categoría por defecto del nuevo tipo.
+    if (!valida) setCategoriaId(categoriaPorDefecto(nuevoTipo));
+  }
+
+  // Se ejecuta al pulsar "Guardar".
+  function guardar() {
+    // Marcamos el intento para mostrar errores.
+    setIntentado(true);
+    // Si hay error en el importe, no guardamos.
+    if (errorImporte || importeNumero === null) return;
+    // Guardamos el movimiento (el almacén actualiza el saldo de la cuenta).
+    guardarMovimiento({
+      id: existente?.id ?? crearId(), // Id existente o uno nuevo.
+      tipo, // Gasto o ingreso.
+      importe: importeNumero, // Importe.
+      fecha, // Fecha.
+      categoriaId, // Categoría.
+      cuentaId, // Cuenta (o null).
+      nota: nota.trim(), // Nota sin espacios sobrantes.
+      recurrenteId: existente?.recurrenteId ?? null, // Mantiene el enlace con su fijo, si lo tenía.
+    });
+    // Cerramos el formulario.
+    router.back();
+  }
+
+  // Se ejecuta al pulsar "Eliminar".
+  async function eliminar() {
+    // Solo se puede eliminar algo que existe.
+    if (!existente) return;
+    // Pedimos confirmación.
+    const aceptado = await confirmar('Eliminar movimiento', '¿Seguro que quieres eliminarlo? Si tenía cuenta, su saldo se corregirá.');
+    // Si cancela, no hacemos nada.
+    if (!aceptado) return;
+    // Eliminamos el movimiento.
+    eliminarMovimiento(existente.id);
+    // Cerramos el formulario.
+    router.back();
+  }
+
+  // Título de la ventana según el caso.
+  const titulo = existente ? 'Editar movimiento' : tipo === 'gasto' ? 'Nuevo gasto' : 'Nuevo ingreso';
+
+  // Dibujamos el formulario.
+  return (
+    // Pantalla con scroll.
+    <Pantalla>
+      {/* Título de la ventana. */}
+      <Stack.Screen options={{ title: titulo }} />
+      {/* Aviso si el movimiento es el cobro/pago de un ingreso mensual o gasto fijo. */}
+      {existente?.recurrenteId ? (
+        // Caja informativa.
+        <View style={estilos.aviso}>
+          {/* Icono de información. */}
+          <Icono nombre="repeat" color={colores.primario} />
+          {/* Texto explicativo. */}
+          <Text style={[estilosTexto.secundario, estilos.flexible]}>
+            {existente.tipo === 'ingreso' ? 'Cobro' : 'Pago'} de «{recurrente?.nombre ?? existente.nota}» de este mes. Si el
+            importe real fue distinto, corrígelo aquí. Si lo eliminas, volverá a contar como previsto.
+          </Text>
+        </View>
+      ) : null}
+      {/* Tarjeta con los campos. */}
+      <Tarjeta>
+        {/* Selector de tipo (no se muestra si viene de un ingreso/gasto fijo). */}
+        {!existente?.recurrenteId ? (
+          <SelectorOpciones<TipoMovimiento>
+            etiqueta="Tipo"
+            opciones={[
+              { valor: 'gasto', etiqueta: 'Gasto', icono: 'arrow-down-circle', color: colores.gasto }, // Gasto.
+              { valor: 'ingreso', etiqueta: 'Ingreso', icono: 'arrow-up-circle', color: colores.ingreso }, // Ingreso.
+            ]}
+            valor={tipo}
+            onCambiar={cambiarTipo}
+          />
+        ) : null}
+        {/* Campo del importe. */}
+        <CampoTexto
+          etiqueta="Importe"
+          valor={importe}
+          onCambiar={setImporte}
+          placeholder="0,00"
+          teclado="decimal-pad"
+          sufijo={simboloMoneda(moneda)}
+          error={intentado ? errorImporte : null}
+        />
+        {/* Selector de categoría con las categorías del tipo elegido. */}
+        <SelectorOpciones
+          etiqueta="Categoría"
+          opciones={categoriasDeTipo(tipo).map((c) => ({ valor: c.id, etiqueta: c.nombre, icono: c.icono, color: c.color }))}
+          valor={categoriaId}
+          onCambiar={setCategoriaId}
+        />
+        {/* Selector de cuenta: "Ninguna" más una opción por cuenta. */}
+        <SelectorOpciones<string | null>
+          etiqueta={tipo === 'gasto' ? '¿Con qué cuenta pagaste?' : '¿En qué cuenta lo recibiste?'}
+          opciones={[
+            { valor: null, etiqueta: 'Ninguna', icono: 'remove-circle-outline' }, // Sin cuenta.
+            ...cuentas.map((c) => ({ valor: c.id, etiqueta: c.nombre, icono: 'card' as const, color: c.color })), // Cuentas.
+          ]}
+          valor={cuentaId}
+          onCambiar={setCuentaId}
+        />
+        {/* Selector de fecha. */}
+        <SelectorFecha etiqueta="Fecha" fecha={fecha} onCambiar={setFecha} />
+        {/* Campo de nota. */}
+        <CampoTexto etiqueta="Nota (opcional)" valor={nota} onCambiar={setNota} placeholder="Ej.: Cena con amigos" />
+      </Tarjeta>
+      {/* Botón de guardar. */}
+      <Boton titulo="Guardar" icono="checkmark" onPress={guardar} />
+      {/* Botón de eliminar si estamos editando. */}
+      {existente ? <Boton titulo="Eliminar movimiento" icono="trash-outline" variante="peligro" onPress={eliminar} /> : null}
+    </Pantalla>
+  );
+}
+
+// Estilos del formulario.
+const estilos = StyleSheet.create({
+  // Caja de aviso verde claro.
+  aviso: {
+    flexDirection: 'row', // Icono y texto en fila.
+    gap: espacio.s, // Separación.
+    padding: espacio.m, // Relleno.
+    borderRadius: radio.m, // Esquinas redondeadas.
+    backgroundColor: colores.primarioSuave, // Verde claro.
+  },
+  // Elemento que ocupa el espacio sobrante.
+  flexible: { flex: 1 },
+});

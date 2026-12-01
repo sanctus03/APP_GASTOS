@@ -1,0 +1,72 @@
+// =============================================================================
+// CATEGORÍAS DE GASTOS E INGRESOS
+// -----------------------------------------------------------------------------
+// Lista fija de categorías para clasificar el dinero. Cada una tiene un icono y
+// un color para que las listas y los resúmenes se entiendan de un vistazo.
+// =============================================================================
+
+// Importamos el tipo de nombre de icono para comprobar que los iconos existen.
+import type { NombreIcono } from '@/compartido/componentes/Icono';
+// Importamos el tipo de movimiento (gasto o ingreso).
+import type { TipoMovimiento } from './tipos';
+
+// Información de una categoría.
+export interface Categoria {
+  id: string; // Identificador interno (no cambia nunca).
+  nombre: string; // Nombre que ve el usuario.
+  icono: NombreIcono; // Icono que la representa.
+  color: string; // Color del icono.
+  tipo: TipoMovimiento; // Si es una categoría de gastos o de ingresos.
+}
+
+// Todas las categorías disponibles. Cada línea es una categoría con sus datos en
+// este orden: id interno, nombre visible, icono, color del icono y tipo.
+// Para añadir una categoría nueva basta con copiar una línea y cambiar sus datos.
+export const CATEGORIAS: Categoria[] = [
+  // ----- Categorías de GASTO -----
+  { id: 'supermercado', nombre: 'Supermercado', icono: 'cart', color: '#16A34A', tipo: 'gasto' },
+  { id: 'restaurantes', nombre: 'Restaurantes', icono: 'restaurant', color: '#EA580C', tipo: 'gasto' },
+  { id: 'transporte', nombre: 'Transporte', icono: 'car', color: '#2563EB', tipo: 'gasto' },
+  { id: 'vivienda', nombre: 'Vivienda', icono: 'home', color: '#7C3AED', tipo: 'gasto' },
+  { id: 'suministros', nombre: 'Luz, agua e internet', icono: 'flash', color: '#CA8A04', tipo: 'gasto' },
+  { id: 'ocio', nombre: 'Ocio', icono: 'game-controller', color: '#DB2777', tipo: 'gasto' },
+  { id: 'salud', nombre: 'Salud', icono: 'medkit', color: '#DC2626', tipo: 'gasto' },
+  { id: 'ropa', nombre: 'Ropa', icono: 'shirt', color: '#0891B2', tipo: 'gasto' },
+  { id: 'educacion', nombre: 'Educación', icono: 'school', color: '#4F46E5', tipo: 'gasto' },
+  { id: 'suscripciones', nombre: 'Suscripciones', icono: 'tv', color: '#9333EA', tipo: 'gasto' },
+  { id: 'viajes', nombre: 'Viajes', icono: 'airplane', color: '#0D9488', tipo: 'gasto' },
+  { id: 'regalos', nombre: 'Regalos', icono: 'gift', color: '#E11D48', tipo: 'gasto' },
+  { id: 'mascotas', nombre: 'Mascotas', icono: 'paw', color: '#92400E', tipo: 'gasto' },
+  { id: 'deporte', nombre: 'Deporte', icono: 'barbell', color: '#059669', tipo: 'gasto' },
+  { id: 'otros-gastos', nombre: 'Otros gastos', icono: 'pricetag', color: '#6B7280', tipo: 'gasto' },
+  // ----- Categorías de INGRESO -----
+  { id: 'nomina', nombre: 'Nómina', icono: 'briefcase', color: '#15803D', tipo: 'ingreso' },
+  { id: 'paga-extra', nombre: 'Paga extra', icono: 'star', color: '#CA8A04', tipo: 'ingreso' },
+  { id: 'autonomo', nombre: 'Trabajo por cuenta propia', icono: 'laptop', color: '#2563EB', tipo: 'ingreso' },
+  { id: 'alquiler-cobrado', nombre: 'Alquiler cobrado', icono: 'key', color: '#7C3AED', tipo: 'ingreso' },
+  { id: 'rendimientos', nombre: 'Intereses y dividendos', icono: 'trending-up', color: '#0891B2', tipo: 'ingreso' },
+  { id: 'ventas', nombre: 'Ventas', icono: 'pricetags', color: '#EA580C', tipo: 'ingreso' },
+  { id: 'otros-ingresos', nombre: 'Otros ingresos', icono: 'cash', color: '#6B7280', tipo: 'ingreso' },
+];
+
+// Devuelve solo las categorías de un tipo (las de gasto o las de ingreso).
+export function categoriasDeTipo(tipo: TipoMovimiento): Categoria[] {
+  // filter se queda con los elementos que cumplen la condición.
+  return CATEGORIAS.filter((categoria) => categoria.tipo === tipo);
+}
+
+// Categoría por defecto para cada tipo (la que se elige si el usuario no elige otra).
+export function categoriaPorDefecto(tipo: TipoMovimiento): string {
+  // Para gastos proponemos "Supermercado" y para ingresos "Nómina".
+  return tipo === 'gasto' ? 'supermercado' : 'nomina';
+}
+
+// Busca una categoría por su id. Si no la encuentra, devuelve "Otros" del mismo estilo.
+export function buscarCategoria(id: string): Categoria {
+  // Buscamos la categoría exacta.
+  const encontrada = CATEGORIAS.find((categoria) => categoria.id === id);
+  // Si existe, la devolvemos.
+  if (encontrada) return encontrada;
+  // Si no existe (por ejemplo, datos antiguos), devolvemos "Otros gastos".
+  return CATEGORIAS.find((categoria) => categoria.id === 'otros-gastos')!;
+}

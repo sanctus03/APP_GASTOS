@@ -1,0 +1,234 @@
+// =============================================================================
+// ALMACÉN DE DATOS (ESTADO GLOBAL DE LA APP)
+// -----------------------------------------------------------------------------
+// Aquí viven TODOS los datos del usuario: cuentas, movimientos, ingresos
+// mensuales, gastos fijos, reparto y ajustes. Cualquier pantalla puede leerlos
+// y cambiarlos a través de las "acciones" definidas abajo.
+//
+// Usamos la librería "zustand" para el estado y su complemento "persist" para
+// que los datos se guarden automáticamente en el propio móvil (AsyncStorage).
+// Los datos NO salen del dispositivo: no hay servidor ni conexión con bancos.
+// =============================================================================
+
+// AsyncStorage es el almacenamiento permanente del móvil (como un pequeño disco).
+import AsyncStorage from '@react-native-async-storage/async-storage';
+// useSyncExternalStore permite a un componente "escuchar" un valor que vive fuera de React.
+import { useSyncExternalStore } from 'react';
+// create crea el almacén de datos.
+import { create } from 'zustand';
+// persist guarda el almacén en el dispositivo; createJSONStorage lo convierte en texto.
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+// Utilidades de fechas.
+import { mesActual } from '@/compartido/fechas';
+// Tipo de las monedas disponibles.
+import type { CodigoMoneda } from '@/compartido/formato';
+// Generador de identificadores únicos.
+import { crearId } from '@/compartido/utilidades';
+// Cálculo que ajusta el saldo de las cuentas al apuntar movimientos.
+import { aplicarMovimientoACuentas } from '@/features/cuentas/calculos';
+// Tipo Cuenta.
+import type { Cuenta } from '@/features/cuentas/tipos';
+// Tipo Movimiento.
+import type { Movimiento } from '@/features/movimientos/tipos';
+// Funciones para marcar ingresos mensuales y gastos fijos.
+import { crearMovimientoDeRecurrente, movimientosDeRecurrente } from '@/features/plan-mensual/calculos';
+// Tipo Recurrente.
+import type { Recurrente } from '@/features/plan-mensual/tipos';
+// Tipos y valor inicial del reparto.
+import { REPARTO_INICIAL, type BaseReparto, type Reparto } from '@/features/reparto/tipos';
+// Datos de ejemplo para probar la app.
+import { crearDatosEjemplo } from './datosEjemplo';
+
+// -----------------------------------------------------------------------------
+// Forma de los datos guardados
+// -----------------------------------------------------------------------------
+export interface DatosGuardados {
+  cuentas: Cuenta[]; // Cuentas bancarias y efectivo.
+  movimientos: Movimiento[]; // Gastos e ingresos apuntados.
+  recurrentes: Recurrente[]; // Ingresos mensuales y gastos fijos.
+  reparto: Reparto; // Porcentajes de gasto / ahorro / inversión.
+  baseReparto: BaseReparto; // Sobre qué se aplican los porcentajes.
+  moneda: CodigoMoneda; // Moneda con la que se muestran los importes.
+}
+
+// -----------------------------------------------------------------------------
+// Acciones: las únicas funciones que pueden cambiar los datos
+// -----------------------------------------------------------------------------
+interface Acciones {
+  guardarCuenta: (cuenta: Cuenta) => void; // Crea o actualiza una cuenta.
+  eliminarCuenta: (id: string) => void; // Borra una cuenta.
+  guardarMovimiento: (movimiento: Movimiento) => void; // Crea o actualiza un movimiento.
+  eliminarMovimiento: (id: string) => void; // Borra un movimiento.
+  guardarRecurrente: (recurrente: Recurrente) => void; // Crea o actualiza un ingreso/gasto fijo.
+  eliminarRecurrente: (id: string) => void; // Borra un ingreso/gasto fijo.
+  marcarRecurrente: (recurrenteId: string, mes: string, marcado: boolean) => void; // Cobrado/pagado.
+  cambiarReparto: (reparto: Reparto) => void; // Cambia los porcentajes.
+  cambiarBaseReparto: (base: BaseReparto) => void; // Cambia la base de los porcentajes.
+  cambiarMoneda: (moneda: CodigoMoneda) => void; // Cambia la moneda.
+  cambiarMes: (mes: string) => void; // Cambia el mes que se está viendo.
+  cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
+  borrarTodo: () => void; // Elimina todos los datos.
+}
+
+// El estado completo: datos guardados + mes que se está viendo + acciones.
+export type EstadoApp = DatosGuardados & { mesSeleccionado: string } & Acciones;
+
+// Datos con los que arranca la app la primera vez (todo vacío).
+export const DATOS_INICIALES: DatosGuardados = {
+  cuentas: [], // Sin cuentas.
+  movimientos: [], // Sin movimientos.
+  recurrentes: [], // Sin ingresos ni gastos fijos.
+  reparto: REPARTO_INICIAL, // 70 % gasto, 20 % ahorro, 10 % inversión.
+  baseReparto: 'ingresos', // Los porcentajes se aplican sobre todos los ingresos.
+  moneda: 'EUR', // Euros por defecto.
+};
+
+// Función auxiliar: sustituye un elemento con el mismo id o lo añade si es nuevo.
+function reemplazarOAnadir<T extends { id: string }>(lista: T[], elemento: T): T[] {
+  // Comprobamos si ya existe un elemento con ese id.
+  const existe = lista.some((actual) => actual.id === elemento.id);
+  // Si existe, lo sustituimos; si no, lo añadimos al final.
+  return existe ? lista.map((actual) => (actual.id === elemento.id ? elemento : actual)) : [...lista, elemento];
+}
+
+// -----------------------------------------------------------------------------
+// Creación del almacén
+// -----------------------------------------------------------------------------
+// useAlmacen es un "hook": las pantallas lo llaman para leer datos y acciones.
+export const useAlmacen = create<EstadoApp>()(
+  // persist hace que los datos se guarden y se recuperen solos del dispositivo.
+  persist(
+    // set sirve para cambiar el estado; get para leerlo dentro de las acciones.
+    (set, get) => ({
+      // Empezamos con los datos iniciales.
+      ...DATOS_INICIALES,
+      // Al abrir la app se muestra el mes actual.
+      mesSeleccionado: mesActual(),
+
+      // ----- CUENTAS -----
+      // Guarda una cuenta nueva o los cambios de una existente.
+      guardarCuenta: (cuenta) => set((estado) => ({ cuentas: reemplazarOAnadir(estado.cuentas, cuenta) })),
+
+      // Borra una cuenta. Los movimientos y recurrentes que la usaban quedan "sin cuenta".
+      eliminarCuenta: (id) =>
+        set((estado) => ({
+          // Quitamos la cuenta de la lista.
+          cuentas: estado.cuentas.filter((cuenta) => cuenta.id !== id),
+          // Desvinculamos los movimientos que apuntaban a esa cuenta.
+          movimientos: estado.movimientos.map((m) => (m.cuentaId === id ? { ...m, cuentaId: null } : m)),
+          // Desvinculamos los ingresos mensuales y gastos fijos que la usaban.
+          recurrentes: estado.recurrentes.map((r) => (r.cuentaId === id ? { ...r, cuentaId: null } : r)),
+        })),
+
+      // ----- MOVIMIENTOS -----
+      // Guarda un movimiento y actualiza el saldo de su cuenta.
+      guardarMovimiento: (movimiento) =>
+        set((estado) => {
+          // Buscamos si el movimiento ya existía (es una edición).
+          const anterior = estado.movimientos.find((m) => m.id === movimiento.id);
+          // Partimos de las cuentas actuales.
+          let cuentas = estado.cuentas;
+          // Si existía, primero deshacemos su efecto antiguo en el saldo.
+          if (anterior) cuentas = aplicarMovimientoACuentas(cuentas, anterior, -1);
+          // Después aplicamos el efecto del movimiento nuevo.
+          cuentas = aplicarMovimientoACuentas(cuentas, movimiento, 1);
+          // Guardamos el movimiento y las cuentas actualizadas.
+          return { cuentas, movimientos: reemplazarOAnadir(estado.movimientos, movimiento) };
+        }),
+
+      // Borra un movimiento y devuelve su efecto al saldo de la cuenta.
+      eliminarMovimiento: (id) =>
+        set((estado) => {
+          // Buscamos el movimiento a borrar.
+          const movimiento = estado.movimientos.find((m) => m.id === id);
+          // Si no existe, no hacemos nada.
+          if (!movimiento) return {};
+          // Deshacemos su efecto en la cuenta y lo quitamos de la lista.
+          return {
+            cuentas: aplicarMovimientoACuentas(estado.cuentas, movimiento, -1), // Saldo corregido.
+            movimientos: estado.movimientos.filter((m) => m.id !== id), // Lista sin él.
+          };
+        }),
+
+      // ----- INGRESOS MENSUALES Y GASTOS FIJOS -----
+      // Guarda un ingreso mensual o gasto fijo, nuevo o editado.
+      guardarRecurrente: (recurrente) =>
+        set((estado) => ({ recurrentes: reemplazarOAnadir(estado.recurrentes, recurrente) })),
+
+      // Borra un ingreso mensual o gasto fijo. Los cobros/pagos ya apuntados se conservan
+      // como movimientos normales, porque ese dinero sí se movió.
+      eliminarRecurrente: (id) =>
+        set((estado) => ({
+          // Quitamos el recurrente de la lista.
+          recurrentes: estado.recurrentes.filter((r) => r.id !== id),
+          // Sus movimientos pasan a ser movimientos sueltos.
+          movimientos: estado.movimientos.map((m) => (m.recurrenteId === id ? { ...m, recurrenteId: null } : m)),
+        })),
+
+      // Marca (o desmarca) un ingreso mensual como cobrado o un gasto fijo como pagado.
+      marcarRecurrente: (recurrenteId, mes, marcado) => {
+        // Leemos el estado actual.
+        const estado = get();
+        // Movimientos que ya existen para ese recurrente en ese mes.
+        const existentes = movimientosDeRecurrente(estado.movimientos, recurrenteId, mes);
+        // Si hay que marcarlo y aún no lo está...
+        if (marcado && existentes.length === 0) {
+          // Buscamos el recurrente.
+          const recurrente = estado.recurrentes.find((r) => r.id === recurrenteId);
+          // Si existe, creamos su movimiento real (que también ajusta el saldo de la cuenta).
+          if (recurrente) estado.guardarMovimiento(crearMovimientoDeRecurrente(recurrente, mes, crearId()));
+        }
+        // Si hay que desmarcarlo, borramos sus movimientos de ese mes (y se corrige el saldo).
+        if (!marcado) existentes.forEach((m) => estado.eliminarMovimiento(m.id));
+      },
+
+      // ----- REPARTO Y AJUSTES -----
+      // Cambia los porcentajes de gasto, ahorro e inversión.
+      cambiarReparto: (reparto) => set({ reparto }),
+      // Cambia la base sobre la que se aplican los porcentajes.
+      cambiarBaseReparto: (baseReparto) => set({ baseReparto }),
+      // Cambia la moneda.
+      cambiarMoneda: (moneda) => set({ moneda }),
+      // Cambia el mes que se está consultando.
+      cambiarMes: (mesSeleccionado) => set({ mesSeleccionado }),
+
+      // Sustituye todos los datos por un ejemplo realista para explorar la app.
+      cargarDatosEjemplo: () => set({ ...crearDatosEjemplo(new Date()), mesSeleccionado: mesActual() }),
+      // Vuelve a dejar la app vacía, como recién instalada.
+      borrarTodo: () => set({ ...DATOS_INICIALES, mesSeleccionado: mesActual() }),
+    }),
+    {
+      // Nombre con el que se guardan los datos en el dispositivo.
+      name: 'cuentas-claras-datos',
+      // Usamos AsyncStorage (el almacenamiento del móvil) y guardamos en formato JSON.
+      storage: createJSONStorage(() => AsyncStorage),
+      // Versión del formato de los datos (sirve para migrarlos si cambia en el futuro).
+      version: 1,
+      // Elegimos qué se guarda: solo los datos, no el mes seleccionado ni las acciones.
+      partialize: (estado): DatosGuardados => ({
+        cuentas: estado.cuentas, // Cuentas.
+        movimientos: estado.movimientos, // Movimientos.
+        recurrentes: estado.recurrentes, // Ingresos mensuales y gastos fijos.
+        reparto: estado.reparto, // Reparto.
+        baseReparto: estado.baseReparto, // Base del reparto.
+        moneda: estado.moneda, // Moneda.
+      }),
+    },
+  ),
+);
+
+// -----------------------------------------------------------------------------
+// Hook que indica si ya se han cargado los datos guardados en el dispositivo
+// -----------------------------------------------------------------------------
+// Leer del almacenamiento tarda unos milisegundos; mientras tanto no mostramos
+// las pantallas para que no aparezcan vacías un instante.
+export function useDatosCargados(): boolean {
+  // Devolvemos el valor de "¿datos cargados?" y React vuelve a dibujar cuando cambia.
+  return useSyncExternalStore(
+    // 1) Cómo suscribirse: zustand nos avisa al terminar de cargar (y devuelve cómo cancelar).
+    (avisar) => useAlmacen.persist.onFinishHydration(avisar),
+    // 2) Cómo leer el valor actual: true si ya se cargaron los datos.
+    () => useAlmacen.persist.hasHydrated(),
+  );
+}
