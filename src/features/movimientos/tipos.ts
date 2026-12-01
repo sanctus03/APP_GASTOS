@@ -23,4 +23,7 @@ export interface Movimiento {
   // Si la app creó el movimiento sola, indica el motivo. 'intereses' = intereses de una
   // cuenta remunerada (la app suma los de cada día en un único movimiento por mes).
   automatico?: 'intereses';
+  // Si el movimiento se importó del extracto de un banco, 'extracto'. Estos movimientos
+  // NO cambian el saldo de la cuenta (el saldo ya los incluye: es el que dice el banco).
+  origen?: 'extracto';
 }

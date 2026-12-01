@@ -110,6 +110,9 @@ export default function FormularioMovimiento() {
       cuentaId, // Cuenta (o null).
       nota: nota.trim(), // Nota sin espacios sobrantes.
       recurrenteId: existente?.recurrenteId ?? null, // Mantiene el enlace con su fijo, si lo tenía.
+      // Mantiene de dónde viene (importado de un extracto o creado por la app), si lo tenía.
+      ...(existente?.origen ? { origen: existente.origen } : {}),
+      ...(existente?.automatico ? { automatico: existente.automatico } : {}),
     });
     // Cerramos el formulario.
     router.back();
@@ -148,6 +151,18 @@ export default function FormularioMovimiento() {
           <Text style={[texto.secundario, estilos.flexible]}>
             {existente.tipo === 'ingreso' ? 'Cobro' : 'Pago'} de «{recurrente?.nombre ?? existente.nota}» de este mes. Si el
             importe real fue distinto, corrígelo aquí. Si lo eliminas, volverá a contar como previsto.
+          </Text>
+        </View>
+      ) : null}
+      {/* Aviso si el movimiento viene del extracto del banco. */}
+      {existente?.origen === 'extracto' ? (
+        // Caja informativa.
+        <View style={estilos.aviso}>
+          {/* Icono de documento. */}
+          <Icono nombre="document-text-outline" color={colores.primario} />
+          {/* Texto explicativo. */}
+          <Text style={[texto.secundario, estilos.flexible]}>
+            Importado del extracto del banco. Cambiarlo o eliminarlo no modifica el saldo de la cuenta (el banco ya lo incluye).
           </Text>
         </View>
       ) : null}

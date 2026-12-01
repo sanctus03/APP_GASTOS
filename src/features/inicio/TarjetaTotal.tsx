@@ -1,8 +1,10 @@
 // =============================================================================
 // TARJETA DEL DINERO TOTAL (CABECERA DE INICIO)
 // -----------------------------------------------------------------------------
-// Bloque grande con un degradado del color de la marca que abre la página de
-// Inicio. El degradado se dibuja con SVG detrás del contenido. Muestra:
+// Bloque con un degradado del color de la marca que abre la página de Inicio.
+// El degradado se dibuja con SVG detrás del contenido. Todas sus medidas (letra,
+// rellenos, iconos y adornos) son un 15 % más pequeñas que las originales, para
+// que ocupe menos y se vean antes las cuentas. Muestra:
 //   - El dinero total sumando todas las cuentas.
 //   - En cuántas cuentas está repartido (y si alguna está en negativo).
 //   - Los intereses ganados este mes por las cuentas remuneradas.
@@ -86,7 +88,7 @@ export function TarjetaTotal({ cuentas, interesesMes }: Props) {
         {/* Círculo con el icono. */}
         <View style={estilos.circuloIcono}>
           {/* Icono de cartera en blanco. */}
-          <Icono nombre="wallet" color={BLANCO} tamano={18} />
+          <Icono nombre="wallet" color={BLANCO} tamano={15} />
         </View>
         {/* Etiqueta. */}
         <Text style={estilos.etiqueta}>Dinero total</Text>
@@ -105,7 +107,7 @@ export function TarjetaTotal({ cuentas, interesesMes }: Props) {
         // Fila con icono y texto.
         <View style={estilos.aviso}>
           {/* Icono de brillo. */}
-          <Icono nombre="sparkles" color={BLANCO} tamano={16} />
+          <Icono nombre="sparkles" color={BLANCO} tamano={14} />
           {/* Texto. */}
           <Text style={estilos.textoAviso}>+{dinero(interesesMes)} de intereses este mes</Text>
         </View>
@@ -116,7 +118,7 @@ export function TarjetaTotal({ cuentas, interesesMes }: Props) {
         // Fila con icono de aviso y texto.
         <View style={estilos.aviso}>
           {/* Icono de alerta. */}
-          <Icono nombre="alert-circle" color={BLANCO} tamano={16} />
+          <Icono nombre="alert-circle" color={BLANCO} tamano={14} />
           {/* Texto del aviso. */}
           <Text style={estilos.textoAviso}>Incluye {dinero(negativo)} de cuentas en negativo</Text>
         </View>
@@ -133,7 +135,7 @@ export function TarjetaTotal({ cuentas, interesesMes }: Props) {
               {/* Fila con el icono y el nombre del tipo. */}
               <View style={estilos.filaPastilla}>
                 {/* Icono del tipo de cuenta. */}
-                <Icono nombre={infoTipoCuenta(grupo.tipo).icono} color={BLANCO_SUAVE} tamano={14} />
+                <Icono nombre={infoTipoCuenta(grupo.tipo).icono} color={BLANCO_SUAVE} tamano={12} />
                 {/* Nombre del tipo. */}
                 <Text style={estilos.tipoPastilla}>{infoTipoCuenta(grupo.tipo).etiqueta}</Text>
               </View>
@@ -156,14 +158,17 @@ const BLANCO_SUAVE = 'rgba(255, 255, 255, 0.78)';
 // Blanco muy transparente, para los fondos de las pastillas y los adornos.
 const BLANCO_FONDO = 'rgba(255, 255, 255, 0.16)';
 
+// Reduce una medida un 15 % (el bloque es un 15 % más pequeño que al principio).
+const r = (medida: number) => Math.round(medida * 0.85 * 10) / 10;
+
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
   // Tarjeta con esquinas redondeadas; overflow oculta los adornos que se salen.
   tarjeta: {
     backgroundColor: c.degradadoFin, // Color de respaldo mientras se dibuja el degradado.
     borderRadius: radio.l + 4, // Esquinas algo más redondeadas que una tarjeta normal.
-    padding: espacio.xl, // Relleno interior generoso.
-    gap: espacio.s, // Separación entre elementos.
+    padding: r(espacio.xl), // Relleno interior.
+    gap: r(espacio.s), // Separación entre elementos.
     overflow: 'hidden', // Recorta los círculos decorativos.
   },
   // Lienzo del degradado: ocupa toda la tarjeta, por detrás del contenido.
@@ -171,46 +176,46 @@ const useEstilos = crearEstilos((c) => ({
   // Base de los círculos decorativos: redondos, blancos transparentes y colocados a mano.
   burbuja: { position: 'absolute', borderRadius: radio.total, backgroundColor: BLANCO_FONDO },
   // Círculo grande arriba a la derecha.
-  burbujaGrande: { width: 180, height: 180, top: -70, right: -50 },
+  burbujaGrande: { width: r(180), height: r(180), top: r(-70), right: r(-50) },
   // Círculo pequeño a su izquierda, sin tapar la cifra.
-  burbujaPequena: { width: 70, height: 70, top: -25, right: 110, opacity: 0.6 },
+  burbujaPequena: { width: r(70), height: r(70), top: r(-25), right: r(110), opacity: 0.6 },
   // Fila del icono y la etiqueta.
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: r(espacio.s) },
   // Círculo detrás del icono.
   circuloIcono: {
-    width: 32, // Ancho.
-    height: 32, // Alto.
+    width: r(32), // Ancho.
+    height: r(32), // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: BLANCO_FONDO, // Blanco transparente.
     alignItems: 'center', // Icono centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
   },
   // Etiqueta "Dinero total".
-  etiqueta: { color: BLANCO_SUAVE, fontSize: tipografia.normal, fontWeight: '600' },
+  etiqueta: { color: BLANCO_SUAVE, fontSize: r(tipografia.normal), fontWeight: '600' },
   // Cifra del total: muy grande, blanca y en negrita.
-  total: { color: BLANCO, fontSize: 40, fontWeight: '800', marginTop: espacio.xs, letterSpacing: -0.8 },
+  total: { color: BLANCO, fontSize: r(40), fontWeight: '800', marginTop: r(espacio.xs), letterSpacing: r(-0.8) },
   // Texto de detalle bajo la cifra.
-  detalle: { color: BLANCO_SUAVE, fontSize: tipografia.normal },
+  detalle: { color: BLANCO_SUAVE, fontSize: r(tipografia.normal) },
   // Fila del aviso de cuentas en negativo.
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: r(espacio.xs) },
   // Texto del aviso.
-  textoAviso: { color: BLANCO, fontSize: tipografia.pequeno },
+  textoAviso: { color: BLANCO, fontSize: r(tipografia.pequeno) },
   // Contenedor de pastillas: en fila y saltando de línea si no caben.
-  pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, marginTop: espacio.s },
+  pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: r(espacio.s), marginTop: r(espacio.s) },
   // Cada pastilla: casi media fila (caben dos por fila), con fondo blanco transparente.
   pastilla: {
     flexBasis: '46%', // Algo menos de la mitad (el resto es la separación).
     flexGrow: 1, // Crece para rellenar la fila.
     backgroundColor: BLANCO_FONDO, // Fondo blanco transparente.
     borderRadius: radio.m, // Esquinas redondeadas.
-    paddingVertical: espacio.s, // Relleno arriba y abajo.
-    paddingHorizontal: espacio.m, // Relleno a los lados.
-    gap: 2, // Separación entre el nombre y el importe.
+    paddingVertical: r(espacio.s), // Relleno arriba y abajo.
+    paddingHorizontal: r(espacio.m), // Relleno a los lados.
+    gap: r(2), // Separación entre el nombre y el importe.
   },
   // Fila del icono y el nombre del tipo.
-  filaPastilla: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
+  filaPastilla: { flexDirection: 'row', alignItems: 'center', gap: r(espacio.xs) },
   // Nombre del tipo, pequeño y en blanco suave.
-  tipoPastilla: { color: BLANCO_SUAVE, fontSize: tipografia.pequeno },
+  tipoPastilla: { color: BLANCO_SUAVE, fontSize: r(tipografia.pequeno) },
   // Importe del tipo, en blanco y negrita.
-  importePastilla: { color: BLANCO, fontSize: tipografia.normal, fontWeight: '700' },
+  importePastilla: { color: BLANCO, fontSize: r(tipografia.normal), fontWeight: '700' },
 }));

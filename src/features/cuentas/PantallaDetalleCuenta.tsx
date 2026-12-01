@@ -23,7 +23,7 @@ import { EstadoVacio, FilaLista } from '@/compartido/componentes/Listas';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
-import { fechaCorta, mesActual } from '@/compartido/fechas';
+import { fechaCorta, hoyTexto, mesActual } from '@/compartido/fechas';
 // Formato de porcentajes.
 import { importeATexto } from '@/compartido/formato';
 // Tema visual.
@@ -41,9 +41,11 @@ import { buscarCategoria } from '@/features/movimientos/categorias';
 import { tienePrevision } from '@/features/prevision/calculos';
 import { TarjetaPrevision } from '@/features/prevision/TarjetaPrevision';
 // Intereses de las cuentas remuneradas.
-import { esRemunerada, interesesDelMes, interesesMensualesEstimados } from './intereses';
+import { esRemunerada, interesesDelMes, interesesMensualesEstimados, proximoAbono } from './intereses';
 // Información de los tipos de cuenta.
-import { infoTipoCuenta } from './tipos';
+import { infoFrecuencia, infoTipoCuenta } from './tipos';
+// Últimas cifras del IBAN.
+import { finalIban } from './iban';
 
 // Número de movimientos recientes que se muestran.
 const MOVIMIENTOS_RECIENTES = 5;
@@ -141,7 +143,11 @@ export default function PantallaDetalleCuenta() {
         {/* Pastillas con la TAE o la rentabilidad esperada. */}
         <View style={estilos.pastillas}>
           {/* TAE de las cuentas remuneradas. */}
+          {/* IBAN (solo las últimas cifras). */}
+          {cuenta.iban ? <Pastilla icono="card" texto={`IBAN ···${finalIban(cuenta.iban)}`} /> : null}
           {remunerada ? <Pastilla icono="sparkles" texto={`TAE ${importeATexto(cuenta.tae as number)} %`} /> : null}
+          {/* Cada cuánto se abonan los intereses. */}
+          {remunerada ? <Pastilla icono="time" texto={`Abono ${infoFrecuencia(cuenta.abonoIntereses).texto}`} /> : null}
           {/* Intereses de este mes (solo si ya se ha ganado algo). */}
           {remunerada && interesesMes > 0 ? <Pastilla icono="trending-up" texto={`+${dinero(interesesMes)} este mes`} /> : null}
           {/* Rentabilidad esperada de las cuentas de inversión. */}
@@ -153,10 +159,13 @@ export default function PantallaDetalleCuenta() {
           {/* IRPF activado. */}
           {tienePrevision(cuenta) && cuenta.irpf ? <Pastilla icono="receipt" texto="Con IRPF" /> : null}
         </View>
-        {/* Explicación de los intereses diarios. */}
+        {/* Explicación de los intereses según cada cuánto se abonan. */}
         {remunerada ? (
           <Text style={estilos.textoSuave}>
-            Los intereses se suman al saldo cada día. Con el saldo actual, unos {dinero(alMes)} al mes
+            {cuenta.abonoIntereses && cuenta.abonoIntereses !== 'diaria'
+              ? `Los intereses se acumulan y se suman al saldo ${infoFrecuencia(cuenta.abonoIntereses).texto}: el próximo abono es el ${fechaCorta(proximoAbono(hoyTexto(), cuenta.abonoIntereses))}${(cuenta.restoIntereses ?? 0) >= 0.01 ? ` y llevas ${dinero(cuenta.restoIntereses ?? 0)} acumulados` : ''}. `
+              : 'Los intereses se suman al saldo cada día. '}
+            Con el saldo actual, unos {dinero(alMes)} al mes
             {cuenta.irpf ? ` (${dinero(alMesNeto)} tras el IRPF)` : ''}.
           </Text>
         ) : null}
@@ -218,6 +227,13 @@ export default function PantallaDetalleCuenta() {
         )}
       </Tarjeta>
 
+      {/* Botón para importar el extracto del banco de esta cuenta. */}
+      <Boton
+        titulo="Importar extracto (PDF)"
+        icono="document-attach-outline"
+        variante="secundario"
+        onPress={() => router.push({ pathname: '/importar-extracto', params: { cuenta: cuenta.id } })}
+      />
       {/* Botón para editar la cuenta. */}
       <Boton titulo="Editar cuenta" icono="create-outline" variante="secundario" onPress={() => editarCuenta(cuenta.id)} />
     </Pantalla>
@@ -225,7 +241,7 @@ export default function PantallaDetalleCuenta() {
 }
 
 // Pastilla blanca transparente con icono y texto (dentro de la cabecera de color).
-function Pastilla({ icono, texto }: { icono: 'sparkles' | 'trending-up' | 'add-circle' | 'receipt'; texto: string }) {
+function Pastilla({ icono, texto }: { icono: 'sparkles' | 'trending-up' | 'add-circle' | 'receipt' | 'time' | 'card'; texto: string }) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.

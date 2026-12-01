@@ -130,3 +130,43 @@ export function quesitosPorCategoria(
   // Devolvemos los quesitos.
   return quesitos;
 }
+
+// Dinero que entra y sale en un día.
+export interface TotalDia {
+  ingresos: number; // Suma de los ingresos del día.
+  gastos: number; // Suma de los gastos del día.
+}
+
+// Suma los ingresos y los gastos de cada día. La clave es la fecha 'AAAA-MM-DD'.
+export function totalesPorDia(movimientos: Movimiento[]): Record<string, TotalDia> {
+  // Resultado por fecha.
+  const totales: Record<string, TotalDia> = {};
+  // Recorremos los movimientos.
+  for (const movimiento of movimientos) {
+    // Total del día (lo creamos a cero si no existía).
+    const dia = (totales[movimiento.fecha] ??= { ingresos: 0, gastos: 0 });
+    // Sumamos al ingreso o al gasto del día.
+    if (movimiento.tipo === 'ingreso') dia.ingresos = redondear(dia.ingresos + movimiento.importe);
+    else dia.gastos = redondear(dia.gastos + movimiento.importe);
+  }
+  // Devolvemos los totales.
+  return totales;
+}
+
+// Casillas del calendario de un mes, empezando la semana en lunes. Las casillas
+// vacías del principio (días del mes anterior) son null; el resto, la fecha.
+export function casillasCalendario(mes: string): (string | null)[] {
+  // Año y mes como números.
+  const [anio, numeroMes] = mes.split('-').map(Number);
+  // Día de la semana del día 1 (0 = domingo ... 6 = sábado).
+  const primerDia = new Date(anio, numeroMes - 1, 1).getDay();
+  // Huecos antes del día 1 para que la semana empiece en lunes.
+  const huecos = (primerDia + 6) % 7;
+  // Número de días del mes (el día 0 del mes siguiente es el último de este).
+  const dias = new Date(anio, numeroMes, 0).getDate();
+  // Casillas vacías seguidas de cada fecha.
+  return [
+    ...Array.from({ length: huecos }, () => null), // Huecos.
+    ...Array.from({ length: dias }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`), // Días.
+  ];
+}

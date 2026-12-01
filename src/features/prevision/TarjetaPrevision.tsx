@@ -29,7 +29,7 @@ import { useMoneda } from '@/datos/useMoneda';
 // Saber si una cuenta es remunerada.
 import { esRemunerada } from '@/features/cuentas/intereses';
 // Tipo Cuenta.
-import type { Cuenta } from '@/features/cuentas/tipos';
+import { infoFrecuencia, type Cuenta } from '@/features/cuentas/tipos';
 // Cálculos de la previsión.
 import { PLAZOS_DESTACADOS, previsionDeCuenta, rentabilidadAnual, type PuntoPrevision } from './calculos';
 
@@ -150,7 +150,7 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
       {/* Con qué datos se ha calculado. */}
       <Text style={texto.secundario}>
         {remunerada
-          ? `Calculado con una TAE del ${importeATexto(rentabilidad)} % (intereses diarios)`
+          ? `Calculado con una TAE del ${importeATexto(rentabilidad)} % (intereses abonados ${infoFrecuencia(cuenta.abonoIntereses).texto})`
           : `Calculado con una rentabilidad del ${importeATexto(rentabilidad)} % al año`}
         {aportacion > 0 ? ` y una aportación de ${dinero(aportacion)} al mes` : ''}
         {conIrpf ? ', descontando el IRPF del ahorro' : ''}.{' '}

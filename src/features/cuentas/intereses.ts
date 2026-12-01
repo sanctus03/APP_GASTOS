@@ -1,30 +1,34 @@
 // =============================================================================
 // CUENTAS REMUNERADAS · CÁLCULO DE INTERESES
 // -----------------------------------------------------------------------------
-// Algunas cuentas (como la cuenta remunerada de Revolut) pagan intereses CADA
-// DÍA según una TAE (Tasa Anual Equivalente). La TAE ya incluye el efecto de
-// cobrar intereses sobre los intereses: con un 2 % TAE, 1.000 € se convierten
-// en 1.020 € al cabo de un año aunque se paguen día a día.
+// Las cuentas remuneradas pagan intereses según una TAE (Tasa Anual
+// Equivalente). Algunas (como Revolut) los pagan CADA DÍA y otras cada mes, cada
+// 3 o 6 meses o una vez al año: el usuario elige la frecuencia en la cuenta. La
+// TAE ya incluye el efecto de cobrar intereses sobre los intereses: con un 2 %
+// TAE, 1.000 € se convierten en 1.020 € al cabo de un año.
 //
 // Cómo lo calcula la app:
-//   1. Pasa la TAE anual a un tipo diario: (1 + TAE)^(1/365) − 1.
-//   2. Cada día sin calcular (desde el último hasta ayer) suma al saldo los
-//      intereses de ese día. Como el saldo crece, el día siguiente gana un poco
-//      más (interés compuesto).
-//   3. Solo se suman céntimos enteros; las fracciones de céntimo se guardan y se
-//      suman cuando completan un céntimo, para que no se pierda nada.
+//   1. Pasa la TAE anual al interés que se gana cada día. Con abonos diarios es
+//      (1 + TAE)^(1/365) − 1; con n abonos al año, el interés de cada periodo,
+//      (1 + TAE)^(1/n) − 1, repartido entre sus días.
+//   2. Cada día sin calcular (desde el último hasta ayer) acumula los intereses
+//      de ese día. El día de abono (cada día, o el último día del mes, del
+//      trimestre, del semestre o del año) se suman al saldo, y a partir de
+//      entonces el saldo más alto gana un poco más (interés compuesto).
+//   3. Solo se suman céntimos enteros; lo que falta por cobrar (fracciones de
+//      céntimo o lo acumulado hasta el próximo abono) se guarda en la cuenta.
 //   4. Los intereses de cada mes se agrupan en UN movimiento de ingreso
-//      ("Intereses y dividendos"), que se va actualizando día a día.
+//      ("Intereses y dividendos"), que se va actualizando.
 // =============================================================================
 
 // Utilidades de fechas.
-import { mesDeFecha, sumarDias } from '@/compartido/fechas';
+import { diasDelMes, mesDeFecha, sumarDias } from '@/compartido/fechas';
 // Redondeo a céntimos.
 import { redondear } from '@/compartido/formato';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Tipo Cuenta.
-import type { Cuenta } from './tipos';
+import { infoFrecuencia, type Cuenta, type FrecuenciaIntereses } from './tipos';
 
 // Categoría en la que se apuntan los intereses.
 export const CATEGORIA_INTERESES = 'rendimientos';
@@ -51,10 +55,46 @@ export function esRemunerada(cuenta: Cuenta): boolean {
   return typeof cuenta.tae === 'number' && cuenta.tae > 0;
 }
 
-// Convierte una TAE anual (en %) en el tipo de interés de un día (en tanto por uno).
-export function tasaDiaria(tae: number): number {
-  // (1 + TAE)^(1/365) − 1: el tipo diario que, repetido 365 días, da la TAE.
-  return Math.pow(1 + tae / 100, 1 / 365) - 1;
+// Convierte una TAE anual (en %) en el interés que se gana cada día (en tanto por uno).
+//   - Abonos diarios (365 al año): (1 + TAE)^(1/365) − 1, el tipo diario que, repetido
+//     365 días, da la TAE.
+//   - n abonos al año: el interés de un periodo, (1 + TAE)^(1/n) − 1, repartido entre
+//     los días del periodo (365 / n).
+export function tasaDiaria(tae: number, abonosAlAnio = 365): number {
+  // Interés de un periodo entre abonos.
+  const periodo = Math.pow(1 + tae / 100, 1 / abonosAlAnio) - 1;
+  // Repartido entre los días del periodo.
+  return (periodo * abonosAlAnio) / 365;
+}
+
+// ¿Es "fecha" ('AAAA-MM-DD') un día en el que el banco abona los intereses?
+//   - Cada día: siempre.
+//   - Cada mes: el último día de cada mes.
+//   - Cada 3 meses: el último día de marzo, junio, septiembre y diciembre.
+//   - Cada 6 meses: el último día de junio y de diciembre.
+//   - Cada año: el 31 de diciembre.
+export function esDiaDeAbono(fecha: string, frecuencia: FrecuenciaIntereses | undefined): boolean {
+  // Número de abonos al año.
+  const abonos = infoFrecuencia(frecuencia).abonosAlAnio;
+  // Cada día: siempre hay abono.
+  if (abonos === 365) return true;
+  // Mes de la fecha ('AAAA-MM') y número del mes (1 a 12).
+  const mes = mesDeFecha(fecha);
+  const numeroMes = Number(fecha.slice(5, 7));
+  // Tiene que ser el último día del mes...
+  if (Number(fecha.slice(8, 10)) !== diasDelMes(mes)) return false;
+  // ...de un mes en el que toca abono (cada 12 / abonos meses).
+  return numeroMes % (12 / abonos) === 0;
+}
+
+// Próximo día de abono a partir de "fecha" (incluida).
+export function proximoAbono(fecha: string, frecuencia: FrecuenciaIntereses | undefined): string {
+  // Día que vamos probando.
+  let dia = fecha;
+  // Como mucho un año y un día (siempre hay un abono antes).
+  for (let i = 0; i < 367 && !esDiaDeAbono(dia, frecuencia); i++) dia = sumarDias(dia, 1);
+  // Devolvemos el día encontrado.
+  return dia;
 }
 
 // Intereses aproximados que da un saldo en un mes con una TAE.
@@ -76,11 +116,13 @@ export function calcularIntereses(cuenta: Cuenta, hoy: string): ResultadoInteres
   // 'AAAA-MM-DD' se pueden comparar como texto porque el orden es el mismo.
   if (cuenta.interesesHasta >= ayer) return null;
 
-  // Tipo de interés diario.
-  const tasa = tasaDiaria(cuenta.tae as number);
+  // Frecuencia de abono de la cuenta (cada día si no se indica).
+  const frecuencia = cuenta.abonoIntereses;
+  // Interés que se gana cada día.
+  const tasa = tasaDiaria(cuenta.tae as number, infoFrecuencia(frecuencia).abonosAlAnio);
   // Saldo de partida.
   let saldo = cuenta.saldo;
-  // Fracción de céntimo que quedó pendiente la última vez.
+  // Intereses ganados que aún no se han sumado al saldo (de la última vez).
   let resto = cuenta.restoIntereses ?? 0;
   // Intereses agrupados por mes.
   const pagos: PagoIntereses[] = [];
@@ -97,9 +139,16 @@ export function calcularIntereses(cuenta: Cuenta, hoy: string): ResultadoInteres
     dias += 1;
     // Intereses del día (solo si hay saldo positivo) más lo que quedaba pendiente.
     const ganado = (saldo > 0 ? saldo * tasa : 0) + resto;
+    // Si hoy no es día de abono, se acumula para el próximo.
+    if (!esDiaDeAbono(fecha, frecuencia)) {
+      // Lo ganado queda pendiente.
+      resto = ganado;
+      // Siguiente día.
+      continue;
+    }
     // Solo se suman céntimos enteros (redondeando hacia abajo).
     const pagado = Math.floor(ganado * 100 + 1e-9) / 100;
-    // Lo que no llega a un céntimo queda pendiente para mañana.
+    // Lo que no llega a un céntimo queda pendiente para el próximo abono.
     resto = Math.max(0, ganado - pagado);
     // Si no se ha ganado ningún céntimo entero, pasamos al día siguiente.
     if (pagado <= 0) continue;

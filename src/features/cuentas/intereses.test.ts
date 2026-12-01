@@ -1,7 +1,7 @@
 // Pruebas automáticas del cálculo de intereses de las cuentas remuneradas.
 
 // Funciones a probar.
-import { calcularIntereses, interesesMensualesEstimados, tasaDiaria } from './intereses';
+import { calcularIntereses, esDiaDeAbono, interesesMensualesEstimados, proximoAbono, tasaDiaria } from './intereses';
 // Tipo Cuenta.
 import type { Cuenta } from './tipos';
 
@@ -87,5 +87,62 @@ describe('interesesMensualesEstimados', () => {
   // Sin saldo, cero.
   it('devuelve cero sin saldo', () => {
     expect(interesesMensualesEstimados(0, 2.27)).toBe(0);
+  });
+});
+
+// Cuentas que pagan los intereses cada cierto tiempo (no cada día).
+describe('abono de intereses cada cierto tiempo', () => {
+  // Días de abono.
+  it('reconoce los días de abono de cada frecuencia', () => {
+    // Cada mes: el último día del mes.
+    expect(esDiaDeAbono('2026-02-28', 'mensual')).toBe(true);
+    expect(esDiaDeAbono('2026-02-27', 'mensual')).toBe(false);
+    // Cada 3 meses: final de marzo, sí; final de abril, no.
+    expect(esDiaDeAbono('2026-03-31', 'trimestral')).toBe(true);
+    expect(esDiaDeAbono('2026-04-30', 'trimestral')).toBe(false);
+    // Cada año: solo el 31 de diciembre.
+    expect(esDiaDeAbono('2026-12-31', 'anual')).toBe(true);
+    expect(esDiaDeAbono('2026-06-30', 'anual')).toBe(false);
+    // Sin indicar: cada día.
+    expect(esDiaDeAbono('2026-06-15', undefined)).toBe(true);
+  });
+
+  // Próximo abono.
+  it('calcula el próximo día de abono', () => {
+    // Cada 6 meses, desde el 1 de julio: el 31 de diciembre.
+    expect(proximoAbono('2026-07-01', 'semestral')).toBe('2026-12-31');
+  });
+
+  // Con abono mensual, a mitad de mes no se suma nada: se acumula.
+  it('acumula los intereses hasta el día de abono', () => {
+    // 10.000 € al 2 % TAE, abono mensual, del 1 al 15 de marzo.
+    const resultado = calcularIntereses({ ...cuenta(10000, 2, '2026-02-28'), abonoIntereses: 'mensual' }, '2026-03-16');
+    // No hay pagos todavía.
+    expect(resultado?.pagos).toEqual([]);
+    // Pero hay unos 8 € acumulados (15 días).
+    expect(resultado?.resto).toBeGreaterThan(7.5);
+    expect(resultado?.resto).toBeLessThan(8.5);
+  });
+
+  // El último día del mes se abona todo lo del mes.
+  it('abona lo acumulado el último día del mes', () => {
+    // Todo marzo.
+    const resultado = calcularIntereses({ ...cuenta(10000, 2, '2026-02-28'), abonoIntereses: 'mensual' }, '2026-04-01');
+    // Un solo pago, el 31 de marzo, de unos 16,5 € (10.000 · ((1,02)^(1/12) − 1) · 31/30,4).
+    expect(resultado?.pagos).toHaveLength(1);
+    expect(resultado?.pagos[0].ultimaFecha).toBe('2026-03-31');
+    expect(resultado?.pagos[0].importe).toBeGreaterThan(16);
+    expect(resultado?.pagos[0].importe).toBeLessThan(17);
+  });
+
+  // Un año con abonos trimestrales da la TAE.
+  it('con abonos cada 3 meses da la TAE al cabo de un año', () => {
+    // Todo 2025.
+    const resultado = calcularIntereses({ ...cuenta(1000, 2, '2024-12-31'), abonoIntereses: 'trimestral' }, '2026-01-01');
+    // Cuatro meses con abono.
+    expect(resultado?.pagos.map((p) => p.mes)).toEqual(['2025-03', '2025-06', '2025-09', '2025-12']);
+    // Unos 20 € en total (margen de 10 céntimos por los días de cada trimestre).
+    const total = (resultado?.pagos ?? []).reduce((suma, p) => suma + p.importe, 0);
+    expect(Math.abs(total - 20)).toBeLessThan(0.1);
   });
 });

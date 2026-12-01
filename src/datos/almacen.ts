@@ -64,12 +64,24 @@ export interface DatosGuardados {
 // -----------------------------------------------------------------------------
 // Acciones: las únicas funciones que pueden cambiar los datos
 // -----------------------------------------------------------------------------
+// Cómo queda la cuenta de un extracto al importarlo.
+export interface CambioCuentaExtracto {
+  cuentaId: string; // Cuenta del extracto.
+  saldo: number; // Saldo nuevo de la cuenta.
+  numero: string | null; // Últimas 4 cifras del IBAN del extracto (si se han encontrado).
+  iban: string | null; // IBAN completo del extracto (si viene sin tapar), para guardarlo si la cuenta no lo tiene.
+  hasta: string | null; // Último día del extracto.
+}
+
 interface Acciones {
   guardarCuenta: (cuenta: Cuenta) => void; // Crea o actualiza una cuenta.
   eliminarCuenta: (id: string) => void; // Borra una cuenta.
   aplicarIntereses: (hoy: string) => void; // Suma los intereses diarios pendientes de las cuentas remuneradas.
   guardarMovimiento: (movimiento: Movimiento) => void; // Crea o actualiza un movimiento.
   eliminarMovimiento: (id: string) => void; // Borra un movimiento.
+  // Añade los movimientos de un extracto (sin tocar saldos) y, si se indica, pone el saldo final del banco.
+  importarMovimientos: (movimientos: Movimiento[], cuenta?: CambioCuentaExtracto) => void; // Añade lo importado de un extracto.
+  deshacerImportacion: (ids: string[], cuentaAnterior?: Cuenta) => void; // Quita lo importado y deja la cuenta como estaba.
   guardarRecurrente: (recurrente: Recurrente) => void; // Crea o actualiza un ingreso/gasto fijo.
   eliminarRecurrente: (id: string) => void; // Borra un ingreso/gasto fijo.
   marcarRecurrente: (recurrenteId: string, mes: string, marcado: boolean) => void; // Cobrado/pagado.
@@ -193,6 +205,39 @@ export const useAlmacen = create<EstadoApp>()(
             movimientos: estado.movimientos.filter((m) => m.id !== id), // Lista sin él.
           };
         }),
+
+      // Añade los movimientos importados de un extracto y pone al día su cuenta: el saldo
+      // ya calculado (ver features/extractos/cuenta.ts), el número de cuenta del extracto
+      // (para reconocerla la próxima vez) y la fecha del extracto más reciente.
+      importarMovimientos: (nuevos, cambio) =>
+        set((estado) => ({
+          // Añadimos los movimientos nuevos al final de la lista.
+          movimientos: [...estado.movimientos, ...nuevos],
+          // Actualizamos la cuenta del extracto (si la hay).
+          cuentas: cambio
+            ? estado.cuentas.map((c) =>
+                c.id === cambio.cuentaId
+                  ? {
+                      ...c, // Resto de datos igual.
+                      saldo: cambio.saldo, // Saldo nuevo.
+                      numeroExtracto: cambio.numero ?? c.numeroExtracto, // Número de cuenta del extracto.
+                      iban: c.iban || cambio.iban || undefined, // IBAN (si la cuenta no tenía, el del extracto).
+                      // Fecha del extracto más reciente (la mayor de las dos).
+                      extractoHasta: cambio.hasta && (!c.extractoHasta || cambio.hasta > c.extractoHasta) ? cambio.hasta : c.extractoHasta,
+                    }
+                  : c,
+              )
+            : estado.cuentas,
+        })),
+
+      // Deshace una importación: borra esos movimientos y devuelve la cuenta a como estaba.
+      deshacerImportacion: (ids, cuentaAnterior) =>
+        set((estado) => ({
+          // Quitamos los movimientos importados.
+          movimientos: estado.movimientos.filter((m) => !ids.includes(m.id)),
+          // Ponemos la cuenta como estaba antes de importar.
+          cuentas: cuentaAnterior ? estado.cuentas.map((c) => (c.id === cuentaAnterior.id ? cuentaAnterior : c)) : estado.cuentas,
+        })),
 
       // ----- INGRESOS MENSUALES Y GASTOS FIJOS -----
       // Guarda un ingreso mensual o gasto fijo, nuevo o editado.

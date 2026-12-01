@@ -36,6 +36,8 @@ interface Props {
   total: number; // Total gastado en el mes.
   seleccionado: string | null; // Id del quesito seleccionado (o null).
   onSeleccionar: (id: string | null) => void; // Cambia la selección.
+  titulo?: string; // Título de la tarjeta (por defecto, "¿En qué se va tu dinero?").
+  pistas?: { normal: string; elegido: string }; // Pistas de uso propias (sin elegir y con un quesito elegido).
 }
 
 // Nombre, icono y color con los que se muestra un quesito.
@@ -49,7 +51,7 @@ export function aspectoQuesito(id: string, colores: Colores): { nombre: string; 
 }
 
 // Componente de la tarjeta.
-export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSeleccionar }: Props) {
+export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSeleccionar, titulo, pistas }: Props) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos del modo actual.
@@ -61,7 +63,7 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="¿En qué se va tu dinero?" icono="pie-chart-outline">
+    <Tarjeta titulo={titulo ?? '¿En qué se va tu dinero?'} icono="pie-chart-outline">
       {/* Gráfico y leyenda: en fila si caben, uno debajo del otro si no. */}
       <View style={estilos.contenido}>
         {/* Gráfico de quesitos centrado. */}
@@ -138,7 +140,9 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
           })}
           {/* Pista de uso. */}
           <Text style={[texto.secundario, estilos.pista]}>
-            {activo ? 'Abajo ves solo estos gastos. Toca otra vez para verlos todos.' : 'Toca un quesito para ver solo sus gastos.'}
+            {activo
+              ? (pistas?.elegido ?? 'Abajo ves solo estos gastos. Toca otra vez para verlos todos.')
+              : (pistas?.normal ?? 'Toca un quesito para ver solo sus gastos.')}
           </Text>
         </View>
       </View>
