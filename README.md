@@ -32,16 +32,16 @@ Todos los datos se guardan **solo en tu móvil**. La app no se conecta a ningún
 
 ## Versiones
 
-La versión se ve abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.4.0"`, que la app muestra como **1.4**) y sube con cada entrega.
+La versión se ve abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.4.0"`, que la app muestra como **1.4**). Solo sube cuando llega un paquete grande de cambios; los arreglos pequeños mantienen la versión.
 
 | Versión | Qué trajo |
 | --- | --- |
-| 1.4 | Calendario de gastos, importar extractos en PDF, análisis anual, IBAN y 36 colores en las cuentas, frecuencia de abono de los intereses, bloque «Dinero total» más pequeño y número de versión en Ajustes. |
+| 1.4 | Calendario de gastos, importar extractos en PDF, análisis anual, IBAN y 36 colores en las cuentas, frecuencia de abono de los intereses, bloque «Dinero total» más pequeño y número de versión en Ajustes. Arreglo posterior: en el iPhone (app de la pantalla de inicio) la barra de pestañas ya no queda cortada por las esquinas ni por la barra de inicio. |
 | 1.3 | Modo oscuro, IRPF, gráficos interactivos, reparto por secciones y página de Configuración. |
 | 1.2 | Web app para instalar en el iPhone, página de Inicio, cuentas remuneradas (TAE), previsión y copia de seguridad. |
 | 1.0 – 1.1 | Primera versión: cuentas, movimientos, plan mensual, reparto y capacidad de gasto. |
 
-La próxima entrega será la **1.5**.
+El próximo paquete grande de cambios será la **1.5**.
 
 ---
 

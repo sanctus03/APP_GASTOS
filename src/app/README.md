@@ -4,7 +4,7 @@ Expo Router convierte cada archivo de esta carpeta en una pantalla. Para que el 
 
 | Archivo | Dirección | Pantalla |
 | --- | --- | --- |
-| `_layout.tsx` | — | Navegación principal: pestañas + formularios como ventanas, y modo claro u oscuro. |
+| `_layout.tsx` | — | Navegación principal: pestañas + formularios como ventanas, modo claro u oscuro y, en la web, las zonas seguras del iPhone (esquinas y barra de inicio). |
 | `(pestanas)/_layout.tsx` | — | Barra de pestañas inferior. |
 | `(pestanas)/index.tsx` | `/` | Inicio (página principal): dinero total y cuentas. |
 | `(pestanas)/resumen.tsx` | `/resumen` | Resumen del mes o del año. |

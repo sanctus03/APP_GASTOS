@@ -1,7 +1,7 @@
 // =============================================================================
 // NAVEGACIÓN PRINCIPAL (RAÍZ DE LA APP)
 // -----------------------------------------------------------------------------
-// Este es el primer componente que se dibuja. Hace cinco cosas:
+// Este es el primer componente que se dibuja. Hace seis cosas:
 //   1. Mantiene la pantalla de carga (splash) hasta que se leen los datos.
 //   2. Suma los intereses diarios de las cuentas remuneradas al abrir la app
 //      (y cada vez que vuelve a primer plano).
@@ -10,6 +10,9 @@
 //   4. Define una "pila" (Stack) de pantallas: las pestañas son la base y los
 //      formularios se abren encima como ventanas (modales).
 //   5. En la web, pinta el fondo de la página con el color del modo elegido.
+//   6. En la web, mide las "zonas seguras" de la pantalla (la barra de inicio y
+//      las esquinas redondeadas del iPhone) para que la barra de pestañas y las
+//      cabeceras no queden cortadas al usarla como app desde la pantalla de inicio.
 // =============================================================================
 
 // Stack es el navegador de pantallas apiladas; ThemeProvider y los temas de navegación dan color a todo.
@@ -22,6 +25,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 // AppState avisa cuando la app pasa a primer plano; Platform dice si estamos en la web.
 import { AppState, Platform } from 'react-native';
+// SafeAreaProvider mide los márgenes que el móvil reserva (barra de inicio, muesca, esquinas).
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Fecha de hoy.
 import { hoyTexto } from '@/compartido/fechas';
@@ -92,8 +97,8 @@ export default function LayoutRaiz() {
   // Mientras se cargan, no dibujamos nada (se sigue viendo la pantalla de carga).
   if (!cargados) return null;
 
-  // Dibujamos la navegación.
-  return (
+  // Navegación de la app (con sus colores, la barra de estado y la pila de pantallas).
+  const navegacion = (
     <ThemeProvider value={temaNavegacion}>
       {/* Barra de estado: iconos claros en modo oscuro y oscuros en modo claro. */}
       <StatusBar style={oscuro ? 'light' : 'dark'} />
@@ -122,4 +127,11 @@ export default function LayoutRaiz() {
       </Stack>
     </ThemeProvider>
   );
+
+  // En el móvil (iOS y Android), Expo Router ya mide las zonas seguras: dibujamos la navegación tal cual.
+  if (Platform.OS !== 'web') return navegacion;
+  // En la web, Expo Router da siempre márgenes 0, así que en el iPhone la barra de pestañas quedaba
+  // debajo de la barra de inicio y cortada por las esquinas. Este SafeAreaProvider lee los márgenes
+  // reales que da el navegador (env(safe-area-inset-...)) y la barra de pestañas los respeta.
+  return <SafeAreaProvider>{navegacion}</SafeAreaProvider>;
 }
