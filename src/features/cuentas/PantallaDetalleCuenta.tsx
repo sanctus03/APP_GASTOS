@@ -4,7 +4,8 @@
 // Se abre al tocar una cuenta en la página de Inicio. Muestra:
 //   1. Una cabecera con el color de la cuenta: saldo, tipo, banco y, si es
 //      remunerada, su TAE y los intereses ganados este mes.
-//   2. En cuentas de inversión y remuneradas: la previsión a 3, 6 y 12 meses.
+//   2. En cuentas de inversión y remuneradas: la previsión a 3, 6 y 12 meses
+//      con su gráfico interactivo y, si se ha activado, el IRPF a pagar.
 //   3. Los ingresos y gastos fijos que van a esta cuenta.
 //   4. Sus últimos movimientos.
 // El botón "Editar" de la cabecera abre el formulario de la cuenta.
@@ -13,7 +14,7 @@
 // Navegación.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -26,11 +27,14 @@ import { fechaCorta, mesActual } from '@/compartido/fechas';
 // Formato de porcentajes.
 import { importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { colores, espacio, estilosTexto, radio, tipografia } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
+// IRPF del ahorro (para los intereses netos) y tarjeta de impuestos.
+import { irpfAhorro } from '@/features/impuestos/irpf';
+import { TarjetaImpuestos } from '@/features/impuestos/TarjetaImpuestos';
 // Categorías (icono y color de cada movimiento).
 import { buscarCategoria } from '@/features/movimientos/categorias';
 // Previsión a 3, 6 y 12 meses.
@@ -60,6 +64,10 @@ export default function PantallaDetalleCuenta() {
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
   // Función para mostrar importes.
   const dinero = useMoneda();
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
 
   // Si la cuenta no existe (por ejemplo, se acaba de borrar), lo indicamos.
   if (!cuenta) {
@@ -85,6 +93,10 @@ export default function PantallaDetalleCuenta() {
   const remunerada = esRemunerada(cuenta);
   // Intereses cobrados este mes en esta cuenta.
   const interesesMes = interesesDelMes(movimientos, mesActual(), cuenta.id);
+  // Intereses que da el saldo actual en un mes (solo en las remuneradas).
+  const alMes = remunerada ? interesesMensualesEstimados(cuenta.saldo, cuenta.tae as number) : 0;
+  // Esos intereses después del IRPF (si está activado).
+  const alMesNeto = cuenta.irpf ? alMes - irpfAhorro(alMes) : alMes;
   // Ingresos y gastos fijos que van a esta cuenta.
   const fijos = recurrentes.filter((r) => r.cuentaId === cuenta.id);
   // Últimos movimientos de la cuenta, del más reciente al más antiguo.
@@ -138,22 +150,26 @@ export default function PantallaDetalleCuenta() {
           ) : null}
           {/* Aportación mensual. */}
           {cuenta.aportacionMensual ? <Pastilla icono="add-circle" texto={`${dinero(cuenta.aportacionMensual)} al mes`} /> : null}
+          {/* IRPF activado. */}
+          {tienePrevision(cuenta) && cuenta.irpf ? <Pastilla icono="receipt" texto="Con IRPF" /> : null}
         </View>
         {/* Explicación de los intereses diarios. */}
         {remunerada ? (
           <Text style={estilos.textoSuave}>
-            Los intereses se suman al saldo cada día. Con el saldo actual, unos{' '}
-            {dinero(interesesMensualesEstimados(cuenta.saldo, cuenta.tae as number))} al mes.
+            Los intereses se suman al saldo cada día. Con el saldo actual, unos {dinero(alMes)} al mes
+            {cuenta.irpf ? ` (${dinero(alMesNeto)} tras el IRPF)` : ''}.
           </Text>
         ) : null}
       </View>
 
       {/* Previsión (solo en cuentas de inversión y remuneradas). */}
       {tienePrevision(cuenta) ? <TarjetaPrevision cuenta={cuenta} /> : null}
+      {/* Impuestos a pagar (si se ha activado el IRPF y hay algo que prever). */}
+      {tienePrevision(cuenta) && cuenta.irpf ? <TarjetaImpuestos cuenta={cuenta} /> : null}
 
       {/* Ingresos y gastos fijos de esta cuenta (si los hay). */}
       {fijos.length > 0 ? (
-        <Tarjeta titulo="Ingresos y gastos fijos">
+        <Tarjeta titulo="Ingresos y gastos fijos" icono="calendar-outline">
           {/* Una fila por cada uno. */}
           {fijos.map((fijo) => {
             // Categoría del ingreso o gasto fijo.
@@ -175,10 +191,10 @@ export default function PantallaDetalleCuenta() {
       ) : null}
 
       {/* Últimos movimientos. */}
-      <Tarjeta titulo="Últimos movimientos">
+      <Tarjeta titulo="Últimos movimientos" icono="time-outline">
         {/* Si no hay, un mensaje; si hay, la lista. */}
         {recientes.length === 0 ? (
-          <Text style={estilosTexto.secundario}>Todavía no hay movimientos en esta cuenta.</Text>
+          <Text style={texto.secundario}>Todavía no hay movimientos en esta cuenta.</Text>
         ) : (
           recientes.map((movimiento) => {
             // Categoría del movimiento.
@@ -209,7 +225,11 @@ export default function PantallaDetalleCuenta() {
 }
 
 // Pastilla blanca transparente con icono y texto (dentro de la cabecera de color).
-function Pastilla({ icono, texto }: { icono: 'sparkles' | 'trending-up' | 'add-circle'; texto: string }) {
+function Pastilla({ icono, texto }: { icono: 'sparkles' | 'trending-up' | 'add-circle' | 'receipt'; texto: string }) {
+  // Colores del modo actual.
+  const { colores } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Dibujamos la pastilla.
   return (
     <View style={estilos.pastilla}>
@@ -226,12 +246,12 @@ const BLANCO_SUAVE = 'rgba(255, 255, 255, 0.85)';
 // Blanco muy transparente para fondos.
 const BLANCO_FONDO = 'rgba(255, 255, 255, 0.2)';
 
-// Estilos de la pantalla.
-const estilos = StyleSheet.create({
+// Estilos de la pantalla (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Botón "Editar" de la cabecera.
   botonCabecera: { paddingHorizontal: espacio.l },
   // Texto del botón "Editar".
-  textoBotonCabecera: { color: colores.primario, fontSize: tipografia.normal, fontWeight: '600' },
+  textoBotonCabecera: { color: c.primario, fontSize: tipografia.normal, fontWeight: '600' },
   // Bloque de color con el saldo.
   cabecera: { borderRadius: radio.l + 4, padding: espacio.xl, gap: espacio.s },
   // Fila del icono y el tipo.
@@ -248,7 +268,7 @@ const estilos = StyleSheet.create({
   // Texto blanco suave.
   textoSuave: { color: BLANCO_SUAVE, fontSize: tipografia.normal },
   // Saldo grande en blanco.
-  saldo: { color: colores.blanco, fontSize: 38, fontWeight: '800' },
+  saldo: { color: c.blanco, fontSize: 38, fontWeight: '800' },
   // Contenedor de pastillas.
   pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
   // Pastilla.
@@ -262,5 +282,5 @@ const estilos = StyleSheet.create({
     paddingHorizontal: espacio.m, // Relleno horizontal.
   },
   // Texto de la pastilla.
-  textoPastilla: { color: colores.blanco, fontSize: tipografia.pequeno, fontWeight: '600' },
-});
+  textoPastilla: { color: c.blanco, fontSize: tipografia.pequeno, fontWeight: '600' },
+}));

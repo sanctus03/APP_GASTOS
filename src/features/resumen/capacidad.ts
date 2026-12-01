@@ -6,7 +6,8 @@
 //   1. INGRESOS = ingresos mensuales (sueldo...) + ingresos extra sueltos.
 //   2. GASTOS FIJOS = alquiler, luz, suscripciones...
 //   3. BASE DEL REPARTO = los ingresos, o los ingresos menos los fijos (según ajustes).
-//   4. OBJETIVOS = base × porcentaje de ahorro / inversión / gasto.
+//   4. OBJETIVOS = base × porcentaje de cada sección; las secciones se suman por
+//      grupo (gasto, ahorro o inversión).
 //   5. CAPACIDAD DE GASTO VARIABLE = lo que puedes gastar en el día a día:
 //        - si la base son los ingresos: presupuesto de gasto − gastos fijos
 //        - si la base es "tras fijos": el presupuesto de gasto completo
@@ -38,7 +39,7 @@ export const DIAS_MINIMOS_PROYECCION = 7;
 export interface DatosResumen {
   movimientos: Movimiento[]; // Todos los gastos e ingresos apuntados.
   recurrentes: Recurrente[]; // Ingresos mensuales y gastos fijos.
-  reparto: Reparto; // Porcentajes de gasto, ahorro e inversión.
+  reparto: Reparto; // Secciones del reparto con sus porcentajes.
   baseReparto: BaseReparto; // Sobre qué se aplican los porcentajes.
 }
 
@@ -64,6 +65,7 @@ export interface ResumenMes {
   objetivoGasto: number; // Parte del reparto destinada a gastar.
   objetivoAhorro: number; // Parte del reparto destinada a ahorrar.
   objetivoInversion: number; // Parte del reparto destinada a invertir.
+  objetivosPorSeccion: { id: string; importe: number }[]; // Dinero de cada sección del reparto (también las personalizadas).
   capacidadGastoVariable: number; // Lo que puedes gastar en el día a día este mes.
   disponible: number; // Lo que te queda por gastar (capacidad − gastos variables).
   proporcionConsumida: number; // Parte de la capacidad ya gastada (0 = nada, 1 = toda).
@@ -112,6 +114,7 @@ export function calcularResumenMes(datos: DatosResumen, mes: string, hoy: string
   const baseReparto =
     datos.baseReparto === 'ingresos' ? ingresosTotales : redondear(ingresosTotales - gastosFijos);
   // Aplicamos los porcentajes a la base para obtener los objetivos en dinero.
+  // Las secciones personalizadas suman a su grupo (gasto, ahorro o inversión).
   const objetivos = repartirImporte(baseReparto, datos.reparto);
   // Si la base son los ingresos, los gastos fijos se pagan con la parte de gasto,
   // así que para el día a día queda la parte de gasto menos los fijos.
@@ -180,6 +183,7 @@ export function calcularResumenMes(datos: DatosResumen, mes: string, hoy: string
     objetivoGasto: objetivos.gasto, // Parte para gastar.
     objetivoAhorro: objetivos.ahorro, // Parte para ahorrar.
     objetivoInversion: objetivos.inversion, // Parte para invertir.
+    objetivosPorSeccion: objetivos.secciones, // Dinero de cada sección.
     capacidadGastoVariable, // Lo que puedes gastar en el día a día.
     disponible, // Lo que te queda.
     proporcionConsumida, // Parte consumida.

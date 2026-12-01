@@ -11,7 +11,7 @@
 // Navegación.
 import { router } from 'expo-router';
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -21,7 +21,7 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorMes } from '@/compartido/componentes/SelectorMes';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { colores, espacio, estilosTexto, radio, tipografia } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -45,6 +45,10 @@ function abrirRecurrente(id: string, tipo: TipoMovimiento) {
 
 // Componente de la pantalla.
 export default function PantallaPlanMensual() {
+  // Colores y textos del modo actual (claro u oscuro).
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Datos del almacén.
   const mes = useAlmacen((estado) => estado.mesSeleccionado); // Mes que se está viendo.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
@@ -112,7 +116,7 @@ export default function PantallaPlanMensual() {
       {/* Selector de mes. */}
       <SelectorMes />
       {/* Explicación breve. */}
-      <Text style={estilosTexto.secundario}>
+      <Text style={texto.secundario}>
         Configura lo que se repite cada mes. Marca la casilla cuando lo cobres o lo pagues: se apuntará como movimiento
         y se actualizará el saldo de la cuenta. Mientras no lo marques, se usa el importe previsto.
       </Text>
@@ -123,7 +127,7 @@ export default function PantallaPlanMensual() {
         {ingresos.length > 0 ? (
           ingresos.map(fila)
         ) : (
-          <Text style={estilosTexto.secundario}>Añade tu sueldo y cualquier otro ingreso que recibas cada mes.</Text>
+          <Text style={texto.secundario}>Añade tu sueldo y cualquier otro ingreso que recibas cada mes.</Text>
         )}
         {/* Botón para añadir. */}
         <Boton titulo="Añadir ingreso mensual" icono="add" variante="secundario" onPress={() => abrirRecurrente('nuevo', 'ingreso')} />
@@ -135,7 +139,7 @@ export default function PantallaPlanMensual() {
         {fijos.length > 0 ? (
           fijos.map(fila)
         ) : (
-          <Text style={estilosTexto.secundario}>
+          <Text style={texto.secundario}>
             Añade lo que pagas todos los meses: alquiler o hipoteca, luz, agua, internet, seguros, suscripciones...
           </Text>
         )}
@@ -159,7 +163,7 @@ export default function PantallaPlanMensual() {
           destacado
         />
         {/* Explicación de qué pasa con ese dinero. */}
-        <Text style={estilosTexto.secundario}>
+        <Text style={texto.secundario}>
           Con este dinero se cubren tus gastos del día a día, tu ahorro y tu inversión. Mira la pestaña Resumen para ver
           cuánto puedes gastar.
         </Text>
@@ -168,8 +172,8 @@ export default function PantallaPlanMensual() {
   );
 }
 
-// Estilos de la pantalla.
-const estilos = StyleSheet.create({
+// Estilos de la pantalla (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Total en la cabecera de cada tarjeta.
   total: { fontSize: tipografia.normal, fontWeight: '800' },
   // Casilla vacía (círculo con borde).
@@ -178,13 +182,13 @@ const estilos = StyleSheet.create({
     height: 28, // Alto.
     borderRadius: radio.total, // Redonda.
     borderWidth: 2, // Borde.
-    borderColor: colores.borde, // Gris.
+    borderColor: c.borde, // Gris.
     alignItems: 'center', // Icono centrado.
     justifyContent: 'center', // Icono centrado.
     marginLeft: espacio.xs, // Separación del importe.
   },
   // Casilla marcada (verde).
-  casillaMarcada: { backgroundColor: colores.primario, borderColor: colores.primario },
+  casillaMarcada: { backgroundColor: c.primario, borderColor: c.primario },
   // Línea fina gris.
-  separador: { height: 1, backgroundColor: colores.borde },
-});
+  separador: { height: 1, backgroundColor: c.borde },
+}));

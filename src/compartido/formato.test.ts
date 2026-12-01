@@ -1,7 +1,14 @@
 // Pruebas automáticas de las funciones de formato (se ejecutan con "npm test").
 
 // Importamos las funciones que vamos a probar.
-import { formatearPorcentaje, parsearImporte, redondear } from './formato';
+import {
+  formatearCompacto,
+  formatearPorcentaje,
+  numeroATexto,
+  parsearImporte,
+  porcentajeATexto,
+  redondear,
+} from './formato';
 
 // Grupo de pruebas de parsearImporte: comprobamos que entiende lo que escribe el usuario.
 describe('parsearImporte', () => {
@@ -52,5 +59,21 @@ describe('formatearPorcentaje', () => {
   it('muestra proporciones como porcentaje', () => {
     expect(formatearPorcentaje(0.456)).toBe('46 %'); // Redondea al entero.
     expect(formatearPorcentaje(1)).toBe('100 %'); // Completo.
+  });
+});
+
+// Pruebas del formato de números, porcentajes y cifras abreviadas.
+describe('numeroATexto, porcentajeATexto y formatearCompacto', () => {
+  // Coma decimal y como mucho 2 decimales.
+  it('muestra números y porcentajes con coma decimal', () => {
+    expect(numeroATexto(12.8205)).toBe('12,82'); // Redondea a 2 decimales.
+    expect(numeroATexto(15)).toBe('15'); // Sin decimales sobrantes.
+    expect(porcentajeATexto(12.5)).toBe('12,5 %'); // Porcentaje.
+  });
+  // Cifras abreviadas para los ejes.
+  it('abrevia los importes grandes', () => {
+    expect(formatearCompacto(950, 'EUR')).toBe('950 €'); // Menos de mil.
+    expect(formatearCompacto(10500, 'EUR')).toBe('10,5 mil €'); // Miles.
+    expect(formatearCompacto(2300000, 'EUR')).toBe('2,3 M€'); // Millones.
   });
 });

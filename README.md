@@ -4,15 +4,17 @@ Aplicación para **iOS y Android** (y también navegador web) para controlar tus
 
 Con ella puedes:
 
-- **Ver todo tu dinero de un vistazo** en la página de Inicio: el total entre todas tus cuentas, un gráfico con cómo se reparte y una ficha por cuenta con su saldo.
+- **Ver todo tu dinero de un vistazo** en la página de Inicio: el total entre todas tus cuentas, tus cuentas en una fila que se desliza (ordenadas de más a menos dinero), un gráfico con cómo se reparte y tu **capacidad de gasto, ahorro e inversión** del mes.
 - **Registrar tus cuentas bancarias** (corriente, ahorro, inversión, efectivo...).
 - **Cuentas remuneradas con TAE**: la app suma cada día los intereses al saldo, como la cuenta remunerada de Revolut.
-- **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con su rentabilidad y tus aportaciones.
+- **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con un **gráfico interactivo de puntos y líneas**: toca o arrastra el dedo y verás el valor de cada mes, como en las apps de bolsa.
+- **IRPF**: actívalo en una cuenta y la previsión descuenta el impuesto sobre lo ganado (tramos del ahorro), con el detalle de lo que pagarías.
 - **Copia de seguridad**: guarda todos tus datos en un archivo y recupéralos cuando quieras.
 - **Configurar tu sueldo y otros ingresos mensuales**, y también tus **gastos fijos** (alquiler, luz, gimnasio...).
-- **Apuntar tus gastos e ingresos del día a día**, mes a mes, por categorías.
+- **Apuntar tus gastos e ingresos del día a día**, mes a mes, por categorías, con un **gráfico de quesitos** que muestra en qué se va tu dinero (toca un quesito para ver solo esos gastos).
 - **Ver tu capacidad de gasto estimada**: cuánto te queda para gastar este mes, cuánto puedes gastar al día y a qué ritmo vas.
-- **Personalizar tus porcentajes de gasto, ahorro e inversión** (por ejemplo 70 / 20 / 10) desde la propia app.
+- **Personalizar tu reparto** de gasto, ahorro e inversión (por ejemplo 70 / 20 / 10) en porcentaje **o en euros**, con plantillas rápidas y **secciones propias** (por ejemplo, «Viajes» dentro del ahorro).
+- **Modo claro, oscuro o automático**, desde la página de Configuración (pestaña *Ajustes*).
 
 Todos los datos se guardan **solo en tu móvil**. La app no se conecta a ningún banco ni envía datos a ningún servidor.
 
@@ -22,7 +24,8 @@ Todos los datos se guardan **solo en tu móvil**. La app no se conecta a ningún
   <img src="docs/capturas/resumen.png" width="200" alt="Resumen" />
   <img src="docs/capturas/movimientos.png" width="200" alt="Movimientos" />
   <img src="docs/capturas/plan.png" width="200" alt="Plan mensual" />
-  <img src="docs/capturas/reparto.png" width="200" alt="Reparto" />
+  <img src="docs/capturas/configuracion.png" width="200" alt="Configuración" />
+  <img src="docs/capturas/inicio-oscuro.png" width="200" alt="Inicio en modo oscuro" />
 </p>
 
 ---
@@ -83,10 +86,10 @@ Para cada mes la app hace estos pasos (el código está en [`src/features/resume
 
 1. **Ingresos** = ingresos mensuales (sueldo...) + ingresos extra que hayas apuntado.
 2. **Gastos fijos** = alquiler, luz, suscripciones...
-3. **Base del reparto**: puedes elegir en la pestaña *Reparto* si los porcentajes se aplican sobre
+3. **Base del reparto**: puedes elegir en la pestaña *Ajustes* (página de Configuración) si los porcentajes se aplican sobre
    - **todos tus ingresos** (opción por defecto), o
    - **lo que queda tras pagar los gastos fijos**.
-4. **Objetivos**: base × tus porcentajes → cuánto deberías gastar, ahorrar e invertir.
+4. **Objetivos**: base × tus porcentajes → cuánto deberías gastar, ahorrar e invertir. Las secciones propias que crees suman a su grupo (gasto, ahorro o inversión).
 5. **Capacidad para el día a día**:
    - con base "todos mis ingresos": parte de gasto − gastos fijos;
    - con base "tras gastos fijos": toda la parte de gasto.
@@ -120,28 +123,29 @@ src/
 │   ├── cuenta/[id].tsx   → Pantalla de una cuenta (saldo, previsión y movimientos).
 │   ├── editar-cuenta/[id].tsx → Formulario de cuenta.
 │   ├── movimiento/[id].tsx → Formulario de gasto o ingreso.
-│   ├── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
-│   └── ajustes.tsx       → Ajustes.
+│   └── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │
 ├── features/             → FUNCIONALIDADES (una carpeta por cada una)
-│   ├── inicio/           → Página principal: dinero total, gráfico y fichas de cada cuenta.
+│   ├── inicio/           → Página principal: dinero total, fila de cuentas, gráfico y capacidad del mes.
 │   ├── cuentas/          → Cuentas bancarias, saldos, intereses (TAE) y pantalla de cada cuenta.
-│   ├── prevision/        → Previsión a 3, 6 y 12 meses de cuentas de inversión y remuneradas.
+│   ├── prevision/        → Previsión a 3, 6 y 12 meses con gráfico interactivo.
+│   ├── impuestos/        → IRPF del ahorro: tramos y cálculo del impuesto sobre lo ganado.
 │   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo.
-│   ├── movimientos/      → Gastos e ingresos del día a día, categorías.
+│   ├── movimientos/      → Gastos e ingresos del día a día, categorías y gráfico de quesitos.
 │   ├── plan-mensual/     → Sueldo y otros ingresos mensuales, gastos fijos.
-│   ├── reparto/          → Porcentajes de gasto, ahorro e inversión.
+│   ├── reparto/          → Reparto en secciones (gasto, ahorro, inversión y las tuyas), en % o en €.
 │   ├── resumen/          → Cálculo de la capacidad de gasto del mes.
-│   └── ajustes/          → Moneda, datos de ejemplo, borrar datos.
+│   └── configuracion/    → Página de Configuración: apariencia, reparto, moneda y datos.
 │
 ├── datos/                → Dónde y cómo se guardan los datos en el móvil.
 │   ├── almacen.ts        → Estado global de la app y sus acciones.
+│   ├── migraciones.ts    → Adapta los datos guardados con versiones anteriores.
 │   ├── datosEjemplo.ts   → Datos de prueba.
 │   └── useMoneda.ts      → Formato de dinero con la moneda elegida.
 │
 └── compartido/           → Piezas reutilizables por todas las funcionalidades.
-    ├── componentes/      → Botones, tarjetas, campos de texto, selectores...
-    ├── tema.ts           → Colores, tamaños y espacios.
+    ├── componentes/      → Botones, tarjetas, campos, selectores y gráficos (líneas, quesitos, anillo).
+    ├── tema.ts           → Colores (paletas clara y oscura), tamaños y espacios.
     ├── fechas.ts         → Utilidades de fechas y meses.
     ├── formato.ts        → Formato de dinero y lectura de importes.
     └── utilidades.ts     → Ids, confirmaciones y otras ayudas.

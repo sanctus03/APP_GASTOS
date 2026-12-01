@@ -12,7 +12,7 @@ Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, 
 | `intereses.test.ts` | Pruebas automáticas de los intereses. |
 | `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE, previsión (en inversión y remuneradas), ingresos y gastos fijos y últimos movimientos. |
 | `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta. |
-| `CamposRendimiento.tsx` | Parte del formulario para la TAE (cuentas remuneradas) o la rentabilidad esperada (inversión) y la aportación mensual. |
+| `CamposRendimiento.tsx` | Parte del formulario para la TAE (cuentas remuneradas) o la rentabilidad esperada (inversión), la aportación mensual y el interruptor **Descontar IRPF**. |
 
 ## Cómo se actualizan los saldos
 
@@ -32,7 +32,7 @@ Al crear o editar una cuenta corriente, de ahorro u otra, se puede activar **«E
 3. Los intereses de cada mes se apuntan en **un único movimiento** de ingreso («Intereses de …», categoría *Intereses y dividendos*) que se va actualizando día a día.
 4. Solo se suman céntimos enteros; las fracciones de céntimo se guardan y se suman cuando completan un céntimo, para no perder nada.
 
-La TAE que indica el banco es **bruta**: si tu banco te retiene impuestos (en España, normalmente un 19 %), el ingreso real será algo menor.
+La TAE que indica el banco es **bruta**: si tu banco te retiene impuestos (en España, normalmente un 19 %), el ingreso real será algo menor. Activando **Descontar IRPF** en la cuenta, la previsión resta ese impuesto y la pantalla de la cuenta muestra la tarjeta **Impuestos a pagar (IRPF)** con el detalle por tramos (ver [`src/features/impuestos`](../impuestos/README.md)).
 
 ## Cuentas de inversión
 

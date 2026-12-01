@@ -7,12 +7,12 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Funciones de fechas.
 import { fechaLegible, hoyTexto, sumarDias } from '../fechas';
 // Valores del tema visual.
-import { colores, espacio, radio, tipografia } from '../tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
 // Botón reutilizable.
 import { Boton } from './Boton';
 // Icono.
@@ -29,6 +29,10 @@ interface Props {
 export function SelectorFecha({ etiqueta, fecha, onCambiar }: Props) {
   // Fecha de hoy, para el acceso rápido.
   const hoy = hoyTexto();
+  // Colores del modo actual.
+  const { colores } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos el control.
   return (
     // Columna con etiqueta, selector y accesos rápidos.
@@ -61,25 +65,25 @@ export function SelectorFecha({ etiqueta, fecha, onCambiar }: Props) {
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Separación entre partes.
   contenedor: { gap: espacio.s },
   // Etiqueta en gris.
-  etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: colores.textoSecundario },
+  etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
   // Caja blanca con borde.
   fila: {
     flexDirection: 'row', // En fila.
     alignItems: 'center', // Centrado vertical.
     borderWidth: 1, // Borde.
-    borderColor: colores.borde, // Gris.
+    borderColor: c.borde, // Gris.
     borderRadius: radio.m, // Redondeado.
-    backgroundColor: colores.tarjeta, // Blanco.
+    backgroundColor: c.tarjetaSuave, // Fondo suave.
   },
   // Flechas con relleno.
   flecha: { padding: espacio.m },
   // Fecha centrada que ocupa el espacio sobrante.
-  fecha: { flex: 1, textAlign: 'center', fontSize: tipografia.normal, fontWeight: '600', color: colores.texto },
+  fecha: { flex: 1, textAlign: 'center', fontSize: tipografia.normal, fontWeight: '600', color: c.texto },
   // Accesos rápidos en fila.
   rapidos: { flexDirection: 'row', gap: espacio.s },
-});
+}));

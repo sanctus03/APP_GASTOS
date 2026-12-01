@@ -1,17 +1,17 @@
 // =============================================================================
 // PANTALLA
 // -----------------------------------------------------------------------------
-// Contenedor base de todas las pantallas: fondo gris, márgenes, desplazamiento
+// Contenedor base de todas las pantallas: fondo, márgenes, desplazamiento
 // vertical (scroll) y un hueco opcional para botones flotantes.
 // =============================================================================
 
 // ReactNode es el tipo de "cualquier cosa que se puede dibujar".
 import type { ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 // Valores del tema visual.
-import { anchoMaximo, colores, espacio } from '../tema';
+import { anchoMaximo, crearEstilos, espacio } from '../tema';
 
 // Propiedades de la pantalla.
 interface Props {
@@ -21,6 +21,8 @@ interface Props {
 
 // Componente Pantalla.
 export function Pantalla({ children, flotante }: Props) {
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos la estructura de la pantalla.
   return (
     // Contenedor exterior que ocupa toda la pantalla.
@@ -36,12 +38,12 @@ export function Pantalla({ children, flotante }: Props) {
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Ocupa todo el alto disponible con el color de fondo de la app.
-  contenedor: { flex: 1, backgroundColor: colores.fondo },
+  contenedor: { flex: 1, backgroundColor: c.fondo },
   // Margen alrededor del contenido y espacio extra abajo para que el botón flotante no tape nada.
-  contenido: { padding: espacio.l, paddingBottom: 96 },
+  contenido: { padding: espacio.l, paddingBottom: 104 },
   // Columna con separación entre bloques, centrada y con ancho máximo.
   columna: { width: '100%', maxWidth: anchoMaximo, alignSelf: 'center', gap: espacio.l },
-});
+}));

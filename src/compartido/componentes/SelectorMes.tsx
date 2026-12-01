@@ -6,14 +6,14 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Almacén de datos de la app (aquí vive el mes seleccionado).
 import { useAlmacen } from '@/datos/almacen';
 // Funciones de fechas.
 import { mesActual, nombreMes, sumarMeses } from '../fechas';
 // Valores del tema visual.
-import { colores, espacio, radio, tipografia } from '../tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
 // Componente de icono.
 import { Icono } from './Icono';
 
@@ -25,6 +25,10 @@ export function SelectorMes() {
   const cambiarMes = useAlmacen((estado) => estado.cambiarMes);
   // ¿Estamos viendo el mes actual?
   const esActual = mes === mesActual();
+  // Colores del modo actual.
+  const { colores } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos la barra.
   return (
     // Fila con flecha izquierda, nombre del mes y flecha derecha.
@@ -60,16 +64,16 @@ export function SelectorMes() {
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Fila blanca redondeada con borde.
   fila: {
     flexDirection: 'row', // Elementos en fila.
     alignItems: 'center', // Centrados verticalmente.
-    backgroundColor: colores.tarjeta, // Fondo blanco.
+    backgroundColor: c.tarjeta, // Fondo de tarjeta.
     borderRadius: radio.l, // Esquinas redondeadas.
     borderWidth: 1, // Borde fino.
-    borderColor: colores.borde, // Gris claro.
+    borderColor: c.borde, // Gris claro.
     paddingVertical: espacio.s, // Relleno vertical.
   },
   // Botones de flecha con relleno.
@@ -77,7 +81,7 @@ const estilos = StyleSheet.create({
   // Zona central que ocupa el espacio sobrante.
   centro: { flex: 1, alignItems: 'center' },
   // Nombre del mes en negrita.
-  nombre: { fontSize: tipografia.subtitulo, fontWeight: '700', color: colores.texto },
+  nombre: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto },
   // Pista pequeña en verde.
-  volver: { fontSize: 11, color: colores.primario },
-});
+  volver: { fontSize: 11, color: c.primario },
+}));

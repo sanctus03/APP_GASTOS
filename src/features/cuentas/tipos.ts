@@ -29,6 +29,11 @@ export interface Cuenta {
   // Solo se usan para calcular la previsión a 3, 6 y 12 meses; no cambian el saldo.
   rentabilidadEsperada?: number | null; // Cuentas de inversión: lo que se espera que crezca al año, en %.
   aportacionMensual?: number | null; // Dinero que se añade a la cuenta cada mes.
+
+  // ----- Impuestos (opcional) -----
+  // Si es true, la previsión descuenta el IRPF que habría que pagar por lo ganado
+  // (intereses o rentabilidad), según los tramos del ahorro de España.
+  irpf?: boolean;
 }
 
 // Información para mostrar cada tipo de cuenta en pantalla: su nombre, su icono y

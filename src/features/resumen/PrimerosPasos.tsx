@@ -8,14 +8,14 @@
 // Navegación.
 import { router, type Href } from 'expo-router';
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { colores, espacio, estilosTexto } from '@/compartido/tema';
+import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Utilidades.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -23,6 +23,10 @@ import { useAlmacen } from '@/datos/almacen';
 
 // Componente PrimerosPasos.
 export function PrimerosPasos() {
+  // Colores y textos del modo actual (claro u oscuro).
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Datos necesarios para saber qué pasos están hechos.
   const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y fijos.
@@ -33,7 +37,7 @@ export function PrimerosPasos() {
     { texto: 'Añade tus cuentas bancarias y tu efectivo', hecho: cuentas.length > 0, destino: '/' }, // Paso 1.
     { texto: 'Añade tu sueldo y otros ingresos mensuales', hecho: recurrentes.some((r) => r.tipo === 'ingreso'), destino: '/plan' }, // Paso 2.
     { texto: 'Añade tus gastos fijos (alquiler, luz...)', hecho: recurrentes.some((r) => r.tipo === 'gasto'), destino: '/plan' }, // Paso 3.
-    { texto: 'Elige tus porcentajes de gasto, ahorro e inversión', hecho: false, destino: '/reparto' }, // Paso 4.
+    { texto: 'Elige tus porcentajes de gasto, ahorro e inversión', hecho: false, destino: '/configuracion' }, // Paso 4.
   ];
 
   // Carga los datos de ejemplo tras pedir confirmación si ya hay datos.
@@ -50,7 +54,7 @@ export function PrimerosPasos() {
   return (
     <Tarjeta titulo="¡Bienvenido! Empieza en 4 pasos">
       {/* Explicación. */}
-      <Text style={estilosTexto.secundario}>
+      <Text style={texto.secundario}>
         Con tus ingresos, tus gastos fijos y tu reparto, la app calculará cuánto puedes gastar cada mes.
       </Text>
       {/* Lista de pasos. */}
@@ -71,7 +75,7 @@ export function PrimerosPasos() {
             </View>
           )}
           {/* Texto del paso (tachado si está hecho). */}
-          <Text style={[estilosTexto.normal, estilos.flexible, paso.hecho && estilos.hecho]}>{paso.texto}</Text>
+          <Text style={[texto.normal, estilos.flexible, paso.hecho && estilos.hecho]}>{paso.texto}</Text>
           {/* Flecha. */}
           <Icono nombre="chevron-forward" color={colores.textoSecundario} tamano={18} />
         </Pressable>
@@ -82,8 +86,8 @@ export function PrimerosPasos() {
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Fila de cada paso.
   paso: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.xs },
   // Opacidad al pulsar.
@@ -93,14 +97,14 @@ const estilos = StyleSheet.create({
     width: 24, // Ancho.
     height: 24, // Alto.
     borderRadius: 12, // Redondo.
-    backgroundColor: colores.primarioSuave, // Verde claro.
+    backgroundColor: c.primarioSuave, // Verde claro.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },
   // Número en verde y negrita.
-  textoNumero: { color: colores.primario, fontWeight: '700', fontSize: 13 },
+  textoNumero: { color: c.primario, fontWeight: '700', fontSize: 13 },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
   // Texto tachado y gris para pasos hechos.
-  hecho: { textDecorationLine: 'line-through', color: colores.textoSecundario },
-});
+  hecho: { textDecorationLine: 'line-through', color: c.textoSecundario },
+}));

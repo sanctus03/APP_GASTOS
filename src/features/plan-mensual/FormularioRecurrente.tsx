@@ -11,7 +11,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 // Estado local del formulario.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -23,7 +23,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { colores, espacio, estilosTexto, radio, tipografia } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Utilidades.
 import { confirmar, crearId, limitar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -35,6 +35,10 @@ import type { TipoMovimiento } from '@/features/movimientos/tipos';
 
 // Componente del formulario.
 export default function FormularioRecurrente() {
+  // Colores y textos del modo actual (claro u oscuro).
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Parámetros de la ruta.
   const parametros = useLocalSearchParams<{ id: string; tipo?: string }>();
   // Datos del almacén.
@@ -161,7 +165,7 @@ export default function FormularioRecurrente() {
         {/* Día del mes con botones − y +. */}
         <View style={estilos.dia}>
           {/* Etiqueta. */}
-          <Text style={[estilosTexto.normal, estilos.flexible]}>{esIngreso ? 'Día de cobro' : 'Día de pago'}</Text>
+          <Text style={[texto.normal, estilos.flexible]}>{esIngreso ? 'Día de cobro' : 'Día de pago'}</Text>
           {/* Botón restar un día (mínimo 1). */}
           <Pressable onPress={() => setDia(limitar(dia - 1, 1, 31))} style={estilos.boton} accessibilityLabel="Un día menos">
             <Icono nombre="remove" color={colores.primario} />
@@ -174,7 +178,7 @@ export default function FormularioRecurrente() {
           </Pressable>
         </View>
         {/* Nota sobre meses cortos. */}
-        <Text style={estilosTexto.secundario}>Si el mes tiene menos días (por ejemplo, febrero), se usará el último día.</Text>
+        <Text style={texto.secundario}>Si el mes tiene menos días (por ejemplo, febrero), se usará el último día.</Text>
       </Tarjeta>
       {/* Guardar. */}
       <Boton titulo="Guardar" icono="checkmark" onPress={guardar} />
@@ -186,8 +190,8 @@ export default function FormularioRecurrente() {
   );
 }
 
-// Estilos del formulario.
-const estilos = StyleSheet.create({
+// Estilos del formulario (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Fila del día del mes.
   dia: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   // Elemento que ocupa el espacio sobrante.
@@ -197,10 +201,10 @@ const estilos = StyleSheet.create({
     width: 36, // Ancho.
     height: 36, // Alto.
     borderRadius: radio.total, // Redondo.
-    backgroundColor: colores.primarioSuave, // Verde claro.
+    backgroundColor: c.primarioSuave, // Verde claro.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },
   // Número del día.
-  valorDia: { minWidth: 28, textAlign: 'center', fontSize: tipografia.subtitulo, fontWeight: '700', color: colores.texto },
-});
+  valorDia: { minWidth: 28, textAlign: 'center', fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto },
+}));

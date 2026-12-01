@@ -83,3 +83,50 @@ export function totalesPorCategoria(
     }))
     .sort((a, b) => b.total - a.total); // Las categorías con más gasto van primero.
 }
+
+// Id del quesito que junta las categorías pequeñas.
+export const ID_OTRAS = 'otras-categorias';
+
+// Un quesito del gráfico de gastos: una categoría o el grupo "Otras categorías".
+export interface QuesitoCategoria {
+  id: string; // Id de la categoría (o ID_OTRAS si junta varias).
+  categoriaIds: string[]; // Categorías que incluye (una sola, o varias si es "Otras").
+  total: number; // Dinero gastado.
+  proporcion: number; // Parte del total (de 0 a 1).
+}
+
+// Prepara los quesitos del gráfico de gastos por categoría. Si hay más
+// categorías de las que caben, las más pequeñas se juntan en "Otras categorías"
+// para que el gráfico siga siendo fácil de leer.
+export function quesitosPorCategoria(
+  gastos: Movimiento[], // Gastos a repartir.
+  maximo = 6, // Número máximo de quesitos.
+): QuesitoCategoria[] {
+  // Totales por categoría, de mayor a menor.
+  const totales = totalesPorCategoria(gastos);
+  // Si caben todas, devolvemos una por quesito.
+  if (totales.length <= maximo) {
+    // Cada categoría es un quesito.
+    return totales.map((t) => ({ id: t.categoriaId, categoriaIds: [t.categoriaId], total: t.total, proporcion: t.proporcion }));
+  }
+  // Las más grandes van solas (dejamos un hueco para "Otras").
+  const grandes = totales.slice(0, maximo - 1);
+  // El resto se junta.
+  const resto = totales.slice(maximo - 1);
+  // Quesitos de las categorías grandes.
+  const quesitos: QuesitoCategoria[] = grandes.map((t) => ({
+    id: t.categoriaId, // Id de la categoría.
+    categoriaIds: [t.categoriaId], // Solo ella.
+    total: t.total, // Su total.
+    proporcion: t.proporcion, // Su parte.
+  }));
+  // Añadimos el quesito "Otras categorías" con la suma del resto.
+  quesitos.push({
+    id: ID_OTRAS, // Id especial.
+    categoriaIds: resto.map((t) => t.categoriaId), // Todas las que junta.
+    total: redondear(resto.reduce((suma, t) => suma + t.total, 0)), // Suma de sus totales.
+    proporcion: resto.reduce((suma, t) => suma + t.proporcion, 0), // Suma de sus partes.
+  });
+  // Devolvemos los quesitos.
+  return quesitos;
+}

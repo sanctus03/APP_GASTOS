@@ -13,7 +13,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 // Estado local del formulario.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -28,7 +28,7 @@ import { fechaEnMes, hoyTexto, mesActual } from '@/compartido/fechas';
 // Formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { colores, espacio, estilosTexto, radio } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 // Utilidades.
 import { confirmar, crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -40,6 +40,10 @@ import type { TipoMovimiento } from './tipos';
 
 // Componente del formulario.
 export default function FormularioMovimiento() {
+  // Colores y textos del modo actual (claro u oscuro).
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Parámetros de la ruta: id ('nuevo' o el id) y tipo (solo al crear).
   const parametros = useLocalSearchParams<{ id: string; tipo?: string }>();
   // Todos los datos que necesitamos del almacén.
@@ -141,7 +145,7 @@ export default function FormularioMovimiento() {
           {/* Icono de información. */}
           <Icono nombre="repeat" color={colores.primario} />
           {/* Texto explicativo. */}
-          <Text style={[estilosTexto.secundario, estilos.flexible]}>
+          <Text style={[texto.secundario, estilos.flexible]}>
             {existente.tipo === 'ingreso' ? 'Cobro' : 'Pago'} de «{recurrente?.nombre ?? existente.nota}» de este mes. Si el
             importe real fue distinto, corrígelo aquí. Si lo eliminas, volverá a contar como previsto.
           </Text>
@@ -201,16 +205,16 @@ export default function FormularioMovimiento() {
   );
 }
 
-// Estilos del formulario.
-const estilos = StyleSheet.create({
+// Estilos del formulario (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Caja de aviso verde claro.
   aviso: {
     flexDirection: 'row', // Icono y texto en fila.
     gap: espacio.s, // Separación.
     padding: espacio.m, // Relleno.
     borderRadius: radio.m, // Esquinas redondeadas.
-    backgroundColor: colores.primarioSuave, // Verde claro.
+    backgroundColor: c.primarioSuave, // Verde claro.
   },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
-});
+}));

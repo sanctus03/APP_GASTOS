@@ -1,23 +1,31 @@
-# Reparto de ingresos (porcentajes de gasto, ahorro e inversión)
+# Reparto de ingresos (gasto, ahorro, inversión y secciones propias)
 
-El usuario decide qué porcentaje de sus ingresos va a cada destino:
+El usuario decide qué parte de sus ingresos va a cada destino. El reparto está formado por **secciones**:
 
-- **Gasto**: para vivir (gastos fijos + día a día).
-- **Ahorro**: colchón, fondo de emergencia...
-- **Inversión**: fondos, acciones, plan de pensiones...
+- Tres **básicas**, que siempre están: **Gasto** (para vivir: gastos fijos + día a día), **Ahorro** (colchón, fondo de emergencia...) e **Inversión** (fondos, acciones, plan de pensiones...).
+- Las **secciones propias** que quiera añadir el usuario (por ejemplo «Viajes» o «Caprichos»). Cada una pertenece a uno de los tres grupos (gasto, ahorro o inversión) y suma a ese grupo en los cálculos de capacidad.
 
-Los tres porcentajes deben sumar **100 %**.
+Cada sección se puede ajustar **en porcentaje o en euros**: al escribir una cantidad en euros, la app calcula qué porcentaje supone sobre la base del reparto del mes actual. Los porcentajes de todas las secciones deben sumar **100 %** (se admiten decimales).
+
+El reparto se edita en la pestaña **Configuración**.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
-| `tipos.ts` | Define el `Reparto`, la base del reparto y las plantillas rápidas (Equilibrado, Ahorrador, Inversor, 50/30/20). |
-| `calculos.ts` | Comprobar que suma 100, completar con el gasto y convertir porcentajes en dinero. |
-| `ControlPorcentaje.tsx` | Fila con botones −5, −1, +1, +5 para ajustar un porcentaje. |
-| `PantallaReparto.tsx` | Pestaña **Reparto**: plantillas, ajuste manual, base del reparto y vista previa con el mes actual. |
+| `tipos.ts` | Define las secciones, los tres grupos, los colores y las plantillas rápidas (Equilibrado, Ahorrador, Inversor, 50/30/20). |
+| `calculos.ts` | Comprobar que suma 100, pasar de euros a porcentaje, repartir el dinero por secciones y grupos, completar con el gasto, aplicar plantillas, crear secciones y leer repartos guardados con el formato antiguo. |
+| `calculos.test.ts` | Pruebas automáticas de los cálculos. |
+| `aspecto.ts` | Color con el que se dibuja cada sección (se adapta al modo claro u oscuro). |
+| `TarjetaPlantillas.tsx` | Plantillas rápidas que se aplican con un toque. |
+| `FilaSeccion.tsx` | Una sección: nombre, grupo, porcentaje (con botones − y +) y cantidad en euros. |
+| `ConfiguracionReparto.tsx` | El bloque completo que se ve en Configuración: plantillas, personalización, base del reparto y vista previa del mes. |
 
 ## Base del reparto
 
 - **Todos mis ingresos**: los porcentajes se aplican sobre todo lo que ganas; los gastos fijos se pagan con la parte de *Gasto*.
 - **Lo que queda tras los gastos fijos**: primero se apartan los fijos y los porcentajes se aplican al resto.
+
+## Datos antiguos
+
+Antes, el reparto se guardaba como `{ gasto, ahorro, inversion }`. Al abrir la app (y al recuperar una copia de seguridad antigua) se convierte solo al formato nuevo de secciones (`src/datos/migraciones.ts`).

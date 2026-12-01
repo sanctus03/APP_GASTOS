@@ -113,3 +113,32 @@ export function parsearImporte(texto: string): number | null {
   // Si por algún motivo no es un número finito, lo damos por no válido.
   return Number.isFinite(numero) ? redondear(numero) : null;
 }
+
+// Muestra un número con coma decimal y, como mucho, los decimales indicados: 12.8205 → '12,82'.
+export function numeroATexto(valor: number, maxDecimales = 2): string {
+  // Factor para redondear a esos decimales (100 para 2 decimales).
+  const factor = Math.pow(10, maxDecimales);
+  // Redondeamos y quitamos los ceros sobrantes al convertir a texto; cambiamos el punto por coma.
+  return String(Math.round(valor * factor) / factor).replace('.', ',');
+}
+
+// Muestra un porcentaje (de 0 a 100) con hasta 2 decimales: 12.5 → '12,5 %'.
+export function porcentajeATexto(porcentaje: number): string {
+  // Número con coma decimal y el símbolo de porcentaje.
+  return `${numeroATexto(porcentaje)} %`;
+}
+
+// Muestra un importe de forma abreviada para los ejes de los gráficos:
+// 950 → '950 €', 10500 → '10,5 mil €', 2300000 → '2,3 M€'.
+export function formatearCompacto(importe: number, moneda: CodigoMoneda): string {
+  // Símbolo de la moneda ('€', 'US$'...).
+  const simbolo = simboloMoneda(moneda);
+  // Valor absoluto para decidir la escala.
+  const absoluto = Math.abs(importe);
+  // Millones: una cifra decimal.
+  if (absoluto >= 1_000_000) return `${numeroATexto(importe / 1_000_000, 1)} M${simbolo}`;
+  // Miles: una cifra decimal (sin decimales a partir de 100.000).
+  if (absoluto >= 1000) return `${numeroATexto(importe / 1000, absoluto >= 100_000 ? 0 : 1)} mil ${simbolo}`;
+  // Menos de mil: sin decimales.
+  return `${Math.round(importe)} ${simbolo}`;
+}

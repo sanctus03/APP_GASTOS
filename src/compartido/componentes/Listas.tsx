@@ -6,15 +6,16 @@
 //   - FilaDato: una fila sencilla "etiqueta ........ valor" para resúmenes.
 //   - EstadoVacio: mensaje amable cuando todavía no hay datos.
 //   - BotonFlotante: el botón redondo "+" de la esquina inferior.
+//   - Separador: una línea fina para separar bloques dentro de una tarjeta.
 // =============================================================================
 
 // Tipos de React.
 import type { ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Valores del tema visual.
-import { colores, espacio, estilosTexto, radio, tipografia } from '../tema';
+import { crearEstilos, espacio, radio, sombraSuave, tipografia, useTema } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 
@@ -35,6 +36,10 @@ interface PropsFila {
 
 // Fila de lista con icono, textos y valor.
 export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorValor, extra, onPress }: PropsFila) {
+  // Textos del modo actual.
+  const { texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos la fila.
   return (
     // Pressable para que la fila se pueda tocar; si no hay onPress, no hace nada.
@@ -44,7 +49,7 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorVa
       accessibilityRole={onPress ? 'button' : undefined} // Botón solo si es pulsable.
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]} // Estilo.
     >
-      {/* Círculo con el icono. El color + '1F' añade transparencia al fondo. */}
+      {/* Cuadro redondeado con el icono. El color + '1F' añade transparencia al fondo. */}
       <View style={[estilos.circulo, { backgroundColor: colorIcono + '1F' }]}>
         {/* Icono con su color. */}
         <Icono nombre={icono} color={colorIcono} tamano={20} />
@@ -52,12 +57,12 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorVa
       {/* Textos en columna que ocupan el espacio central. */}
       <View style={estilos.textos}>
         {/* Título; numberOfLines={1} corta con "..." si es muy largo. */}
-        <Text style={estilosTexto.normal} numberOfLines={1}>
+        <Text style={[texto.normal, estilos.titulo]} numberOfLines={1}>
           {titulo}
         </Text>
         {/* Subtítulo opcional. */}
         {subtitulo ? (
-          <Text style={estilosTexto.secundario} numberOfLines={1}>
+          <Text style={texto.secundario} numberOfLines={1}>
             {subtitulo}
           </Text>
         ) : null}
@@ -79,20 +84,41 @@ interface PropsDato {
   valor: string; // Texto de la derecha.
   color?: string; // Color opcional del valor.
   destacado?: boolean; // Si es true, se muestra en negrita y más grande.
+  punto?: string; // Color opcional de un puntito a la izquierda de la etiqueta.
 }
 
 // Fila "etiqueta ........ valor".
-export function FilaDato({ etiqueta, valor, color, destacado }: PropsDato) {
+export function FilaDato({ etiqueta, valor, color, destacado, punto }: PropsDato) {
+  // Textos del modo actual.
+  const { texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos la fila.
   return (
     // Fila con los extremos separados.
     <View style={estilos.dato}>
-      {/* Etiqueta. */}
-      <Text style={[estilosTexto.normal, destacado && estilos.negrita]}>{etiqueta}</Text>
+      {/* Etiqueta (con su puntito de color si lo hay). */}
+      <View style={estilos.etiquetaDato}>
+        {/* Puntito de color. */}
+        {punto ? <View style={[estilos.punto, { backgroundColor: punto }]} /> : null}
+        {/* Texto de la etiqueta. */}
+        <Text style={[texto.normal, estilos.flexible, destacado && estilos.negrita]}>{etiqueta}</Text>
+      </View>
       {/* Valor con color opcional. */}
-      <Text style={[estilosTexto.normal, estilos.negrita, destacado && estilos.grande, color ? { color } : null]}>{valor}</Text>
+      <Text style={[texto.normal, estilos.negrita, destacado && estilos.grande, color ? { color } : null]}>{valor}</Text>
     </View>
   );
+}
+
+// -----------------------------------------------------------------------------
+// Separador
+// -----------------------------------------------------------------------------
+// Línea fina horizontal.
+export function Separador() {
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Devolvemos la línea.
+  return <View style={estilos.separador} />;
 }
 
 // -----------------------------------------------------------------------------
@@ -108,18 +134,25 @@ interface PropsVacio {
 
 // Mensaje para cuando no hay datos todavía.
 export function EstadoVacio({ icono, titulo, mensaje, children }: PropsVacio) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos el bloque centrado.
   return (
     // Columna centrada.
     <View style={estilos.vacio}>
-      {/* Icono grande en verde. */}
-      <Icono nombre={icono} tamano={44} color={colores.primario} />
+      {/* Icono grande dentro de un círculo suave. */}
+      <View style={estilos.circuloVacio}>
+        {/* Icono en el color principal. */}
+        <Icono nombre={icono} tamano={34} color={colores.primario} />
+      </View>
       {/* Título. */}
-      <Text style={[estilosTexto.subtitulo, estilos.centrado]}>{titulo}</Text>
+      <Text style={[texto.subtitulo, estilos.centrado]}>{titulo}</Text>
       {/* Explicación. */}
-      <Text style={[estilosTexto.secundario, estilos.centrado]}>{mensaje}</Text>
+      <Text style={[texto.secundario, estilos.centrado]}>{mensaje}</Text>
       {/* Botones opcionales. */}
-      {children}
+      {children ? <View style={estilos.botonesVacio}>{children}</View> : null}
     </View>
   );
 }
@@ -136,6 +169,10 @@ interface PropsFlotante {
 
 // Botón redondo que flota en la esquina inferior derecha.
 export function BotonFlotante({ onPress, etiqueta, icono = 'add' }: PropsFlotante) {
+  // Colores del modo actual.
+  const { colores } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos el botón.
   return (
     // Botón pulsable con sombra.
@@ -145,35 +182,57 @@ export function BotonFlotante({ onPress, etiqueta, icono = 'add' }: PropsFlotant
       accessibilityLabel={etiqueta} // Descripción.
       style={({ pressed }) => [estilos.flotante, pressed && estilos.pulsada]} // Estilo.
     >
-      {/* Icono blanco grande. */}
-      <Icono nombre={icono} tamano={30} color={colores.blanco} />
+      {/* Icono grande. */}
+      <Icono nombre={icono} tamano={30} color={colores.sobrePrimario} />
     </Pressable>
   );
 }
 
-// Estilos de los componentes de este archivo.
-const estilos = StyleSheet.create({
+// Estilos de los componentes de este archivo (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Fila con icono, textos y valor.
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s },
   // Opacidad al pulsar.
   pulsada: { opacity: 0.6 },
-  // Círculo del icono.
-  circulo: { width: 40, height: 40, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Cuadro redondeado del icono.
+  circulo: { width: 42, height: 42, borderRadius: radio.m + 2, alignItems: 'center', justifyContent: 'center' },
   // Columna de textos que ocupa el espacio central.
   textos: { flex: 1, gap: 2 },
+  // Título de la fila en seminegrita.
+  titulo: { fontWeight: '600' },
   // Valor de la derecha en negrita.
-  valor: { fontSize: tipografia.normal, fontWeight: '700', color: colores.texto },
+  valor: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
   // Fila de dato con extremos separados.
   dato: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: espacio.s },
+  // Etiqueta del dato (con puntito opcional).
+  etiquetaDato: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, flex: 1 },
+  // Puntito de color.
+  punto: { width: 10, height: 10, borderRadius: 5 },
+  // Elemento que ocupa el espacio sobrante.
+  flexible: { flexShrink: 1 },
   // Texto en negrita.
   negrita: { fontWeight: '700' },
   // Texto más grande.
   grande: { fontSize: tipografia.subtitulo },
+  // Línea separadora.
+  separador: { height: 1, backgroundColor: c.borde },
   // Bloque vacío centrado con relleno.
   vacio: { alignItems: 'center', gap: espacio.s, paddingVertical: espacio.xl, paddingHorizontal: espacio.l },
+  // Círculo detrás del icono del estado vacío.
+  circuloVacio: {
+    width: 68, // Ancho.
+    height: 68, // Alto.
+    borderRadius: radio.total, // Redondo.
+    backgroundColor: c.primarioSuave, // Color principal suave.
+    alignItems: 'center', // Centrado.
+    justifyContent: 'center', // Centrado.
+    marginBottom: espacio.xs, // Separación con el título.
+  },
+  // Columna de botones del estado vacío.
+  botonesVacio: { alignSelf: 'stretch', gap: espacio.s, marginTop: espacio.s },
   // Texto centrado.
   centrado: { textAlign: 'center' },
-  // Botón flotante redondo, verde, en la esquina inferior derecha, con sombra.
+  // Botón flotante redondo, del color principal, en la esquina inferior derecha, con sombra.
   flotante: {
     position: 'absolute', // Posición fija sobre el contenido.
     right: espacio.xl, // Separación del borde derecho.
@@ -181,13 +240,11 @@ const estilos = StyleSheet.create({
     width: 60, // Ancho.
     height: 60, // Alto.
     borderRadius: radio.total, // Redondo.
-    backgroundColor: colores.primario, // Verde.
+    backgroundColor: c.primario, // Color principal.
     alignItems: 'center', // Icono centrado horizontalmente.
     justifyContent: 'center', // Y verticalmente.
-    elevation: 4, // Sombra en Android.
-    shadowColor: '#000', // Color de la sombra en iOS.
-    shadowOpacity: 0.2, // Intensidad de la sombra en iOS.
-    shadowRadius: 6, // Difuminado de la sombra en iOS.
-    shadowOffset: { width: 0, height: 3 }, // Desplazamiento de la sombra en iOS.
+    ...sombraSuave(c, 2), // Sombra más marcada.
+    shadowOpacity: 0.25, // Sombra visible también en modo oscuro.
+    elevation: 6, // Sombra en Android.
   },
-});
+}));

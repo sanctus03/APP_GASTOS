@@ -3,6 +3,8 @@
 // Tipos de datos usados en las pruebas.
 import type { Movimiento } from '@/features/movimientos/tipos';
 import type { Recurrente } from '@/features/plan-mensual/tipos';
+// Secciones básicas del reparto.
+import { seccionesBasicas } from '@/features/reparto/tipos';
 // Funciones a probar.
 import { calcularResumenMes, mediaGastoVariable, type DatosResumen } from './capacidad';
 
@@ -22,7 +24,7 @@ function gasto(id: string, fecha: string, importe: number): Movimiento {
 const base: DatosResumen = {
   movimientos: [gasto('g1', '2026-12-02', 100), gasto('g2', '2026-12-05', 200)], // 300 gastados.
   recurrentes, // Sueldo y alquiler.
-  reparto: { gasto: 70, ahorro: 20, inversion: 10 }, // Reparto.
+  reparto: seccionesBasicas(70, 20, 10), // Reparto.
   baseReparto: 'ingresos', // Base: ingresos totales.
 };
 
@@ -107,6 +109,20 @@ describe('calcularResumenMes', () => {
     const r = calcularResumenMes({ ...base, recurrentes: caros }, '2026-12', '2026-12-10');
     expect(r.fijosSuperanPresupuesto).toBe(true); // 1.500 > 1.400.
     expect(r.estado).toBe('excedido'); // No queda nada para el día a día.
+  });
+
+  // Las secciones personalizadas suman a su grupo.
+  it('suma las secciones personalizadas a su grupo', () => {
+    // Reparto 60/20/10 + "Caprichos" (10 %, grupo gasto).
+    const reparto = [
+      ...seccionesBasicas(60, 20, 10), // Básicas.
+      { id: 'caprichos', nombre: 'Caprichos', grupo: 'gasto' as const, porcentaje: 10, color: '#DB2777', personalizada: true }, // Propia.
+    ];
+    // Calculamos el mes con ese reparto.
+    const r = calcularResumenMes({ ...base, reparto }, '2026-12', '2026-12-10');
+    expect(r.objetivoGasto).toBe(1400); // 60 % + 10 % de 2.000.
+    expect(r.capacidadGastoVariable).toBe(800); // 1.400 − 600 de alquiler.
+    expect(r.objetivosPorSeccion.find((s) => s.id === 'caprichos')?.importe).toBe(200); // 10 % de 2.000.
   });
 });
 
