@@ -4,7 +4,8 @@ Aplicación para **iOS y Android** (y también navegador web) para controlar tus
 
 Con ella puedes:
 
-- **Registrar tus cuentas bancarias** (corriente, ahorro, inversión, efectivo...) y ver todo tu dinero en un solo sitio.
+- **Ver todo tu dinero de un vistazo** en la página de Inicio: el total entre todas tus cuentas, un gráfico con cómo se reparte y una ficha por cuenta con su saldo.
+- **Registrar tus cuentas bancarias** (corriente, ahorro, inversión, efectivo...).
 - **Configurar tu sueldo y otros ingresos mensuales**, y también tus **gastos fijos** (alquiler, luz, gimnasio...).
 - **Apuntar tus gastos e ingresos del día a día**, mes a mes, por categorías.
 - **Ver tu capacidad de gasto estimada**: cuánto te queda para gastar este mes, cuánto puedes gastar al día y a qué ritmo vas.
@@ -13,6 +14,7 @@ Con ella puedes:
 Todos los datos se guardan **solo en tu móvil**. La app no se conecta a ningún banco ni envía datos a ningún servidor.
 
 <p align="center">
+  <img src="docs/capturas/inicio.png" width="200" alt="Inicio" />
   <img src="docs/capturas/resumen.png" width="200" alt="Resumen" />
   <img src="docs/capturas/movimientos.png" width="200" alt="Movimientos" />
   <img src="docs/capturas/plan.png" width="200" alt="Plan mensual" />
@@ -104,7 +106,8 @@ src/
 │   └── ajustes.tsx       → Ajustes.
 │
 ├── features/             → FUNCIONALIDADES (una carpeta por cada una)
-│   ├── cuentas/          → Cuentas bancarias y saldos.
+│   ├── inicio/           → Página principal: dinero total, gráfico y fichas de cada cuenta.
+│   ├── cuentas/          → Cuentas bancarias y saldos (formulario y cálculos).
 │   ├── movimientos/      → Gastos e ingresos del día a día, categorías.
 │   ├── plan-mensual/     → Sueldo y otros ingresos mensuales, gastos fijos.
 │   ├── reparto/          → Porcentajes de gasto, ahorro e inversión.

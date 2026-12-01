@@ -2,7 +2,7 @@
 // FORMULARIO DE CUENTA
 // -----------------------------------------------------------------------------
 // Sirve para crear una cuenta nueva o editar una existente. Se abre como
-// ventana (modal) desde la pestaña Cuentas.
+// ventana (modal) desde la página de Inicio.
 //   - Ruta /cuenta/nueva → crear.
 //   - Ruta /cuenta/<id>  → editar la cuenta con ese id.
 // =============================================================================

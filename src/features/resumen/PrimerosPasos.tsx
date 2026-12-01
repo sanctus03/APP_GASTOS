@@ -30,7 +30,7 @@ export function PrimerosPasos() {
 
   // Lista de pasos: texto, si está hecho y a dónde lleva al tocarlo.
   const pasos: { texto: string; hecho: boolean; destino: Href }[] = [
-    { texto: 'Añade tus cuentas bancarias y tu efectivo', hecho: cuentas.length > 0, destino: '/cuentas' }, // Paso 1.
+    { texto: 'Añade tus cuentas bancarias y tu efectivo', hecho: cuentas.length > 0, destino: '/' }, // Paso 1.
     { texto: 'Añade tu sueldo y otros ingresos mensuales', hecho: recurrentes.some((r) => r.tipo === 'ingreso'), destino: '/plan' }, // Paso 2.
     { texto: 'Añade tus gastos fijos (alquiler, luz...)', hecho: recurrentes.some((r) => r.tipo === 'gasto'), destino: '/plan' }, // Paso 3.
     { texto: 'Elige tus porcentajes de gasto, ahorro e inversión', hecho: false, destino: '/reparto' }, // Paso 4.

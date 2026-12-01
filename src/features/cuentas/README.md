@@ -1,6 +1,6 @@
 # Cuentas bancarias
 
-Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, efectivo u otras) con su saldo actual, y ver el **dinero total** repartido por tipo de cuenta.
+Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, efectivo u otras) con su saldo actual. Las cuentas se ven y se editan desde la página de **Inicio** ([`src/features/inicio`](../inicio/README.md)), que usa los cálculos de esta carpeta.
 
 ## Archivos
 
@@ -8,7 +8,6 @@ Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, 
 | --- | --- |
 | `tipos.ts` | Define una `Cuenta` (nombre, banco, tipo, saldo y color) y los tipos de cuenta disponibles. |
 | `calculos.ts` | Suma de saldos, saldo por tipo y cómo afecta un gasto/ingreso al saldo de una cuenta. |
-| `PantallaCuentas.tsx` | Pestaña **Cuentas**: patrimonio total, gráfico por tipos y lista de cuentas. |
 | `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta. |
 
 ## Cómo se actualizan los saldos

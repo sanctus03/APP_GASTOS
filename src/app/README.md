@@ -6,10 +6,10 @@ Expo Router convierte cada archivo de esta carpeta en una pantalla. Para que el 
 | --- | --- | --- |
 | `_layout.tsx` | — | Navegación principal: pestañas + formularios como ventanas. |
 | `(pestanas)/_layout.tsx` | — | Barra de pestañas inferior. |
-| `(pestanas)/index.tsx` | `/` | Resumen. |
+| `(pestanas)/index.tsx` | `/` | Inicio (página principal): dinero total y cuentas. |
+| `(pestanas)/resumen.tsx` | `/resumen` | Resumen del mes. |
 | `(pestanas)/movimientos.tsx` | `/movimientos` | Movimientos. |
 | `(pestanas)/plan.tsx` | `/plan` | Ingresos mensuales y gastos fijos. |
-| `(pestanas)/cuentas.tsx` | `/cuentas` | Cuentas. |
 | `(pestanas)/reparto.tsx` | `/reparto` | Reparto de ingresos. |
 | `cuenta/[id].tsx` | `/cuenta/nueva`, `/cuenta/<id>` | Formulario de cuenta. |
 | `movimiento/[id].tsx` | `/movimiento/nuevo`, `/movimiento/<id>` | Formulario de gasto o ingreso. |
