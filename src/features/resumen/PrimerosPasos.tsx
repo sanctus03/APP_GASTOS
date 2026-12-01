@@ -1,0 +1,106 @@
+// =============================================================================
+// PRIMEROS PASOS
+// -----------------------------------------------------------------------------
+// Guía que aparece en el Resumen mientras no hay ingresos configurados. Lista
+// los pasos para empezar y marca los que ya están hechos.
+// =============================================================================
+
+// Navegación.
+import { router, type Href } from 'expo-router';
+// Componentes básicos de React Native.
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+// Componentes compartidos.
+import { Boton } from '@/compartido/componentes/Boton';
+import { Icono } from '@/compartido/componentes/Icono';
+import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// Tema visual.
+import { colores, espacio, estilosTexto } from '@/compartido/tema';
+// Utilidades.
+import { confirmar } from '@/compartido/utilidades';
+// Datos de la app.
+import { useAlmacen } from '@/datos/almacen';
+
+// Componente PrimerosPasos.
+export function PrimerosPasos() {
+  // Datos necesarios para saber qué pasos están hechos.
+  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y fijos.
+  const cargarDatosEjemplo = useAlmacen((estado) => estado.cargarDatosEjemplo); // Acción de ejemplo.
+
+  // Lista de pasos: texto, si está hecho y a dónde lleva al tocarlo.
+  const pasos: { texto: string; hecho: boolean; destino: Href }[] = [
+    { texto: 'Añade tus cuentas bancarias y tu efectivo', hecho: cuentas.length > 0, destino: '/cuentas' }, // Paso 1.
+    { texto: 'Añade tu sueldo y otros ingresos mensuales', hecho: recurrentes.some((r) => r.tipo === 'ingreso'), destino: '/plan' }, // Paso 2.
+    { texto: 'Añade tus gastos fijos (alquiler, luz...)', hecho: recurrentes.some((r) => r.tipo === 'gasto'), destino: '/plan' }, // Paso 3.
+    { texto: 'Elige tus porcentajes de gasto, ahorro e inversión', hecho: false, destino: '/reparto' }, // Paso 4.
+  ];
+
+  // Carga los datos de ejemplo tras pedir confirmación si ya hay datos.
+  async function probarConEjemplo() {
+    // Si ya hay algo guardado, avisamos de que se sustituirá.
+    const hayDatos = cuentas.length > 0 || recurrentes.length > 0;
+    // Pedimos confirmación solo si hay datos.
+    const aceptado = !hayDatos || (await confirmar('Cargar datos de ejemplo', 'Se sustituirán tus datos actuales.', 'Cargar'));
+    // Si acepta, cargamos el ejemplo.
+    if (aceptado) cargarDatosEjemplo();
+  }
+
+  // Dibujamos la tarjeta.
+  return (
+    <Tarjeta titulo="¡Bienvenido! Empieza en 4 pasos">
+      {/* Explicación. */}
+      <Text style={estilosTexto.secundario}>
+        Con tus ingresos, tus gastos fijos y tu reparto, la app calculará cuánto puedes gastar cada mes.
+      </Text>
+      {/* Lista de pasos. */}
+      {pasos.map((paso, indice) => (
+        // Cada paso es pulsable y lleva a su pantalla.
+        <Pressable
+          key={paso.texto} // Clave única.
+          onPress={() => router.navigate(paso.destino)} // Navega al destino.
+          accessibilityRole="button" // Es un botón.
+          style={({ pressed }) => [estilos.paso, pressed && estilos.pulsado]} // Estilo.
+        >
+          {/* Icono: marca verde si está hecho; número si no. */}
+          {paso.hecho ? (
+            <Icono nombre="checkmark-circle" color={colores.ingreso} tamano={24} />
+          ) : (
+            <View style={estilos.numero}>
+              <Text style={estilos.textoNumero}>{indice + 1}</Text>
+            </View>
+          )}
+          {/* Texto del paso (tachado si está hecho). */}
+          <Text style={[estilosTexto.normal, estilos.flexible, paso.hecho && estilos.hecho]}>{paso.texto}</Text>
+          {/* Flecha. */}
+          <Icono nombre="chevron-forward" color={colores.textoSecundario} tamano={18} />
+        </Pressable>
+      ))}
+      {/* Botón para probar la app con datos de ejemplo. */}
+      <Boton titulo="Probar con datos de ejemplo" icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
+    </Tarjeta>
+  );
+}
+
+// Estilos del componente.
+const estilos = StyleSheet.create({
+  // Fila de cada paso.
+  paso: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.xs },
+  // Opacidad al pulsar.
+  pulsado: { opacity: 0.6 },
+  // Círculo con el número del paso.
+  numero: {
+    width: 24, // Ancho.
+    height: 24, // Alto.
+    borderRadius: 12, // Redondo.
+    backgroundColor: colores.primarioSuave, // Verde claro.
+    alignItems: 'center', // Centrado.
+    justifyContent: 'center', // Centrado.
+  },
+  // Número en verde y negrita.
+  textoNumero: { color: colores.primario, fontWeight: '700', fontSize: 13 },
+  // Elemento que ocupa el espacio sobrante.
+  flexible: { flex: 1 },
+  // Texto tachado y gris para pasos hechos.
+  hecho: { textDecorationLine: 'line-through', color: colores.textoSecundario },
+});
