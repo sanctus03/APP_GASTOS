@@ -56,6 +56,22 @@ describe('calcularPrevision', () => {
     const conRentabilidad = calcularPrevision(0, 10, 100);
     expect(conRentabilidad[12].saldo).toBeGreaterThan(1200);
   });
+  // Con IRPF se resta el impuesto de lo ganado.
+  it('descuenta el IRPF de lo ganado si se pide', () => {
+    // 10.000 € al 5 % con IRPF: 500 € ganados → 95 € de IRPF (19 %).
+    const puntos = calcularPrevision(10000, 5, 0, 12, true);
+    expect(puntos[12].impuestos).toBeCloseTo(95, 1); // IRPF.
+    expect(puntos[12].saldoNeto).toBeCloseTo(10405, 1); // 10.500 − 95.
+    // Sin IRPF, el saldo neto es el mismo que el saldo.
+    const sinIrpf = calcularPrevision(10000, 5, 0, 12);
+    expect(sinIrpf[12].impuestos).toBe(0); // Sin impuestos.
+    expect(sinIrpf[12].saldoNeto).toBe(sinIrpf[12].saldo); // Igual.
+  });
+  // Las aportaciones no pagan IRPF (solo lo ganado).
+  it('no cobra IRPF por las aportaciones', () => {
+    // 0 € al 0 % con 100 € al mes: no se gana nada, no hay impuesto.
+    expect(calcularPrevision(0, 0, 100, 12, true)[12].impuestos).toBe(0);
+  });
   // Un saldo negativo no genera rendimiento.
   it('no da rendimiento con saldo negativo', () => {
     // −500 € al 5 % sin aportaciones.

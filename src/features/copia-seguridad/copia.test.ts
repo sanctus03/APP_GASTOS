@@ -2,6 +2,8 @@
 
 // Datos iniciales de la app (todo vacío).
 import { DATOS_INICIALES, type DatosGuardados } from '@/datos/almacen';
+// Secciones básicas del reparto.
+import { seccionesBasicas } from '@/features/reparto/tipos';
 // Funciones a probar.
 import { crearTextoCopia, leerCopia, nombreArchivoCopia } from './copia';
 
@@ -13,8 +15,13 @@ const DATOS: DatosGuardados = {
     { id: 'm1', tipo: 'gasto', importe: 20, fecha: '2026-12-01', categoriaId: 'ocio', cuentaId: 'c1', nota: '', recurrenteId: null },
   ], // Un movimiento.
   recurrentes: [{ id: 'r1', tipo: 'ingreso', nombre: 'Sueldo', importe: 2000, categoriaId: 'nomina', cuentaId: 'c1', diaDelMes: 28 }], // Un sueldo.
-  reparto: { gasto: 60, ahorro: 30, inversion: 10 }, // Reparto propio.
+  // Reparto propio con una sección personalizada "Viajes".
+  reparto: [
+    ...seccionesBasicas(55, 30, 10), // Secciones básicas.
+    { id: 'viajes', nombre: 'Viajes', grupo: 'ahorro', porcentaje: 5, color: '#0891B2', personalizada: true }, // Sección propia.
+  ],
   moneda: 'USD', // Dólares.
+  apariencia: 'oscuro', // Modo oscuro.
 };
 
 // Pruebas de ida y vuelta.
@@ -68,6 +75,27 @@ describe('leerCopia con archivos incorrectos', () => {
     copia.version = 99;
     // Debe fallar.
     expect(() => leerCopia(JSON.stringify(copia))).toThrow('versión más nueva');
+  });
+});
+
+// Pruebas de copias antiguas.
+describe('leerCopia con copias de la versión 1', () => {
+  // Las copias antiguas guardaban el reparto como un objeto y no tenían apariencia.
+  it('adapta el reparto antiguo y pone la apariencia automática', () => {
+    // Copia con el formato de la versión 1.
+    const copia = JSON.parse(crearTextoCopia(DATOS, new Date()));
+    // Versión 1.
+    copia.version = 1;
+    // Reparto antiguo.
+    copia.datos.reparto = { gasto: 60, ahorro: 30, inversion: 10 };
+    // Sin apariencia.
+    delete copia.datos.apariencia;
+    // Leemos la copia.
+    const leida = leerCopia(JSON.stringify(copia));
+    // El reparto se convierte en secciones.
+    expect(leida.datos.reparto).toEqual(seccionesBasicas(60, 30, 10));
+    // Apariencia automática.
+    expect(leida.datos.apariencia).toBe('sistema');
   });
 });
 

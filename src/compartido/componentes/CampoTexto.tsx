@@ -6,10 +6,10 @@
 // =============================================================================
 
 // Componentes y tipos de React Native.
-import { StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
 // Valores del tema visual.
-import { colores, espacio, estilosTexto, radio, tipografia } from '../tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
 
 // Propiedades del campo.
 interface Props {
@@ -26,6 +26,10 @@ interface Props {
 
 // Componente CampoTexto.
 export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, error, ayuda, sufijo, multilinea }: Props) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos el campo.
   return (
     // Columna con etiqueta, caja y mensajes.
@@ -49,35 +53,35 @@ export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, e
         {sufijo ? <Text style={estilos.sufijo}>{sufijo}</Text> : null}
       </View>
       {/* Mensaje de error si existe; si no, el texto de ayuda si existe. */}
-      {error ? <Text style={estilos.error}>{error}</Text> : ayuda ? <Text style={estilosTexto.secundario}>{ayuda}</Text> : null}
+      {error ? <Text style={estilos.error}>{error}</Text> : ayuda ? <Text style={texto.secundario}>{ayuda}</Text> : null}
     </View>
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Separación entre etiqueta, caja y mensajes.
   contenedor: { gap: espacio.xs },
   // Etiqueta en gris y seminegrita.
-  etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: colores.textoSecundario },
-  // Caja con borde, fondo blanco y esquinas redondeadas.
+  etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
+  // Caja con borde, fondo suave y esquinas redondeadas.
   caja: {
     flexDirection: 'row', // Entrada y sufijo en fila.
     alignItems: 'center', // Centrados verticalmente.
     borderWidth: 1, // Borde fino.
-    borderColor: colores.borde, // Gris claro.
+    borderColor: c.borde, // Gris claro.
     borderRadius: radio.m, // Esquinas redondeadas.
-    backgroundColor: colores.tarjeta, // Fondo blanco.
+    backgroundColor: c.tarjetaSuave, // Fondo un poco distinto del de la tarjeta.
     paddingHorizontal: espacio.m, // Relleno lateral.
   },
   // Borde rojo cuando hay error.
-  cajaError: { borderColor: colores.gasto },
+  cajaError: { borderColor: c.gasto },
   // La entrada ocupa todo el ancho disponible.
-  entrada: { flex: 1, paddingVertical: espacio.m, fontSize: tipografia.normal, color: colores.texto },
+  entrada: { flex: 1, paddingVertical: espacio.m, fontSize: tipografia.normal, color: c.texto },
   // Altura mínima si es de varias líneas.
   entradaMultilinea: { minHeight: 72, textAlignVertical: 'top' },
   // Sufijo en gris.
-  sufijo: { fontSize: tipografia.normal, color: colores.textoSecundario, marginLeft: espacio.s },
+  sufijo: { fontSize: tipografia.normal, color: c.textoSecundario, marginLeft: espacio.s },
   // Texto de error en rojo.
-  error: { fontSize: tipografia.pequeno, color: colores.gasto },
-});
+  error: { fontSize: tipografia.pequeno, color: c.gasto },
+}));

@@ -54,3 +54,22 @@ describe('formatearPorcentaje', () => {
     expect(formatearPorcentaje(1)).toBe('100 %'); // Completo.
   });
 });
+
+// Importamos las funciones de formato añadidas para los porcentajes y los gráficos.
+import { formatearCompacto, numeroATexto, porcentajeATexto } from './formato';
+
+// Pruebas del formato de números, porcentajes y cifras abreviadas.
+describe('numeroATexto, porcentajeATexto y formatearCompacto', () => {
+  // Coma decimal y como mucho 2 decimales.
+  it('muestra números y porcentajes con coma decimal', () => {
+    expect(numeroATexto(12.8205)).toBe('12,82'); // Redondea a 2 decimales.
+    expect(numeroATexto(15)).toBe('15'); // Sin decimales sobrantes.
+    expect(porcentajeATexto(12.5)).toBe('12,5 %'); // Porcentaje.
+  });
+  // Cifras abreviadas para los ejes.
+  it('abrevia los importes grandes', () => {
+    expect(formatearCompacto(950, 'EUR')).toBe('950 €'); // Menos de mil.
+    expect(formatearCompacto(10500, 'EUR')).toBe('10,5 mil €'); // Miles.
+    expect(formatearCompacto(2300000, 'EUR')).toBe('2,3 M€'); // Millones.
+  });
+});

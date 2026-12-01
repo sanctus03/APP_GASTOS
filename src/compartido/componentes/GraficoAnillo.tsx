@@ -18,7 +18,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 // Colores del tema.
-import { colores } from '../tema';
+import { useTema } from '../tema';
 
 // Un trozo del anillo.
 export interface SegmentoAnillo {
@@ -39,6 +39,8 @@ const HUECO = 3;
 
 // Componente GraficoAnillo.
 export function GraficoAnillo({ segmentos, tamano = 160, grosor = 22, children }: Props) {
+  // Colores del modo actual.
+  const { colores } = useTema();
   // El centro del gráfico (mitad del tamaño).
   const centro = tamano / 2;
   // Radio del círculo: restamos medio grosor para que el borde no se salga del cuadro.

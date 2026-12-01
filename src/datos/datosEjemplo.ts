@@ -10,8 +10,8 @@
 import { diaDeFecha, fechaEnMes, hoyTexto, mesActual, sumarDias, sumarMeses } from '@/compartido/fechas';
 // Tipo de los datos guardados (lo importamos solo como tipo para evitar dependencias circulares).
 import type { DatosGuardados } from './almacen';
-// Reparto inicial.
-import { REPARTO_INICIAL } from '@/features/reparto/tipos';
+// Secciones básicas del reparto.
+import { seccionesBasicas } from '@/features/reparto/tipos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
 
@@ -45,7 +45,7 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
       // Cuenta remunerada al 2,27 % TAE: empieza a ganar intereses hoy (se suman mañana).
       {
         id: 'ej-ahorro', nombre: 'Colchón', banco: 'Banco Online', tipo: 'ahorro', saldo: 8000, color: '#2563EB',
-        tae: 2.27, interesesHasta: sumarDias(hoyTexto(ahora), -1), restoIntereses: 0, aportacionMensual: 200,
+        tae: 2.27, interesesHasta: sumarDias(hoyTexto(ahora), -1), restoIntereses: 0, aportacionMensual: 200, irpf: true,
       },
       // Inversión con una rentabilidad esperada del 6 % y 150 € de aportación al mes (para la previsión).
       {
@@ -82,8 +82,13 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
       gasto('ej-a4', mes, 8, 32.99, 'ocio', 'Entradas de cine'),
       gasto('ej-a5', mes, 9, 18.6, 'salud', 'Farmacia'),
     ],
-    reparto: REPARTO_INICIAL, // Reparto 70/20/10.
+    // Reparto 65 % gasto, 20 % ahorro, 10 % inversión y una sección propia "Viajes" (5 %, cuenta como ahorro).
+    reparto: [
+      ...seccionesBasicas(65, 20, 10), // Las tres secciones básicas.
+      { id: 'ej-viajes', nombre: 'Viajes', grupo: 'ahorro', porcentaje: 5, color: '#0891B2', personalizada: true }, // Sección propia.
+    ],
     baseReparto: 'ingresos', // Porcentajes sobre todos los ingresos.
     moneda: 'EUR', // Euros.
+    apariencia: 'sistema', // Apariencia automática (al cargar el ejemplo se mantiene la que ya tenía el usuario).
   };
 }

@@ -41,8 +41,12 @@ import { crearMovimientoDeRecurrente, movimientosDeRecurrente } from '@/features
 import type { Recurrente } from '@/features/plan-mensual/tipos';
 // Tipos y valor inicial del reparto.
 import { REPARTO_INICIAL, type BaseReparto, type Reparto } from '@/features/reparto/tipos';
+// Tipo de la apariencia (modo claro, oscuro o automático). Solo el tipo, para no crear dependencias circulares.
+import type { Apariencia } from '@/compartido/tema';
 // Datos de ejemplo para probar la app.
 import { crearDatosEjemplo } from './datosEjemplo';
+// Adaptación de los datos guardados con versiones anteriores de la app.
+import { migrarDatos, VERSION_DATOS } from './migraciones';
 
 // -----------------------------------------------------------------------------
 // Forma de los datos guardados
@@ -51,9 +55,10 @@ export interface DatosGuardados {
   cuentas: Cuenta[]; // Cuentas bancarias y efectivo.
   movimientos: Movimiento[]; // Gastos e ingresos apuntados.
   recurrentes: Recurrente[]; // Ingresos mensuales y gastos fijos.
-  reparto: Reparto; // Porcentajes de gasto / ahorro / inversión.
+  reparto: Reparto; // Secciones del reparto (gasto, ahorro, inversión y las personalizadas).
   baseReparto: BaseReparto; // Sobre qué se aplican los porcentajes.
   moneda: CodigoMoneda; // Moneda con la que se muestran los importes.
+  apariencia: Apariencia; // Modo claro, oscuro o automático (sigue al móvil).
 }
 
 // -----------------------------------------------------------------------------
@@ -68,9 +73,10 @@ interface Acciones {
   guardarRecurrente: (recurrente: Recurrente) => void; // Crea o actualiza un ingreso/gasto fijo.
   eliminarRecurrente: (id: string) => void; // Borra un ingreso/gasto fijo.
   marcarRecurrente: (recurrenteId: string, mes: string, marcado: boolean) => void; // Cobrado/pagado.
-  cambiarReparto: (reparto: Reparto) => void; // Cambia los porcentajes.
+  cambiarReparto: (reparto: Reparto) => void; // Cambia las secciones y sus porcentajes.
   cambiarBaseReparto: (base: BaseReparto) => void; // Cambia la base de los porcentajes.
   cambiarMoneda: (moneda: CodigoMoneda) => void; // Cambia la moneda.
+  cambiarApariencia: (apariencia: Apariencia) => void; // Cambia entre modo claro, oscuro o automático.
   cambiarMes: (mes: string) => void; // Cambia el mes que se está viendo.
   cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
   restaurarDatos: (datos: DatosGuardados) => void; // Sustituye todo por los datos de una copia de seguridad.
@@ -88,6 +94,7 @@ export const DATOS_INICIALES: DatosGuardados = {
   reparto: REPARTO_INICIAL, // 70 % gasto, 20 % ahorro, 10 % inversión.
   baseReparto: 'ingresos', // Los porcentajes se aplican sobre todos los ingresos.
   moneda: 'EUR', // Euros por defecto.
+  apariencia: 'sistema', // Automático: sigue el modo claro u oscuro del móvil.
 };
 
 // Función auxiliar: sustituye un elemento con el mismo id o lo añade si es nuevo.
@@ -226,23 +233,28 @@ export const useAlmacen = create<EstadoApp>()(
       cambiarBaseReparto: (baseReparto) => set({ baseReparto }),
       // Cambia la moneda.
       cambiarMoneda: (moneda) => set({ moneda }),
+      // Cambia la apariencia (claro, oscuro o automático).
+      cambiarApariencia: (apariencia) => set({ apariencia }),
       // Cambia el mes que se está consultando.
       cambiarMes: (mesSeleccionado) => set({ mesSeleccionado }),
 
-      // Sustituye todos los datos por un ejemplo realista para explorar la app.
-      cargarDatosEjemplo: () => set({ ...crearDatosEjemplo(new Date()), mesSeleccionado: mesActual() }),
+      // Sustituye todos los datos por un ejemplo realista para explorar la app (se mantiene la apariencia).
+      cargarDatosEjemplo: () =>
+        set((estado) => ({ ...crearDatosEjemplo(new Date()), apariencia: estado.apariencia, mesSeleccionado: mesActual() })),
       // Sustituye todos los datos por los de una copia de seguridad y vuelve al mes actual.
       restaurarDatos: (datos) => set({ ...datos, mesSeleccionado: mesActual() }),
-      // Vuelve a dejar la app vacía, como recién instalada.
-      borrarTodo: () => set({ ...DATOS_INICIALES, mesSeleccionado: mesActual() }),
+      // Vuelve a dejar la app vacía, como recién instalada (se mantiene la apariencia elegida).
+      borrarTodo: () => set((estado) => ({ ...DATOS_INICIALES, apariencia: estado.apariencia, mesSeleccionado: mesActual() })),
     }),
     {
       // Nombre con el que se guardan los datos en el dispositivo.
       name: 'cuentas-claras-datos',
       // Usamos AsyncStorage (el almacenamiento del móvil) y guardamos en formato JSON.
       storage: createJSONStorage(() => AsyncStorage),
-      // Versión del formato de los datos (sirve para migrarlos si cambia en el futuro).
-      version: 1,
+      // Versión del formato de los datos (sirve para adaptarlos cuando cambia).
+      version: VERSION_DATOS,
+      // Si los datos guardados son de una versión anterior, los adaptamos al formato actual.
+      migrate: (guardados, version) => migrarDatos(guardados, version) as unknown as EstadoApp,
       // Elegimos qué se guarda: solo los datos, no el mes seleccionado ni las acciones.
       partialize: (estado): DatosGuardados => ({
         cuentas: estado.cuentas, // Cuentas.
@@ -251,6 +263,7 @@ export const useAlmacen = create<EstadoApp>()(
         reparto: estado.reparto, // Reparto.
         baseReparto: estado.baseReparto, // Base del reparto.
         moneda: estado.moneda, // Moneda.
+        apariencia: estado.apariencia, // Modo claro, oscuro o automático.
       }),
     },
   ),

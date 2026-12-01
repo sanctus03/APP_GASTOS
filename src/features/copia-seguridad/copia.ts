@@ -11,14 +11,16 @@
 import { MONEDAS } from '@/compartido/formato';
 // Tipo de todos los datos que guarda la app (solo el tipo, para no crear dependencias circulares).
 import type { DatosGuardados } from '@/datos/almacen';
-// Comprobación del reparto y su valor inicial.
-import { esRepartoValido } from '@/features/reparto/calculos';
-import { REPARTO_INICIAL, type Reparto } from '@/features/reparto/tipos';
+// Lectura de la apariencia guardada.
+import { leerApariencia } from '@/datos/migraciones';
+// Lectura del reparto (en el formato antiguo o en el actual).
+import { leerRepartoOInicial } from '@/features/reparto/calculos';
 
 // Marca que identifica los archivos de copia de esta app.
 export const APP_COPIA = 'cuentas-claras';
-// Versión del formato de las copias (por si cambia en el futuro).
-export const VERSION_COPIA = 1;
+// Versión del formato de las copias. La 2 guarda el reparto por secciones y la apariencia.
+// Las copias de la versión 1 se siguen pudiendo recuperar (se adaptan solas).
+export const VERSION_COPIA = 2;
 
 // Forma del archivo de copia de seguridad.
 export interface CopiaSeguridad {
@@ -45,9 +47,10 @@ export function crearTextoCopia(datos: DatosGuardados, ahora: Date): string {
       cuentas: datos.cuentas, // Cuentas.
       movimientos: datos.movimientos, // Movimientos.
       recurrentes: datos.recurrentes, // Ingresos mensuales y gastos fijos.
-      reparto: datos.reparto, // Porcentajes del reparto.
+      reparto: datos.reparto, // Secciones y porcentajes del reparto.
       baseReparto: datos.baseReparto, // Base del reparto.
       moneda: datos.moneda, // Moneda.
+      apariencia: datos.apariencia, // Modo claro, oscuro o automático.
     },
   };
   // Lo convertimos en texto JSON con sangría para que se pueda leer si se abre el archivo.
@@ -120,11 +123,6 @@ export function leerCopia(texto: string): CopiaLeida {
   // Si algo falla, la copia está dañada.
   if (!importesCorrectos) throw new Error('La copia está incompleta o dañada.');
 
-  // El reparto: si falta o no es válido, usamos el de por defecto.
-  const repartoLeido = datos.reparto as Reparto;
-  // Comprobamos que tiene los tres números y que suman 100.
-  const repartoValido =
-    esObjeto(datos.reparto) && esNumero(repartoLeido.gasto) && esNumero(repartoLeido.ahorro) && esNumero(repartoLeido.inversion) && esRepartoValido(repartoLeido);
   // Moneda: debe ser una de las disponibles; si no, euros.
   const moneda = MONEDAS.find((m) => m.codigo === datos.moneda)?.codigo ?? 'EUR';
 
@@ -134,9 +132,10 @@ export function leerCopia(texto: string): CopiaLeida {
       cuentas: datos.cuentas as unknown as DatosGuardados['cuentas'], // Cuentas.
       movimientos: datos.movimientos as unknown as DatosGuardados['movimientos'], // Movimientos.
       recurrentes: datos.recurrentes as unknown as DatosGuardados['recurrentes'], // Ingresos y gastos fijos.
-      reparto: repartoValido ? repartoLeido : REPARTO_INICIAL, // Reparto.
+      reparto: leerRepartoOInicial(datos.reparto), // Reparto (formato antiguo o actual; si no es válido, el de por defecto).
       baseReparto: datos.baseReparto === 'tras-fijos' ? 'tras-fijos' : 'ingresos', // Base del reparto.
       moneda, // Moneda.
+      apariencia: leerApariencia(datos.apariencia), // Apariencia (si no venía, automático).
     },
     fecha: typeof contenido.fecha === 'string' ? contenido.fecha : '', // Fecha de la copia.
   };

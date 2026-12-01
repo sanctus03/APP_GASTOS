@@ -11,8 +11,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 // ComponentProps permite saber qué propiedades acepta un componente.
 import type { ComponentProps } from 'react';
 
-// Importamos el color de texto por defecto.
-import { colores } from '../tema';
+// Tema actual (para el color por defecto).
+import { useTema } from '../tema';
 
 // Tipo con todos los nombres de icono válidos (TypeScript avisa si escribimos uno que no existe).
 export type NombreIcono = ComponentProps<typeof Ionicons>['name'];
@@ -21,11 +21,13 @@ export type NombreIcono = ComponentProps<typeof Ionicons>['name'];
 interface Props {
   nombre: NombreIcono; // Nombre del icono, por ejemplo 'cart'.
   tamano?: number; // Tamaño en píxeles (opcional, 20 por defecto).
-  color?: string; // Color (opcional, el color de texto por defecto).
+  color?: string; // Color (opcional, el color de texto del modo actual por defecto).
 }
 
 // Componente que dibuja el icono.
-export function Icono({ nombre, tamano = 20, color = colores.texto }: Props) {
+export function Icono({ nombre, tamano = 20, color }: Props) {
+  // Colores del modo actual (claro u oscuro).
+  const { colores } = useTema();
   // Devolvemos el icono de Ionicons con el nombre, tamaño y color indicados.
-  return <Ionicons name={nombre} size={tamano} color={color} />;
+  return <Ionicons name={nombre} size={tamano} color={color ?? colores.texto} />;
 }

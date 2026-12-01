@@ -2,17 +2,17 @@
 // BOTÓN
 // -----------------------------------------------------------------------------
 // Botón reutilizable con cuatro estilos:
-//   - primario:   fondo verde, para la acción principal (Guardar).
-//   - secundario: fondo verde claro, para acciones normales.
+//   - primario:   fondo del color principal, para la acción principal (Guardar).
+//   - secundario: fondo suave del color principal, para acciones normales.
 //   - peligro:    texto rojo, para acciones que borran datos.
 //   - texto:      solo texto, para acciones discretas (enlaces).
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 // Valores del tema visual.
-import { colores, espacio, radio, tipografia } from '../tema';
+import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 
@@ -29,18 +29,24 @@ interface Props {
   compacto?: boolean; // Si es true, el botón es más pequeño.
 }
 
-// Color del texto e icono según el estilo del botón.
-const COLOR_TEXTO: Record<Variante, string> = {
-  primario: colores.blanco, // Blanco sobre verde.
-  secundario: colores.primario, // Verde sobre verde claro.
-  peligro: colores.gasto, // Rojo.
-  texto: colores.primario, // Verde.
-};
+// Color del texto e icono según el estilo del botón y la paleta del modo actual.
+function colorTexto(variante: Variante, c: Colores): string {
+  // Primario: el color pensado para ir encima del color principal.
+  if (variante === 'primario') return c.sobrePrimario;
+  // Peligro: rojo.
+  if (variante === 'peligro') return c.gasto;
+  // Secundario y texto: el color principal.
+  return c.primario;
+}
 
 // Componente Botón.
 export function Boton({ titulo, onPress, variante = 'primario', icono, deshabilitado, compacto }: Props) {
+  // Colores del modo actual.
+  const { colores } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Color que tendrán el texto y el icono.
-  const colorTexto = COLOR_TEXTO[variante];
+  const color = colorTexto(variante, colores);
   // Devolvemos el botón.
   return (
     // Pressable detecta toques; "pressed" indica si se está pulsando en este momento.
@@ -49,6 +55,7 @@ export function Boton({ titulo, onPress, variante = 'primario', icono, deshabili
       disabled={deshabilitado} // Desactivado si así se indica.
       accessibilityRole="button" // Indica a los lectores de pantalla que es un botón.
       accessibilityLabel={titulo} // Texto que leerán los lectores de pantalla.
+      accessibilityState={{ disabled: deshabilitado }} // Indica si está desactivado.
       style={({ pressed }) => [
         estilos.base, // Estilo común.
         compacto && estilos.compacto, // Más pequeño si es compacto.
@@ -58,41 +65,41 @@ export function Boton({ titulo, onPress, variante = 'primario', icono, deshabili
       ]}
     >
       {/* Icono opcional. */}
-      {icono && <Icono nombre={icono} tamano={compacto ? 16 : 18} color={colorTexto} />}
+      {icono ? <Icono nombre={icono} tamano={compacto ? 16 : 18} color={color} /> : null}
       {/* Texto del botón con su color. */}
-      <Text style={[estilos.etiqueta, compacto && estilos.textoCompacto, { color: colorTexto }]}>{titulo}</Text>
+      <Text style={[estilos.etiqueta, compacto && estilos.textoCompacto, { color }]}>{titulo}</Text>
     </Pressable>
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Fila centrada con icono y texto, esquinas redondeadas y relleno.
   base: {
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados verticalmente.
     justifyContent: 'center', // Y horizontalmente.
     gap: espacio.s, // Separación entre icono y texto.
-    paddingVertical: espacio.m, // Relleno arriba y abajo.
+    paddingVertical: espacio.m + 2, // Relleno arriba y abajo.
     paddingHorizontal: espacio.l, // Relleno a los lados.
-    borderRadius: radio.m, // Esquinas redondeadas.
+    borderRadius: radio.m + 2, // Esquinas redondeadas.
   },
   // Versión pequeña.
-  compacto: { paddingVertical: espacio.s, paddingHorizontal: espacio.m },
-  // Fondo verde.
-  primario: { backgroundColor: colores.primario },
-  // Fondo verde claro.
-  secundario: { backgroundColor: colores.primarioSuave },
-  // Fondo rojo muy claro.
-  peligro: { backgroundColor: colores.gastoSuave },
+  compacto: { paddingVertical: espacio.s, paddingHorizontal: espacio.m, borderRadius: radio.m },
+  // Fondo del color principal.
+  primario: { backgroundColor: c.primario },
+  // Fondo suave del color principal.
+  secundario: { backgroundColor: c.primarioSuave },
+  // Fondo rojo muy suave.
+  peligro: { backgroundColor: c.gastoSuave },
   // Sin fondo.
   texto: { backgroundColor: 'transparent', paddingHorizontal: espacio.s },
   // Mientras se pulsa.
-  pulsado: { opacity: 0.75 },
+  pulsado: { opacity: 0.75, transform: [{ scale: 0.98 }] },
   // Desactivado.
   deshabilitado: { opacity: 0.4 },
   // Estilo del texto del botón: tamaño normal y seminegrita.
-  etiqueta: { fontSize: tipografia.normal, fontWeight: '600' },
+  etiqueta: { fontSize: tipografia.normal, fontWeight: '700' },
   // Texto más pequeño para la versión compacta.
   textoCompacto: { fontSize: tipografia.pequeno },
-});
+}));

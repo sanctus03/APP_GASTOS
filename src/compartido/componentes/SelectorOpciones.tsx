@@ -6,10 +6,10 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Valores del tema visual.
-import { colores, espacio, radio, tipografia } from '../tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 
@@ -31,6 +31,10 @@ interface Props<T> {
 
 // Componente SelectorOpciones. <T,> indica que funciona con cualquier tipo de valor.
 export function SelectorOpciones<T,>({ etiqueta, opciones, valor, onCambiar }: Props<T>) {
+  // Colores del modo actual.
+  const { colores } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
   // Devolvemos el selector.
   return (
     // Columna con la etiqueta y las opciones.
@@ -67,15 +71,15 @@ export function SelectorOpciones<T,>({ etiqueta, opciones, valor, onCambiar }: P
   );
 }
 
-// Estilos del componente.
-const estilos = StyleSheet.create({
+// Estilos del componente (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
   // Separación entre etiqueta y opciones.
   contenedor: { gap: espacio.s },
   // Etiqueta en gris.
-  etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: colores.textoSecundario },
+  etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
   // Opciones en fila con salto de línea.
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Píldora con borde gris y fondo blanco.
+  // Píldora con borde y fondo suave.
   pildora: {
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
@@ -84,11 +88,11 @@ const estilos = StyleSheet.create({
     paddingHorizontal: espacio.m, // Relleno horizontal.
     borderRadius: radio.total, // Forma de píldora.
     borderWidth: 1.5, // Borde.
-    borderColor: colores.borde, // Gris claro.
-    backgroundColor: colores.tarjeta, // Fondo blanco.
+    borderColor: c.borde, // Gris claro.
+    backgroundColor: c.tarjetaSuave, // Fondo suave.
   },
   // Texto normal.
-  texto: { fontSize: tipografia.pequeno, color: colores.texto },
+  texto: { fontSize: tipografia.pequeno, color: c.texto },
   // Texto en negrita para la opción elegida.
   textoElegido: { fontWeight: '700' },
-});
+}));
