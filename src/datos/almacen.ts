@@ -68,6 +68,7 @@ interface Acciones {
   cambiarMoneda: (moneda: CodigoMoneda) => void; // Cambia la moneda.
   cambiarMes: (mes: string) => void; // Cambia el mes que se está viendo.
   cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
+  restaurarDatos: (datos: DatosGuardados) => void; // Sustituye todo por los datos de una copia de seguridad.
   borrarTodo: () => void; // Elimina todos los datos.
 }
 
@@ -195,6 +196,8 @@ export const useAlmacen = create<EstadoApp>()(
 
       // Sustituye todos los datos por un ejemplo realista para explorar la app.
       cargarDatosEjemplo: () => set({ ...crearDatosEjemplo(new Date()), mesSeleccionado: mesActual() }),
+      // Sustituye todos los datos por los de una copia de seguridad y vuelve al mes actual.
+      restaurarDatos: (datos) => set({ ...datos, mesSeleccionado: mesActual() }),
       // Vuelve a dejar la app vacía, como recién instalada.
       borrarTodo: () => set({ ...DATOS_INICIALES, mesSeleccionado: mesActual() }),
     }),
