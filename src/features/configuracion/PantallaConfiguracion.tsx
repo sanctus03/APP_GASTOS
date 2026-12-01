@@ -34,6 +34,14 @@ import { ConfiguracionReparto } from '@/features/reparto/ConfiguracionReparto';
 // Tarjeta del modo claro u oscuro.
 import { TarjetaApariencia } from './TarjetaApariencia';
 
+
+// Versión de la app para mostrar: la de app.json sin el ".0" final ('1.4.0' → '1.4').
+// Se sube con cada entrega: 1.0, 1.1, 1.2... (ver "Versiones" en el README principal).
+function versionCorta(version: string | undefined): string {
+  // Si no se conoce, la primera; si acaba en ".0", se quita.
+  return (version ?? '1.0.0').replace(/\.0$/, '');
+}
+
 // Componente de la pantalla.
 export default function PantallaConfiguracion() {
   // Colores y textos del modo actual.
@@ -124,7 +132,7 @@ export default function PantallaConfiguracion() {
       </Tarjeta>
 
       {/* Versión de la app. */}
-      <Text style={[texto.secundario, estilos.centrado]}>Cuentas Claras · versión {Constants.expoConfig?.version ?? '1.0.0'}</Text>
+      <Text style={[texto.secundario, estilos.centrado]}>Cuentas Claras · versión {versionCorta(Constants.expoConfig?.version)}</Text>
     </Pantalla>
   );
 }
