@@ -18,7 +18,7 @@ Si todavía no hay cuentas, la página invita a crear la primera o a probar la a
 | `calculos.ts` | Ordena las cuentas de más a menos dinero, calcula el porcentaje de cada una y suma lo positivo y lo negativo. |
 | `calculos.test.ts` | Pruebas automáticas de esos cálculos. |
 | `PantallaInicio.tsx` | La página completa: junta las cuatro partes de arriba y calcula la capacidad del mes en curso. |
-| `TarjetaTotal.tsx` | El bloque con el dinero total (degradado dibujado con SVG) y las pastillas por tipo. |
+| `TarjetaTotal.tsx` | El bloque con el dinero total (degradado dibujado con SVG) y las pastillas por tipo. Todas sus medidas son un 15 % más pequeñas que las originales (función `r`). |
 | `FichaCuenta.tsx` | Las fichas de cada cuenta (todas del mismo ancho, `ANCHO_FICHA`) y la ficha de "Añadir cuenta". |
 | `GraficoCuentas.tsx` | La tarjeta con el gráfico de anillo y su leyenda. |
 | `TarjetaCapacidades.tsx` | La tarjeta "Tu capacidad este mes" (gasto, ahorro e inversión). Usa el cálculo de [`src/features/resumen/capacidad.ts`](../resumen/capacidad.ts). |

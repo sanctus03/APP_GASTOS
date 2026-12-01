@@ -46,10 +46,10 @@ export default function LayoutPestanas() {
     >
       {/* Pestaña Inicio (página principal): dinero total y cuentas. */}
       <Tabs.Screen name="index" options={{ title: 'Cuentas Claras', tabBarLabel: 'Inicio', tabBarIcon: iconoPestana('home', 'home-outline') }} />
-      {/* Pestaña Resumen del mes. */}
+      {/* Pestaña Resumen (del mes o del año). */}
       <Tabs.Screen
         name="resumen"
-        options={{ title: 'Resumen del mes', tabBarLabel: 'Resumen', tabBarIcon: iconoPestana('pie-chart', 'pie-chart-outline') }}
+        options={{ title: 'Resumen', tabBarLabel: 'Resumen', tabBarIcon: iconoPestana('pie-chart', 'pie-chart-outline') }}
       />
       {/* Pestaña Movimientos. */}
       <Tabs.Screen name="movimientos" options={{ title: 'Movimientos', tabBarIcon: iconoPestana('swap-vertical', 'swap-vertical-outline') }} />

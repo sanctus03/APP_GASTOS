@@ -6,11 +6,13 @@ Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, 
 
 | Archivo | Qué hace |
 | --- | --- |
-| `tipos.ts` | Define una `Cuenta` (nombre, banco, tipo, saldo y color) y los tipos de cuenta disponibles. |
+| `tipos.ts` | Define una `Cuenta` (nombre, banco, tipo, saldo y color), los tipos de cuenta, los 36 colores (12 colores en tonos claros, medios y oscuros) y las frecuencias de abono de intereses. |
 | `calculos.ts` | Suma de saldos, saldo por tipo y cómo afecta un gasto/ingreso al saldo de una cuenta. |
-| `intereses.ts` | Cálculo de los intereses diarios de las cuentas remuneradas (TAE). |
+| `iban.ts` | IBAN de la cuenta: limpiarlo, comprobar sus dígitos de control, mostrarlo en grupos de 4 y buscarlo dentro de un texto. |
+| `iban.test.ts` | Pruebas automáticas del IBAN. |
+| `intereses.ts` | Cálculo de los intereses de las cuentas remuneradas (TAE), con abono diario, mensual, trimestral, semestral o anual. |
 | `intereses.test.ts` | Pruebas automáticas de los intereses. |
-| `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE, previsión (en inversión y remuneradas), ingresos y gastos fijos y últimos movimientos. |
+| `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE y cada cuánto se abonan los intereses, previsión (en inversión y remuneradas), botón **Importar extracto (PDF)**, ingresos y gastos fijos y últimos movimientos. |
 | `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta. |
 | `CamposRendimiento.tsx` | Parte del formulario para la TAE (cuentas remuneradas) o la rentabilidad esperada (inversión), la aportación mensual y el interruptor **Descontar IRPF**. |
 
@@ -22,15 +24,25 @@ La app **no se conecta al banco**: el saldo inicial lo escribe el usuario. Despu
 - Al apuntar un **ingreso** (o marcar el sueldo como cobrado), se **suma**.
 - Al **editar** o **borrar** un movimiento, el saldo se corrige automáticamente.
 - El usuario puede corregir el saldo a mano en cualquier momento.
+- Al **importar el extracto del banco** en PDF, el saldo pasa a ser el saldo final del extracto (más lo apuntado después). Los movimientos importados llevan `origen: 'extracto'` y no vuelven a cambiar el saldo. Ver [`src/features/extractos`](../extractos/README.md).
+
+## IBAN (opcional)
+
+Cada cuenta puede llevar su **IBAN**. La app comprueba que esté bien escrito (dígitos de control) y lo guarda sin espacios. Solo se usa al **importar extractos**: para elegir sola la cuenta del extracto y para saber si una transferencia va a otra cuenta tuya (traspaso, no es gasto) o a otra persona (sí es gasto). En la pantalla de la cuenta solo se ven sus 4 últimas cifras.
+
+## Colores
+
+Al crear o editar una cuenta se elige entre **12 colores en tres tonos** (claros, medios y oscuros): 36 en total, en `TONOS_CUENTA` (`tipos.ts`). A cada cuenta nueva se le propone uno distinto de `COLORES_CUENTA`.
 
 ## Cuentas remuneradas (con TAE)
 
-Al crear o editar una cuenta corriente, de ahorro u otra, se puede activar **«Esta cuenta da intereses»** e indicar su **TAE** (por ejemplo, 2,27 %). A partir de ese día la app funciona como Revolut:
+Al crear o editar una cuenta corriente, de ahorro u otra, se puede activar **«Esta cuenta da intereses»**, indicar su **TAE** (por ejemplo, 2,27 %) y elegir **cada cuánto paga el banco los intereses**: cada día (como Revolut), cada mes, cada 3 meses, cada 6 meses o una vez al año. A partir de ese día:
 
-1. Cada día la cuenta gana intereses sobre su saldo: tipo diario = (1 + TAE)^(1/365) − 1. Como el saldo crece, cada día gana un poco más (interés compuesto), y al cabo de un año se gana exactamente la TAE.
-2. Al abrir la app (o al volver a ella), se suman al saldo los intereses de todos los días pendientes hasta **ayer**.
-3. Los intereses de cada mes se apuntan en **un único movimiento** de ingreso («Intereses de …», categoría *Intereses y dividendos*) que se va actualizando día a día.
-4. Solo se suman céntimos enteros; las fracciones de céntimo se guardan y se suman cuando completan un céntimo, para no perder nada.
+1. Cada día la cuenta gana intereses sobre su saldo. Con abono diario, el tipo de cada día es (1 + TAE)^(1/365) − 1; con n abonos al año, el interés de cada periodo, (1 + TAE)^(1/n) − 1, se reparte entre sus días. Así, al cabo de un año se gana la TAE.
+2. Con abono diario, los intereses se suman al saldo cada día. Con las demás frecuencias se **acumulan** y se suman el día de abono: el último día del mes; de marzo, junio, septiembre y diciembre; de junio y diciembre; o el 31 de diciembre. Lo acumulado se guarda en `restoIntereses` y la pantalla de la cuenta muestra el próximo abono.
+3. Al abrir la app (o al volver a ella), se calculan todos los días pendientes hasta **ayer**.
+4. Los intereses de cada mes se apuntan en **un único movimiento** de ingreso («Intereses de …», categoría *Intereses y dividendos*) que se va actualizando.
+5. Solo se suman céntimos enteros; las fracciones de céntimo se guardan para el siguiente abono, para no perder nada.
 
 La TAE que indica el banco es **bruta**: si tu banco te retiene impuestos (en España, normalmente un 19 %), el ingreso real será algo menor. Activando **Descontar IRPF** en la cuenta, la previsión resta ese impuesto y la pantalla de la cuenta muestra la tarjeta **Impuestos a pagar (IRPF)** con el detalle por tramos (ver [`src/features/impuestos`](../impuestos/README.md)).
 

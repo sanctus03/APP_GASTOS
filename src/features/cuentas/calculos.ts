@@ -46,6 +46,8 @@ export function aplicarMovimientoACuentas(
 ): Cuenta[] {
   // Si el movimiento no está asociado a ninguna cuenta, no cambia nada.
   if (!movimiento.cuentaId) return cuentas;
+  // Los movimientos importados de un extracto tampoco: el saldo del banco ya los incluye.
+  if (movimiento.origen === 'extracto') return cuentas;
   // Un ingreso suma (+1) y un gasto resta (-1).
   const signo = movimiento.tipo === 'ingreso' ? 1 : -1;
   // Cantidad que hay que sumar al saldo (negativa si hay que restar).

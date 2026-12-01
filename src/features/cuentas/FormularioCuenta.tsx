@@ -23,10 +23,12 @@ import { Icono } from '@/compartido/componentes/Icono';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// IBAN: limpiar, comprobar y mostrar.
+import { esIbanValido, formatearIban, normalizarIban } from './iban';
 // Funciones de formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Utilidades: crear ids y pedir confirmación.
 import { confirmar, crearId } from '@/compartido/utilidades';
 // Fechas: hoy y sumar días.
@@ -38,7 +40,7 @@ import { admiteTae, CamposRendimiento } from './CamposRendimiento';
 // Saber si una cuenta ya era remunerada.
 import { esRemunerada } from './intereses';
 // Tipos y listas de cuentas.
-import { COLORES_CUENTA, TIPOS_CUENTA, type TipoCuenta } from './tipos';
+import { COLORES_CUENTA, TIPOS_CUENTA, TONOS_CUENTA, type FrecuenciaIntereses, type TipoCuenta } from './tipos';
 
 // Componente del formulario.
 export default function FormularioCuenta() {
@@ -62,6 +64,7 @@ export default function FormularioCuenta() {
   // Estado de cada campo, con su valor inicial (el de la cuenta o uno vacío).
   const [nombre, setNombre] = useState(existente?.nombre ?? ''); // Nombre.
   const [banco, setBanco] = useState(existente?.banco ?? ''); // Banco.
+  const [iban, setIban] = useState(existente?.iban ? formatearIban(existente.iban) : ''); // IBAN (opcional).
   const [tipo, setTipo] = useState<TipoCuenta>(existente?.tipo ?? 'corriente'); // Tipo.
   const [saldo, setSaldo] = useState(existente ? importeATexto(existente.saldo) : ''); // Saldo como texto.
   // Color: el de la cuenta, o uno distinto para cada cuenta nueva.
@@ -69,6 +72,8 @@ export default function FormularioCuenta() {
   // Cuenta remunerada: interruptor y TAE (como texto).
   const [remunerada, setRemunerada] = useState(existente ? esRemunerada(existente) : false); // Interruptor.
   const [tae, setTae] = useState(existente?.tae ? importeATexto(existente.tae) : ''); // TAE.
+  // Cada cuánto paga el banco los intereses (cada día si no se había indicado).
+  const [frecuencia, setFrecuencia] = useState<FrecuenciaIntereses>(existente?.abonoIntereses ?? 'diaria');
   // Inversión: rentabilidad anual esperada (como texto).
   const [rentabilidad, setRentabilidad] = useState(
     existente?.rentabilidadEsperada != null ? importeATexto(existente.rentabilidadEsperada) : '', // Valor guardado o vacío.
@@ -84,6 +89,9 @@ export default function FormularioCuenta() {
   const errorNombre = nombre.trim() === '' ? 'Escribe un nombre para la cuenta' : null;
   // Convertimos el saldo escrito en número (vacío cuenta como 0).
   const saldoNumero = saldo.trim() === '' ? 0 : parsearImporte(saldo);
+  // IBAN limpio (sin espacios) y su error: si se escribe, tiene que ser un IBAN válido.
+  const ibanLimpio = normalizarIban(iban);
+  const errorIban = ibanLimpio !== '' && !esIbanValido(ibanLimpio) ? 'Revisa el IBAN: falta algún número o hay alguno cambiado' : null;
   // Error del saldo: debe ser un número válido.
   const errorSaldo = saldoNumero === null ? 'Escribe un importe válido, por ejemplo 1250,50' : null;
 
@@ -117,7 +125,7 @@ export default function FormularioCuenta() {
     // Marcamos que se ha intentado guardar, para mostrar errores.
     setIntentado(true);
     // Si hay algún error, no guardamos.
-    if (errorNombre || saldoNumero === null || errorTae || errorRentabilidad || errorAportacion) return;
+    if (errorNombre || errorIban || saldoNumero === null || errorTae || errorRentabilidad || errorAportacion) return;
     // ¿La cuenta ya daba intereses antes de este cambio?
     const yaRemunerada = existente ? esRemunerada(existente) : false;
     // Guardamos la cuenta (con su id si existía o con uno nuevo).
@@ -126,6 +134,7 @@ export default function FormularioCuenta() {
       id: existente?.id ?? crearId(), // Id.
       nombre: nombre.trim(), // Nombre sin espacios sobrantes.
       banco: banco.trim(), // Banco sin espacios sobrantes.
+      iban: ibanLimpio || undefined, // IBAN sin espacios (o nada).
       tipo, // Tipo elegido.
       saldo: saldoNumero, // Saldo como número.
       color, // Color elegido.
@@ -133,8 +142,9 @@ export default function FormularioCuenta() {
       // Desde cuándo se calculan intereses: si ya era remunerada, se mantiene; si se acaba de
       // activar, empieza hoy (los intereses de hoy se suman mañana).
       interesesHasta: usaTae ? (yaRemunerada && existente?.interesesHasta ? existente.interesesHasta : sumarDias(hoyTexto(), -1)) : null,
-      // Fracción de céntimo pendiente: se conserva si ya era remunerada.
+      // Intereses ganados aún sin sumar (fracciones de céntimo o lo acumulado hasta el abono): se conservan si ya era remunerada.
       restoIntereses: usaTae && yaRemunerada ? (existente?.restoIntereses ?? 0) : 0,
+      abonoIntereses: usaTae ? frecuencia : undefined, // Cada cuánto se abonan los intereses.
       rentabilidadEsperada: usaRentabilidad ? rentabilidadNumero : null, // Rentabilidad esperada (inversión).
       aportacionMensual: usaAportacion ? aportacionNumero : null, // Aportación mensual.
       irpf: usaAportacion ? irpf : false, // IRPF (solo en remuneradas e inversión).
@@ -178,6 +188,15 @@ export default function FormularioCuenta() {
         />
         {/* Campo del banco. */}
         <CampoTexto etiqueta="Banco (opcional)" valor={banco} onCambiar={setBanco} placeholder="Ej.: BBVA, Santander, ING..." />
+        {/* Campo del IBAN (opcional). */}
+        <CampoTexto
+          etiqueta="IBAN (opcional)"
+          valor={iban}
+          onCambiar={setIban}
+          placeholder="ES12 3456 7890 1234 5678 9012"
+          error={intentado ? errorIban : null}
+          ayuda="Al importar extractos, sirve para reconocer esta cuenta y saber qué transferencias son entre tus cuentas (no cuentan como gasto)."
+        />
         {/* Selector del tipo de cuenta. */}
         <SelectorOpciones
           etiqueta="Tipo de cuenta"
@@ -196,22 +215,32 @@ export default function FormularioCuenta() {
           error={intentado ? errorSaldo : null}
           ayuda="El dinero que hay ahora mismo en la cuenta. Puedes corregirlo cuando quieras."
         />
-        {/* Selector de color. */}
-        <View style={estilos.colores}>
-          {/* Un círculo pulsable por color. */}
-          {COLORES_CUENTA.map((opcion) => (
-            // Círculo de color; si está elegido, muestra una marca.
-            <Pressable
-              key={opcion} // Clave única.
-              onPress={() => setColor(opcion)} // Al tocar, elegimos ese color.
-              accessibilityLabel={`Color ${opcion}`} // Descripción para lectores de pantalla.
-              style={[estilos.circulo, { backgroundColor: opcion }]} // Círculo del color.
-            >
-              {/* Marca de "elegido". */}
-              {opcion === color ? <Icono nombre="checkmark" color={colores.blanco} /> : null}
-            </Pressable>
-          ))}
-        </View>
+        {/* Selector de color: doce colores en tres tonos (claros, medios y oscuros). */}
+        <Text style={estilos.etiqueta}>Color</Text>
+        {TONOS_CUENTA.map((grupo) => (
+          // Un grupo por tono.
+          <View key={grupo.tono} style={estilos.grupoColores}>
+            {/* Nombre del tono. */}
+            <Text style={texto.secundario}>{grupo.tono}</Text>
+            {/* Círculos del tono. */}
+            <View style={estilos.colores}>
+              {grupo.colores.map((opcion) => (
+                // Círculo de color; si está elegido, muestra una marca.
+                <Pressable
+                  key={opcion.color} // Clave única.
+                  onPress={() => setColor(opcion.color)} // Al tocar, elegimos ese color.
+                  accessibilityRole="radio" // Es una opción de una lista.
+                  accessibilityState={{ selected: opcion.color === color }} // Si está elegido.
+                  accessibilityLabel={opcion.nombre} // Nombre del color para lectores de pantalla.
+                  style={[estilos.circulo, { backgroundColor: opcion.color }, opcion.color === color && estilos.circuloElegido]} // Círculo.
+                >
+                  {/* Marca de "elegido". */}
+                  {opcion.color === color ? <Icono nombre="checkmark" color={grupo.marca} /> : null}
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ))}
       </Tarjeta>
       {/* Campos de cuenta remunerada o de inversión (según el tipo). */}
       <CamposRendimiento
@@ -221,6 +250,8 @@ export default function FormularioCuenta() {
         onRemunerada={setRemunerada}
         tae={tae}
         onTae={setTae}
+        frecuencia={frecuencia}
+        onFrecuencia={setFrecuencia}
         errorTae={intentado ? errorTae : null}
         rentabilidad={rentabilidad}
         onRentabilidad={setRentabilidad}
@@ -250,10 +281,16 @@ export default function FormularioCuenta() {
 
 // Estilos del formulario (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Fila de círculos de color.
-  colores: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
+  // Etiqueta "Color" (como la de los campos).
+  etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
+  // Grupo de un tono (nombre y círculos).
+  grupoColores: { gap: espacio.xs },
+  // Círculos de color: siempre 6 por fila (6 · 36 + 5 · 10 = 266 px), dos filas por tono.
+  colores: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, maxWidth: 266 },
   // Círculo de color.
   circulo: { width: 36, height: 36, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Círculo elegido: borde del color del texto para que se note en cualquier tono.
+  circuloElegido: { borderWidth: 2, borderColor: c.texto },
   // Fila de la nota.
   nota: { flexDirection: 'row', gap: espacio.s, alignItems: 'flex-start' },
   // Elemento que ocupa el espacio sobrante.

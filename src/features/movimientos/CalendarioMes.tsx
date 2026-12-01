@@ -1,0 +1,201 @@
+// =============================================================================
+// CALENDARIO DE INGRESOS Y GASTOS DEL MES
+// -----------------------------------------------------------------------------
+// Un calendario del mes (la semana empieza en lunes) donde cada día muestra lo
+// que entró (en verde) y lo que salió (en rojo). Cuanto más se gastó un día,
+// más intenso es el rojo de su casilla, así que de un vistazo se ven los días
+// de más gasto. Al tocar un día, la lista de abajo muestra solo ese día.
+// =============================================================================
+
+// Componentes básicos de React Native.
+import { Pressable, Text, View } from 'react-native';
+
+// Componentes compartidos.
+import { FilaDato } from '@/compartido/componentes/Listas';
+import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// Fechas: hoy y fecha legible.
+import { fechaLegible, hoyTexto } from '@/compartido/fechas';
+// Tema visual.
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+// Formato de dinero.
+import { useMoneda } from '@/datos/useMoneda';
+// Cálculos del calendario.
+import { casillasCalendario, totalesPorDia } from './calculos';
+// Tipo Movimiento.
+import type { Movimiento } from './tipos';
+
+// Propiedades del calendario.
+interface Props {
+  mes: string; // Mes a mostrar ('AAAA-MM').
+  movimientos: Movimiento[]; // Movimientos de ese mes.
+  seleccionado: string | null; // Día elegido ('AAAA-MM-DD') o null.
+  onSeleccionar: (fecha: string | null) => void; // Cambia el día elegido.
+}
+
+// Iniciales de los días de la semana, empezando en lunes (X = miércoles).
+const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+// Cifra abreviada sin moneda para que quepa en la casilla: 45 · 999 · 1,2k.
+function abreviar(importe: number): string {
+  // A partir de mil, en miles con un decimal (sin el ",0").
+  if (importe >= 1000) return `${(importe / 1000).toFixed(1).replace('.', ',').replace(',0', '')}k`;
+  // Por debajo, sin decimales.
+  return String(Math.round(importe));
+}
+
+// Añade transparencia a un color '#RRGGBB' (alfa de 0 a 1).
+function conTransparencia(color: string, alfa: number): string {
+  // Alfa en hexadecimal de dos cifras.
+  const hex = Math.round(Math.max(0, Math.min(1, alfa)) * 255)
+    .toString(16)
+    .padStart(2, '0');
+  // Color con su transparencia.
+  return `${color}${hex}`;
+}
+
+// Componente del calendario.
+export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar }: Props) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Función para mostrar importes.
+  const dinero = useMoneda();
+  // Totales de cada día.
+  const totales = totalesPorDia(movimientos);
+  // Casillas del mes (con huecos al principio).
+  const casillas = casillasCalendario(mes);
+  // Hoy, para resaltarlo.
+  const hoy = hoyTexto();
+  // Mayor gasto de un día (para la intensidad del color).
+  const mayorGasto = Math.max(0, ...Object.values(totales).map((t) => t.gastos));
+  // Día con más gasto.
+  const diaMasGasto = Object.entries(totales).find(([, t]) => t.gastos === mayorGasto && mayorGasto > 0)?.[0] ?? null;
+  // Días con algún gasto.
+  const diasConGasto = Object.values(totales).filter((t) => t.gastos > 0).length;
+
+  // Dibujamos la tarjeta.
+  return (
+    <Tarjeta titulo="Calendario del mes" icono="calendar-outline">
+      {/* Cabecera con los días de la semana. */}
+      <View style={estilos.semana}>
+        {DIAS_SEMANA.map((dia) => (
+          <Text key={dia} style={[texto.secundario, estilos.diaSemana]}>
+            {dia}
+          </Text>
+        ))}
+      </View>
+      {/* Rejilla de casillas. */}
+      <View style={estilos.rejilla}>
+        {casillas.map((fecha, indice) => {
+          // Hueco vacío antes del día 1.
+          if (!fecha) return <View key={`hueco-${indice}`} style={estilos.casilla} />;
+          // Totales del día (o ceros).
+          const total = totales[fecha] ?? { ingresos: 0, gastos: 0 };
+          // ¿Es el día elegido?
+          const elegido = fecha === seleccionado;
+          // ¿Es hoy?
+          const esHoy = fecha === hoy;
+          // Intensidad del fondo según el gasto del día (de 0,08 a 0,4).
+          const intensidad = total.gastos > 0 && mayorGasto > 0 ? 0.08 + (total.gastos / mayorGasto) * 0.32 : 0;
+          // Fondo: rojo según el gasto; verde suave si solo hubo ingresos.
+          const fondo =
+            intensidad > 0 ? conTransparencia(colores.gasto, intensidad) : total.ingresos > 0 ? colores.ingresoSuave : 'transparent';
+          // Número del día.
+          const numero = Number(fecha.slice(8));
+          // Casilla pulsable.
+          return (
+            <View key={fecha} style={estilos.casilla}>
+              <Pressable
+                onPress={() => onSeleccionar(elegido ? null : fecha)} // Elegir o quitar el día.
+                accessibilityRole="button" // Es un botón.
+                accessibilityState={{ selected: elegido }} // Si está elegido.
+                accessibilityLabel={`${fechaLegible(fecha)}: gastos ${dinero(total.gastos)}, ingresos ${dinero(total.ingresos)}`} // Lectura.
+                style={({ pressed }) => [
+                  estilos.dia, // Base.
+                  { backgroundColor: fondo }, // Fondo según el dinero.
+                  elegido && { borderColor: colores.primario, borderWidth: 2 }, // Borde si está elegido.
+                  pressed && estilos.pulsado, // Al pulsar.
+                ]}
+              >
+                {/* Número del día (en un círculo si es hoy). */}
+                <View style={[estilos.numero, esHoy && { backgroundColor: colores.primario }]}>
+                  <Text style={[estilos.textoNumero, esHoy && { color: colores.sobrePrimario }]}>{numero}</Text>
+                </View>
+                {/* Ingresos del día. */}
+                {total.ingresos > 0 ? (
+                  <Text style={[estilos.cifra, { color: colores.ingreso }]} numberOfLines={1}>
+                    +{abreviar(total.ingresos)}
+                  </Text>
+                ) : null}
+                {/* Gastos del día. */}
+                {total.gastos > 0 ? (
+                  <Text style={[estilos.cifra, { color: colores.gasto }]} numberOfLines={1}>
+                    −{abreviar(total.gastos)}
+                  </Text>
+                ) : null}
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
+      {/* Leyenda. */}
+      <View style={estilos.leyenda}>
+        {/* Muestra de gasto. */}
+        <View style={[estilos.muestra, { backgroundColor: conTransparencia(colores.gasto, 0.3) }]} />
+        <Text style={[texto.secundario, estilos.textoLeyenda]}>Más rojo, más gasto</Text>
+        {/* Muestra de ingreso. */}
+        <View style={[estilos.muestra, { backgroundColor: colores.ingresoSuave, borderColor: colores.ingreso, borderWidth: 1 }]} />
+        <Text style={[texto.secundario, estilos.textoLeyenda]}>Solo ingresos</Text>
+      </View>
+      {/* Datos del mes. */}
+      {diaMasGasto ? (
+        <>
+          <FilaDato etiqueta="Día con más gasto" valor={`${Number(diaMasGasto.slice(8))} · ${dinero(mayorGasto)}`} />
+          <FilaDato etiqueta="Días con algún gasto" valor={String(diasConGasto)} />
+        </>
+      ) : null}
+      {/* Pista de uso. */}
+      <Text style={[texto.secundario, estilos.textoLeyenda]}>
+        {seleccionado ? 'Abajo ves solo ese día. Tócalo otra vez para ver todo el mes.' : 'Toca un día para ver sus movimientos.'}
+      </Text>
+    </Tarjeta>
+  );
+}
+
+// Estilos del calendario (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
+  // Fila de los días de la semana.
+  semana: { flexDirection: 'row' },
+  // Cada inicial ocupa una séptima parte.
+  diaSemana: { width: `${100 / 7}%`, textAlign: 'center', fontSize: tipografia.diminuto, fontWeight: '700' },
+  // Rejilla de casillas que salta de línea cada 7.
+  rejilla: { flexDirection: 'row', flexWrap: 'wrap', marginTop: -espacio.s },
+  // Casilla: una séptima parte del ancho, con un pequeño margen.
+  casilla: { width: `${100 / 7}%`, padding: 2 },
+  // Botón del día.
+  dia: {
+    minHeight: 54, // Alto mínimo.
+    borderRadius: radio.s, // Esquinas redondeadas.
+    borderWidth: 1, // Borde fino...
+    borderColor: c.borde, // ...del color de borde.
+    alignItems: 'center', // Contenido centrado.
+    paddingTop: 3, // Relleno arriba.
+    paddingBottom: 2, // Relleno abajo.
+    gap: 1, // Separación.
+  },
+  // Al pulsar.
+  pulsado: { opacity: 0.7 },
+  // Círculo del número del día.
+  numero: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  // Número del día.
+  textoNumero: { fontSize: 12, fontWeight: '700', color: c.texto },
+  // Cifras del día.
+  cifra: { fontSize: 10, fontWeight: '700', letterSpacing: -0.2 },
+  // Fila de la leyenda.
+  leyenda: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: espacio.s },
+  // Cuadradito de la leyenda.
+  muestra: { width: 12, height: 12, borderRadius: 3 },
+  // Texto pequeño.
+  textoLeyenda: { fontSize: tipografia.pequeno },
+}));

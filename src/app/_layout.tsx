@@ -117,6 +117,8 @@ export default function LayoutRaiz() {
         <Stack.Screen name="movimiento/[id]" options={{ presentation: 'modal', title: 'Movimiento' }} />
         {/* Formulario de ingreso mensual o gasto fijo, como ventana modal. */}
         <Stack.Screen name="recurrente/[id]" options={{ presentation: 'modal', title: 'Plan mensual' }} />
+        {/* Importar el extracto del banco en PDF (ventana que sube desde abajo). */}
+        <Stack.Screen name="importar-extracto" options={{ presentation: 'modal', title: 'Importar extracto' }} />
       </Stack>
     </ThemeProvider>
   );

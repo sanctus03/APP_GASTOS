@@ -2,8 +2,9 @@
 // CAMPOS DE RENDIMIENTO DEL FORMULARIO DE CUENTA
 // -----------------------------------------------------------------------------
 // Parte del formulario de cuenta que cambia según el tipo de cuenta:
-//   - Corriente, ahorro u otra: interruptor "Cuenta remunerada" y su TAE. Si
-//     está activado, la app suma cada día los intereses al saldo (como Revolut).
+//   - Corriente, ahorro u otra: interruptor "Cuenta remunerada", su TAE y cada
+//     cuánto paga el banco los intereses (cada día como Revolut, cada mes, cada
+//     3 o 6 meses o una vez al año). La app los suma al saldo ese día.
 //   - Inversión: rentabilidad anual esperada, solo para calcular la previsión.
 //   - En ambos casos, una aportación mensual opcional para la previsión y el
 //     interruptor "Descontar IRPF" para que la previsión muestre lo que queda
@@ -17,6 +18,7 @@ import { Text } from 'react-native';
 // Componentes compartidos.
 import { CampoTexto } from '@/compartido/componentes/CampoTexto';
 import { Interruptor } from '@/compartido/componentes/Interruptor';
+import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de importes y símbolo de la moneda.
 import { parsearImporte, simboloMoneda } from '@/compartido/formato';
@@ -29,7 +31,7 @@ import { useMoneda } from '@/datos/useMoneda';
 // Estimación de intereses mensuales.
 import { interesesMensualesEstimados } from './intereses';
 // Tipo de cuenta.
-import type { TipoCuenta } from './tipos';
+import { FRECUENCIAS_INTERESES, type FrecuenciaIntereses, type TipoCuenta } from './tipos';
 
 // Propiedades: los valores de los campos (como texto) y las funciones para cambiarlos.
 interface Props {
@@ -39,6 +41,8 @@ interface Props {
   onRemunerada: (valor: boolean) => void; // Cambia el interruptor.
   tae: string; // TAE escrita.
   onTae: (texto: string) => void; // Cambia la TAE.
+  frecuencia: FrecuenciaIntereses; // Cada cuánto se abonan los intereses.
+  onFrecuencia: (frecuencia: FrecuenciaIntereses) => void; // Cambia la frecuencia.
   errorTae: string | null; // Error de la TAE (si lo hay).
   rentabilidad: string; // Rentabilidad esperada escrita.
   onRentabilidad: (texto: string) => void; // Cambia la rentabilidad.
@@ -132,7 +136,7 @@ export function CamposRendimiento(props: Props) {
       {/* Interruptor sí/no con su explicación. */}
       <Interruptor
         titulo="Esta cuenta da intereses"
-        descripcion="Como la de Revolut: los intereses se suman al saldo cada día."
+        descripcion="Los intereses se suman al saldo solos, el día en que los paga tu banco."
         valor={props.remunerada}
         onCambiar={props.onRemunerada}
       />
@@ -150,6 +154,25 @@ export function CamposRendimiento(props: Props) {
             error={props.errorTae}
             ayuda="La Tasa Anual Equivalente que indica tu banco."
           />
+          {/* Cada cuánto paga el banco los intereses. */}
+          <SelectorOpciones<FrecuenciaIntereses>
+            etiqueta="¿Cada cuánto te paga los intereses el banco?"
+            opciones={FRECUENCIAS_INTERESES.map((f) => ({ valor: f.valor, etiqueta: f.etiqueta }))}
+            valor={props.frecuencia}
+            onCambiar={props.onFrecuencia}
+          />
+          {/* Explicación de la frecuencia elegida. */}
+          <Text style={texto.secundario}>
+            {props.frecuencia === 'diaria'
+              ? 'Cada día se suman al saldo los intereses del día anterior (como Revolut o Trade Republic).'
+              : props.frecuencia === 'mensual'
+                ? 'Los intereses se van acumulando y se suman al saldo el último día de cada mes.'
+                : props.frecuencia === 'trimestral'
+                  ? 'Se suman al saldo el último día de marzo, junio, septiembre y diciembre.'
+                  : props.frecuencia === 'semestral'
+                    ? 'Se suman al saldo el último día de junio y de diciembre.'
+                    : 'Se suman al saldo el 31 de diciembre.'}
+          </Text>
           {/* Estimación de lo que se gana con el saldo actual. */}
           {alMes > 0 ? (
             <Text style={[texto.normal, estilos.estimacion]}>

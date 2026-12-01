@@ -6,7 +6,7 @@
 // =============================================================================
 
 // Funciones a probar.
-import { ID_OTRAS, quesitosPorCategoria, totalesPorCategoria } from './calculos';
+import { casillasCalendario, ID_OTRAS, quesitosPorCategoria, totalesPorCategoria, totalesPorDia } from './calculos';
 // Tipo de los movimientos.
 import type { Movimiento } from './tipos';
 
@@ -72,5 +72,30 @@ describe('quesitosPorCategoria', () => {
   test('sin gastos no hay quesitos', () => {
     // Lista vacía.
     expect(quesitosPorCategoria([])).toEqual([]);
+  });
+});
+
+// Pruebas del calendario.
+describe('calendario', () => {
+  // Totales por día.
+  test('suma ingresos y gastos de cada día', () => {
+    // Dos gastos y un ingreso el mismo día.
+    const totales = totalesPorDia([gasto('ocio', 10), gasto('ropa', 5.5), { ...gasto('nomina', 100), tipo: 'ingreso' }]);
+    // Todo el 1 de diciembre.
+    expect(totales['2026-12-01']).toEqual({ ingresos: 100, gastos: 15.5 });
+  });
+
+  // Casillas del mes.
+  test('la semana empieza en lunes', () => {
+    // Diciembre de 2026 empieza en martes: un hueco (el lunes) y 31 días.
+    const casillas = casillasCalendario('2026-12');
+    // Primer hueco vacío.
+    expect(casillas[0]).toBeNull();
+    // Después, el día 1.
+    expect(casillas[1]).toBe('2026-12-01');
+    // 1 hueco + 31 días.
+    expect(casillas.length).toBe(32);
+    // Febrero de 2027 empieza en lunes: sin huecos y 28 días.
+    expect(casillasCalendario('2027-02')).toHaveLength(28);
   });
 });

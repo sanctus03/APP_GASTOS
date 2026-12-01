@@ -5,13 +5,15 @@ Aplicación para **iOS y Android** (y también navegador web) para controlar tus
 Con ella puedes:
 
 - **Ver todo tu dinero de un vistazo** en la página de Inicio: el total entre todas tus cuentas, tus cuentas en una fila que se desliza (ordenadas de más a menos dinero), un gráfico con cómo se reparte y tu **capacidad de gasto, ahorro e inversión** del mes.
-- **Registrar tus cuentas bancarias** (corriente, ahorro, inversión, efectivo...).
-- **Cuentas remuneradas con TAE**: la app suma cada día los intereses al saldo, como la cuenta remunerada de Revolut.
+- **Registrar tus cuentas bancarias** (corriente, ahorro, inversión, efectivo...), con 36 colores para elegir (doce colores en tonos claros, medios y oscuros).
+- **Cuentas remuneradas con TAE**: la app suma los intereses al saldo el día en que los paga tu banco: cada día (como Revolut), cada mes, cada 3 o 6 meses o una vez al año.
+- **Importar el extracto del banco en PDF**: eliges el PDF y sus gastos e ingresos se añaden solos a la cuenta del extracto, cada uno en su mes y con su categoría, y el saldo de la cuenta se pone al día. No repite lo que ya tenías apuntado, no cuenta como gasto los traspasos a tus otras cuentas y reconoce la cuenta por su IBAN. El PDF se lee en el móvil (solo en la web app).
 - **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con un **gráfico interactivo de puntos y líneas**: toca o arrastra el dedo y verás el valor de cada mes, como en las apps de bolsa.
 - **IRPF**: actívalo en una cuenta y la previsión descuenta el impuesto sobre lo ganado (tramos del ahorro), con el detalle de lo que pagarías.
 - **Copia de seguridad**: guarda todos tus datos en un archivo y recupéralos cuando quieras.
 - **Configurar tu sueldo y otros ingresos mensuales**, y también tus **gastos fijos** (alquiler, luz, gimnasio...).
-- **Apuntar tus gastos e ingresos del día a día**, mes a mes, por categorías, con un **gráfico de quesitos** que muestra en qué se va tu dinero (toca un quesito para ver solo esos gastos).
+- **Apuntar tus gastos e ingresos del día a día**, mes a mes, por categorías, con un **gráfico de quesitos** que muestra en qué se va tu dinero (toca un quesito para ver solo esos gastos) y un **calendario** que muestra qué días del mes entró y salió dinero.
+- **Análisis anual**: en Resumen, la vista **Año** muestra los ingresos, gastos y lo ahorrado del año, un gráfico mes a mes, tu objetivo de ahorro e inversión, los beneficios de tus inversiones y en qué se fue el dinero.
 - **Ver tu capacidad de gasto estimada**: cuánto te queda para gastar este mes, cuánto puedes gastar al día y a qué ritmo vas.
 - **Personalizar tu reparto** de gasto, ahorro e inversión (por ejemplo 70 / 20 / 10) en porcentaje **o en euros**, con plantillas rápidas y **secciones propias** (por ejemplo, «Viajes» dentro del ahorro).
 - **Modo claro, oscuro o automático**, desde la página de Configuración (pestaña *Ajustes*).
@@ -122,6 +124,7 @@ src/
 │   ├── (pestanas)/       → Las 5 pestañas de la barra inferior.
 │   ├── cuenta/[id].tsx   → Pantalla de una cuenta (saldo, previsión y movimientos).
 │   ├── editar-cuenta/[id].tsx → Formulario de cuenta.
+│   ├── importar-extracto.tsx → Importar el extracto del banco en PDF.
 │   ├── movimiento/[id].tsx → Formulario de gasto o ingreso.
 │   └── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │
@@ -131,10 +134,12 @@ src/
 │   ├── prevision/        → Previsión a 3, 6 y 12 meses con gráfico interactivo.
 │   ├── impuestos/        → IRPF del ahorro: tramos y cálculo del impuesto sobre lo ganado.
 │   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo.
-│   ├── movimientos/      → Gastos e ingresos del día a día, categorías y gráfico de quesitos.
+│   ├── movimientos/      → Gastos e ingresos del día a día, categorías, gráfico de quesitos y calendario.
+│   ├── extractos/        → Importar el extracto del banco en PDF (lectura, duplicados, saldo).
 │   ├── plan-mensual/     → Sueldo y otros ingresos mensuales, gastos fijos.
 │   ├── reparto/          → Reparto en secciones (gasto, ahorro, inversión y las tuyas), en % o en €.
 │   ├── resumen/          → Cálculo de la capacidad de gasto del mes.
+│   ├── anual/            → Análisis del año: totales, mes a mes, ahorro e inversión.
 │   └── configuracion/    → Página de Configuración: apariencia, reparto, moneda y datos.
 │
 ├── datos/                → Dónde y cómo se guardan los datos en el móvil.
