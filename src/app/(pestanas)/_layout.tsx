@@ -36,7 +36,9 @@ export default function LayoutPestanas() {
         tabBarActiveTintColor: colores.primario, // Color de la pestaña activa.
         tabBarInactiveTintColor: colores.textoSecundario, // Color de las inactivas.
         tabBarStyle: { backgroundColor: colores.tarjeta, borderTopColor: colores.borde }, // Fondo y borde de la barra.
-        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '600' }, // Nombre de las pestañas (pequeño para que quepan las cinco).
+        // Nombre de las pestañas: pequeño para que quepan las cinco, con alto de línea fijo y sin encogerse
+        // (antes se aplastaba a 10 px y se cortaban las letras con "rabito", como la "j" de "Ajustes").
+        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '600', lineHeight: 13, flexShrink: 0 },
         tabBarItemStyle: { paddingHorizontal: 1 }, // Casi sin margen lateral para que "Movimientos" quepa en móviles estrechos.
         headerStyle: { backgroundColor: colores.fondo }, // Cabecera del mismo color que el fondo.
         headerShadowVisible: false, // Sin línea de sombra bajo la cabecera.

@@ -37,6 +37,14 @@ La dirección donde se publica (`/APP_GASTOS`) se configura en `app.json`, en `e
 
 Para probarla en el ordenador: `npx expo serve` y abre la dirección que indica, añadiendo `/APP_GASTOS/` al final.
 
+## Pantallas con esquinas redondeadas y barra de inicio (iPhone)
+
+Los iPhone modernos tienen las esquinas redondeadas, una muesca arriba y una rayita abajo (la **barra de inicio**). La web app usa toda la pantalla (`viewport-fit=cover`), así que la app tiene que dejar libres esas **zonas seguras**:
+
+- El navegador dice cuánto mide cada zona con `env(safe-area-inset-top/bottom/left/right)`.
+- En la web, Expo Router da siempre 0 en esas medidas. Por eso `src/app/_layout.tsx` envuelve la app en un `SafeAreaProvider` (solo en la web) que lee las medidas reales.
+- Con eso, la barra de pestañas se separa del borde de abajo lo que mide la barra de inicio y ya no queda cortada por las esquinas.
+
 ## Cómo funciona sin conexión
 
 La primera vez que se abre la app, el **service worker** descarga y guarda todos sus archivos (unos 2 MB). A partir de ahí:
