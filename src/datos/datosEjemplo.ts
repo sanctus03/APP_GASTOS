@@ -7,7 +7,7 @@
 // =============================================================================
 
 // Utilidades de fechas.
-import { diaDeFecha, fechaEnMes, hoyTexto, mesActual, sumarMeses } from '@/compartido/fechas';
+import { diaDeFecha, fechaEnMes, hoyTexto, mesActual, sumarDias, sumarMeses } from '@/compartido/fechas';
 // Tipo de los datos guardados (lo importamos solo como tipo para evitar dependencias circulares).
 import type { DatosGuardados } from './almacen';
 // Reparto inicial.
@@ -42,8 +42,16 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
     // Cuatro cuentas típicas. Cada línea es una cuenta con: id, nombre, banco, tipo, saldo y color.
     cuentas: [
       { id: 'ej-corriente', nombre: 'Cuenta nómina', banco: 'Banco Principal', tipo: 'corriente', saldo: 2450.3, color: '#0E7C66' },
-      { id: 'ej-ahorro', nombre: 'Colchón', banco: 'Banco Online', tipo: 'ahorro', saldo: 8000, color: '#2563EB' },
-      { id: 'ej-inversion', nombre: 'Fondos indexados', banco: 'Bróker', tipo: 'inversion', saldo: 5320.75, color: '#7C3AED' },
+      // Cuenta remunerada al 2,27 % TAE: empieza a ganar intereses hoy (se suman mañana).
+      {
+        id: 'ej-ahorro', nombre: 'Colchón', banco: 'Banco Online', tipo: 'ahorro', saldo: 8000, color: '#2563EB',
+        tae: 2.27, interesesHasta: sumarDias(hoyTexto(ahora), -1), restoIntereses: 0, aportacionMensual: 200,
+      },
+      // Inversión con una rentabilidad esperada del 6 % y 150 € de aportación al mes (para la previsión).
+      {
+        id: 'ej-inversion', nombre: 'Fondos indexados', banco: 'Bróker', tipo: 'inversion', saldo: 5320.75, color: '#7C3AED',
+        rentabilidadEsperada: 6, aportacionMensual: 150,
+      },
       { id: 'ej-efectivo', nombre: 'Cartera', banco: '', tipo: 'efectivo', saldo: 120, color: '#CA8A04' },
     ],
     // Sueldo, un ingreso extra mensual y varios gastos fijos. Cada línea tiene: id, tipo

@@ -20,4 +20,7 @@ export interface Movimiento {
   // Si el movimiento es el cobro de un ingreso mensual o el pago de un gasto fijo,
   // aquí se guarda el id de ese ingreso/gasto fijo. Si es un movimiento suelto, null.
   recurrenteId: string | null;
+  // Si la app creó el movimiento sola, indica el motivo. 'intereses' = intereses de una
+  // cuenta remunerada (la app suma los de cada día en un único movimiento por mes).
+  automatico?: 'intereses';
 }

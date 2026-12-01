@@ -4,8 +4,8 @@
 // Es lo primero que se ve al abrir la app. De un vistazo muestra:
 //   1. El dinero total entre todas las cuentas (bloque verde grande).
 //   2. Un gráfico de anillo con cómo se reparte el dinero entre las cuentas.
-//   3. Una ficha por cuenta con su saldo. Tocarla abre su formulario para
-//      editarla; la ficha "Añadir cuenta" crea una nueva.
+//   3. Una ficha por cuenta con su saldo. Tocarla abre la pantalla de la
+//      cuenta (con su previsión); la ficha "Añadir cuenta" crea una nueva.
 // Si todavía no hay cuentas, invita a crear la primera o a probar la app con
 // datos de ejemplo.
 // =============================================================================
@@ -28,6 +28,10 @@ import { espacio, estilosTexto } from '@/compartido/tema';
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Fecha: mes actual.
+import { mesActual } from '@/compartido/fechas';
+// Intereses cobrados en un mes.
+import { interesesDelMes } from '@/features/cuentas/intereses';
 // Cálculos de esta página.
 import { dineroPositivo, repartoPorCuenta } from './calculos';
 // Fichas de cuenta.
@@ -37,10 +41,16 @@ import { GraficoCuentas } from './GraficoCuentas';
 // Bloque verde con el total.
 import { TarjetaTotal } from './TarjetaTotal';
 
-// Abre el formulario de cuenta: con 'nueva' crea una cuenta, con un id la edita.
+// Abre la pantalla de una cuenta (saldo, previsión y movimientos).
 function abrirCuenta(id: string) {
   // Navegamos a la ruta /cuenta/[id] pasando el id.
   router.push({ pathname: '/cuenta/[id]', params: { id } });
+}
+
+// Abre el formulario para crear una cuenta nueva.
+function nuevaCuenta() {
+  // Navegamos a la ruta /editar-cuenta/nueva.
+  router.push({ pathname: '/editar-cuenta/[id]', params: { id: 'nueva' } });
 }
 
 // Componente de la pantalla.
@@ -52,6 +62,8 @@ export default function PantallaInicio() {
 
   // Cuentas ordenadas de más a menos dinero, con su parte del total (solo se recalcula si cambian).
   const porciones = useMemo(() => repartoPorCuenta(cuentas), [cuentas]);
+  // Intereses de las cuentas remuneradas cobrados este mes.
+  const interesesMes = useAlmacen((estado) => interesesDelMes(estado.movimientos, mesActual()));
   // ¿Hay algo de dinero en positivo? (si no, el gráfico no tiene nada que mostrar).
   const hayDinero = dineroPositivo(cuentas) > 0;
 
@@ -67,7 +79,7 @@ export default function PantallaInicio() {
   return (
     <Pantalla>
       {/* Bloque verde con el dinero total. */}
-      <TarjetaTotal cuentas={cuentas} />
+      <TarjetaTotal cuentas={cuentas} interesesMes={interesesMes} />
 
       {/* Sin cuentas: mensaje de bienvenida. Con cuentas: gráfico y fichas. */}
       {cuentas.length === 0 ? (
@@ -80,7 +92,7 @@ export default function PantallaInicio() {
             mensaje="Apunta tus cuentas bancarias, de ahorro, de inversión o tu efectivo y verás aquí todo tu dinero de un vistazo."
           >
             {/* Botón para crear la primera cuenta. */}
-            <Boton titulo="Añadir mi primera cuenta" icono="add" onPress={() => abrirCuenta('nueva')} />
+            <Boton titulo="Añadir mi primera cuenta" icono="add" onPress={nuevaCuenta} />
             {/* Botón para ver la app con datos de ejemplo. */}
             <Boton titulo="Probar con datos de ejemplo" icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
           </EstadoVacio>
@@ -95,24 +107,24 @@ export default function PantallaInicio() {
             {/* Título. */}
             <Text style={estilosTexto.subtitulo}>Tus cuentas</Text>
             {/* Ayuda. */}
-            <Text style={estilosTexto.secundario}>Toca una para editarla</Text>
+            <Text style={estilosTexto.secundario}>Toca una para ver más</Text>
           </View>
 
           {/* Cuadrícula de fichas: dos por fila. */}
           <View style={estilos.rejilla}>
             {/* Una ficha por cuenta, de más a menos dinero. */}
             {porciones.map((porcion) => (
-              // Ficha de la cuenta; al tocarla se abre su formulario.
+              // Ficha de la cuenta; al tocarla se abre su pantalla.
               <FichaCuenta key={porcion.cuenta.id} porcion={porcion} onPress={() => abrirCuenta(porcion.cuenta.id)} />
             ))}
             {/* Ficha final para añadir otra cuenta. */}
-            <FichaNuevaCuenta onPress={() => abrirCuenta('nueva')} />
+            <FichaNuevaCuenta onPress={nuevaCuenta} />
           </View>
 
           {/* Explicación de cómo se actualizan los saldos. */}
           <Text style={estilosTexto.secundario}>
             La app no se conecta a tu banco: el saldo lo indicas tú. Cada vez que apuntas un gasto o un ingreso en una
-            cuenta, su saldo se actualiza solo. Puedes corregirlo cuando quieras tocando la cuenta.
+            cuenta, su saldo se actualiza solo. Puedes corregirlo cuando quieras desde la cuenta, con «Editar».
           </Text>
         </>
       )}

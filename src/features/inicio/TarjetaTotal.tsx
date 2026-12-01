@@ -4,6 +4,7 @@
 // Bloque grande de color verde que abre la página de Inicio. Muestra:
 //   - El dinero total sumando todas las cuentas.
 //   - En cuántas cuentas está repartido (y si alguna está en negativo).
+//   - Los intereses ganados este mes por las cuentas remuneradas.
 //   - Unos recuadros ("pastillas") con el dinero por tipo de cuenta (corriente, ahorro...).
 // =============================================================================
 
@@ -23,13 +24,14 @@ import { infoTipoCuenta, type Cuenta } from '@/features/cuentas/tipos';
 // Suma de las cuentas en negativo.
 import { dineroNegativo } from './calculos';
 
-// Propiedades: la lista de cuentas del usuario.
+// Propiedades: la lista de cuentas del usuario y los intereses cobrados este mes.
 interface Props {
   cuentas: Cuenta[]; // Cuentas a sumar.
+  interesesMes: number; // Intereses de las cuentas remuneradas cobrados este mes.
 }
 
 // Componente TarjetaTotal.
-export function TarjetaTotal({ cuentas }: Props) {
+export function TarjetaTotal({ cuentas, interesesMes }: Props) {
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Dinero total (suma de todos los saldos, incluidos los negativos).
@@ -72,6 +74,17 @@ export function TarjetaTotal({ cuentas }: Props) {
 
       {/* Detalle: en cuántas cuentas está repartido. */}
       <Text style={estilos.detalle}>{detalle}</Text>
+
+      {/* Intereses cobrados este mes (si hay cuentas remuneradas). */}
+      {interesesMes > 0 ? (
+        // Fila con icono y texto.
+        <View style={estilos.aviso}>
+          {/* Icono de brillo. */}
+          <Icono nombre="sparkles" color={colores.blanco} tamano={16} />
+          {/* Texto. */}
+          <Text style={estilos.textoAviso}>+{dinero(interesesMes)} de intereses este mes</Text>
+        </View>
+      ) : null}
 
       {/* Aviso si alguna cuenta está en negativo. */}
       {negativo < 0 ? (

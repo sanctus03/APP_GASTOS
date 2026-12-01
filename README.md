@@ -6,6 +6,9 @@ Con ella puedes:
 
 - **Ver todo tu dinero de un vistazo** en la página de Inicio: el total entre todas tus cuentas, un gráfico con cómo se reparte y una ficha por cuenta con su saldo.
 - **Registrar tus cuentas bancarias** (corriente, ahorro, inversión, efectivo...).
+- **Cuentas remuneradas con TAE**: la app suma cada día los intereses al saldo, como la cuenta remunerada de Revolut.
+- **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con su rentabilidad y tus aportaciones.
+- **Copia de seguridad**: guarda todos tus datos en un archivo y recupéralos cuando quieras.
 - **Configurar tu sueldo y otros ingresos mensuales**, y también tus **gastos fijos** (alquiler, luz, gimnasio...).
 - **Apuntar tus gastos e ingresos del día a día**, mes a mes, por categorías.
 - **Ver tu capacidad de gasto estimada**: cuánto te queda para gastar este mes, cuánto puedes gastar al día y a qué ritmo vas.
@@ -15,6 +18,7 @@ Todos los datos se guardan **solo en tu móvil**. La app no se conecta a ningún
 
 <p align="center">
   <img src="docs/capturas/inicio.png" width="200" alt="Inicio" />
+  <img src="docs/capturas/cuenta.png" width="200" alt="Cuenta remunerada con previsión" />
   <img src="docs/capturas/resumen.png" width="200" alt="Resumen" />
   <img src="docs/capturas/movimientos.png" width="200" alt="Movimientos" />
   <img src="docs/capturas/plan.png" width="200" alt="Plan mensual" />
@@ -22,6 +26,18 @@ Todos los datos se guardan **solo en tu móvil**. La app no se conecta a ningún
 </p>
 
 ---
+
+## Instalarla en el iPhone (gratis, sin App Store ni ordenador)
+
+La app está publicada como **web app** en <https://sanctus03.github.io/APP_GASTOS/>.
+
+1. Abre esa dirección en **Safari** en el iPhone.
+2. Pulsa **Compartir** (el cuadrado con la flecha hacia arriba) → **Añadir a pantalla de inicio** → **Añadir**.
+3. Abre la app siempre desde el icono **Cuentas Claras**: se ve a pantalla completa, funciona sin conexión y tus datos se quedan en el iPhone.
+
+Cada vez que se actualiza la rama `main`, GitHub la vuelve a publicar sola. Más detalles en [`web-app/README.md`](web-app/README.md).
+
+> Haz de vez en cuando una **copia de seguridad** (Ajustes → Copia de seguridad) y guárdala en Archivos o iCloud Drive.
 
 ## 1. Cómo probar la app en tu móvil (sin instalar nada raro)
 
@@ -43,6 +59,7 @@ Otras órdenes útiles:
 | Orden | Qué hace |
 | --- | --- |
 | `npm run web` | Abre la app en el navegador del ordenador. |
+| `npm run web:exportar` | Genera la web app en la carpeta `dist/` (lo mismo que publica GitHub). |
 | `npm test` | Ejecuta las pruebas automáticas de los cálculos. |
 | `npm run typecheck` | Revisa que no haya errores de tipos en el código. |
 
@@ -100,18 +117,21 @@ src/
 ├── app/                  → Rutas (pantallas) de la app. Solo enlazan con las funcionalidades.
 │   ├── _layout.tsx       → Navegación principal (pestañas + ventanas de formularios).
 │   ├── (pestanas)/       → Las 5 pestañas de la barra inferior.
-│   ├── cuenta/[id].tsx   → Formulario de cuenta.
+│   ├── cuenta/[id].tsx   → Pantalla de una cuenta (saldo, previsión y movimientos).
+│   ├── editar-cuenta/[id].tsx → Formulario de cuenta.
 │   ├── movimiento/[id].tsx → Formulario de gasto o ingreso.
 │   ├── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │   └── ajustes.tsx       → Ajustes.
 │
 ├── features/             → FUNCIONALIDADES (una carpeta por cada una)
 │   ├── inicio/           → Página principal: dinero total, gráfico y fichas de cada cuenta.
-│   ├── cuentas/          → Cuentas bancarias y saldos (formulario y cálculos).
+│   ├── cuentas/          → Cuentas bancarias, saldos, intereses (TAE) y pantalla de cada cuenta.
+│   ├── prevision/        → Previsión a 3, 6 y 12 meses de cuentas de inversión y remuneradas.
+│   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo.
 │   ├── movimientos/      → Gastos e ingresos del día a día, categorías.
 │   ├── plan-mensual/     → Sueldo y otros ingresos mensuales, gastos fijos.
 │   ├── reparto/          → Porcentajes de gasto, ahorro e inversión.
-│   ├── resumen/          → Cálculo de la capacidad de gasto y pantalla principal.
+│   ├── resumen/          → Cálculo de la capacidad de gasto del mes.
 │   └── ajustes/          → Moneda, datos de ejemplo, borrar datos.
 │
 ├── datos/                → Dónde y cómo se guardan los datos en el móvil.
@@ -125,6 +145,9 @@ src/
     ├── fechas.ts         → Utilidades de fechas y meses.
     ├── formato.ts        → Formato de dinero y lectura de importes.
     └── utilidades.ts     → Ids, confirmaciones y otras ayudas.
+
+web-app/                  → Lo necesario para instalarla en el iPhone como web app (iconos, service worker...).
+.github/workflows/        → Publicación automática en GitHub Pages.
 ```
 
 Dentro de cada funcionalidad se repite la misma estructura:

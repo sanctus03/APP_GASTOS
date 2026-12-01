@@ -21,12 +21,16 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 // Utilidades de fechas.
 import { mesActual } from '@/compartido/fechas';
+// Redondeo a céntimos.
+import { redondear } from '@/compartido/formato';
 // Tipo de las monedas disponibles.
 import type { CodigoMoneda } from '@/compartido/formato';
 // Generador de identificadores únicos.
 import { crearId } from '@/compartido/utilidades';
 // Cálculo que ajusta el saldo de las cuentas al apuntar movimientos.
 import { aplicarMovimientoACuentas } from '@/features/cuentas/calculos';
+// Cálculo de los intereses diarios de las cuentas remuneradas.
+import { buscarMovimientoIntereses, calcularIntereses, crearMovimientoIntereses } from '@/features/cuentas/intereses';
 // Tipo Cuenta.
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Tipo Movimiento.
@@ -58,6 +62,7 @@ export interface DatosGuardados {
 interface Acciones {
   guardarCuenta: (cuenta: Cuenta) => void; // Crea o actualiza una cuenta.
   eliminarCuenta: (id: string) => void; // Borra una cuenta.
+  aplicarIntereses: (hoy: string) => void; // Suma los intereses diarios pendientes de las cuentas remuneradas.
   guardarMovimiento: (movimiento: Movimiento) => void; // Crea o actualiza un movimiento.
   eliminarMovimiento: (id: string) => void; // Borra un movimiento.
   guardarRecurrente: (recurrente: Recurrente) => void; // Crea o actualiza un ingreso/gasto fijo.
@@ -121,6 +126,36 @@ export const useAlmacen = create<EstadoApp>()(
           // Desvinculamos los ingresos mensuales y gastos fijos que la usaban.
           recurrentes: estado.recurrentes.map((r) => (r.cuentaId === id ? { ...r, cuentaId: null } : r)),
         })),
+
+      // Suma a las cuentas remuneradas los intereses de los días que faltan (hasta ayer).
+      // Los intereses de cada mes se apuntan en un único movimiento de ingreso que se va actualizando.
+      aplicarIntereses: (hoy) => {
+        // Recorremos las cuentas tal como están ahora.
+        for (const cuenta of get().cuentas) {
+          // Calculamos sus intereses pendientes (null si no es remunerada o está al día).
+          const resultado = calcularIntereses(cuenta, hoy);
+          // Si no hay nada que calcular, pasamos a la siguiente.
+          if (!resultado) continue;
+          // Para cada mes con intereses...
+          for (const pago of resultado.pagos) {
+            // ...buscamos si ya existe el movimiento de intereses de ese mes.
+            const existente = buscarMovimientoIntereses(get().movimientos, cuenta.id, pago.mes);
+            // Si existe, le sumamos lo nuevo; si no, lo creamos. guardarMovimiento ajusta el saldo.
+            get().guardarMovimiento(
+              existente
+                ? { ...existente, importe: redondear(existente.importe + pago.importe), fecha: pago.ultimaFecha } // Actualizado.
+                : crearMovimientoIntereses(cuenta, pago, crearId()), // Nuevo.
+            );
+          }
+          // Guardamos hasta qué día está calculado y la fracción de céntimo pendiente.
+          set((estado) => ({
+            cuentas: estado.cuentas.map((c) =>
+              // Solo cambiamos esta cuenta.
+              c.id === cuenta.id ? { ...c, interesesHasta: resultado.interesesHasta, restoIntereses: resultado.resto } : c,
+            ),
+          }));
+        }
+      },
 
       // ----- MOVIMIENTOS -----
       // Guarda un movimiento y actualiza el saldo de su cuenta.

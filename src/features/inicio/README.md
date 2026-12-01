@@ -4,9 +4,9 @@ Es la primera pantalla de la app. Muestra **todo tu dinero de un vistazo**: el t
 
 ## Qué se ve
 
-1. **Bloque verde con el dinero total**: la suma de todas las cuentas, en cuántas está repartido y unas pastillas con el dinero por tipo de cuenta (corriente, ahorro, inversión...). Si alguna cuenta está en negativo (por ejemplo, una tarjeta de crédito), se avisa.
+1. **Bloque verde con el dinero total**: la suma de todas las cuentas, en cuántas está repartido, los **intereses ganados este mes** por las cuentas remuneradas y unos recuadros con el dinero por tipo de cuenta (corriente, ahorro, inversión...). Si alguna cuenta está en negativo (por ejemplo, una tarjeta de crédito), se avisa.
 2. **Gráfico de anillo "Cómo se reparte tu dinero"**: cada trozo es una cuenta, con su color, y la leyenda indica qué porcentaje del total tiene.
-3. **Fichas de cuenta**: un recuadro por cuenta, de más a menos dinero, con su saldo y una barra con su parte del total. Al tocar una ficha se abre su formulario para editarla o borrarla. La última ficha, **Añadir cuenta**, crea una nueva.
+3. **Fichas de cuenta**: un recuadro por cuenta, de más a menos dinero, con su saldo, su TAE o rentabilidad esperada (si la tiene) y una barra con su parte del total. Al tocar una ficha se abre la **pantalla de la cuenta**, con su previsión a 3, 6 y 12 meses si es de inversión o remunerada (ver [`src/features/cuentas`](../cuentas/README.md)). La última ficha, **Añadir cuenta**, crea una nueva.
 
 Si todavía no hay cuentas, la página invita a crear la primera o a probar la app con datos de ejemplo.
 

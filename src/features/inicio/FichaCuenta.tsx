@@ -13,12 +13,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
 import { Icono } from '@/compartido/componentes/Icono';
-// Formato de porcentajes.
-import { formatearPorcentaje } from '@/compartido/formato';
+// Formato de porcentajes e importes.
+import { formatearPorcentaje, importeATexto } from '@/compartido/formato';
 // Tema visual.
 import { colores, espacio, estilosTexto, radio } from '@/compartido/tema';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
+// Saber si una cuenta da intereses.
+import { esRemunerada } from '@/features/cuentas/intereses';
 // Información de cada tipo de cuenta (icono y nombre).
 import { infoTipoCuenta } from '@/features/cuentas/tipos';
 // Tipo de cada trozo del reparto.
@@ -43,6 +45,12 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
   const tipo = infoTipoCuenta(cuenta.tipo);
   // Subtítulo: tipo y banco (si lo hay) separados por un punto.
   const subtitulo = [tipo.etiqueta, cuenta.banco].filter(Boolean).join(' · ');
+  // Etiqueta de rendimiento: la TAE en cuentas remuneradas o la rentabilidad esperada en las de inversión.
+  const rendimiento = esRemunerada(cuenta)
+    ? `TAE ${importeATexto(cuenta.tae as number)} %` // Cuenta remunerada.
+    : cuenta.tipo === 'inversion' && cuenta.rentabilidadEsperada
+      ? `${importeATexto(cuenta.rentabilidadEsperada)} % al año` // Inversión con rentabilidad esperada.
+      : null; // Sin etiqueta.
 
   // Dibujamos la ficha.
   return (
@@ -73,6 +81,16 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
       <Text style={estilosTexto.secundario} numberOfLines={1}>
         {subtitulo}
       </Text>
+      {/* Etiqueta de rendimiento (si la hay). */}
+      {rendimiento ? (
+        // Pastilla verde con icono.
+        <View style={estilos.etiquetaRendimiento}>
+          {/* Icono de crecimiento. */}
+          <Icono nombre="trending-up" color={colores.ingreso} tamano={12} />
+          {/* Texto. */}
+          <Text style={estilos.textoRendimiento}>{rendimiento}</Text>
+        </View>
+      ) : null}
       {/* Saldo grande; en rojo si es negativo. */}
       <Text style={[estilos.saldo, cuenta.saldo < 0 && { color: colores.gasto }]} numberOfLines={1} adjustsFontSizeToFit>
         {dinero(cuenta.saldo)}
@@ -135,6 +153,20 @@ const estilos = StyleSheet.create({
   nombre: { fontSize: 15, fontWeight: '600', color: colores.texto },
   // Saldo grande y en negrita.
   saldo: { fontSize: 20, fontWeight: '800', color: colores.texto, marginTop: espacio.xs, marginBottom: espacio.xs },
+  // Pastilla de rendimiento: verde claro, ajustada a su contenido.
+  etiquetaRendimiento: {
+    flexDirection: 'row', // Icono y texto en fila.
+    alignItems: 'center', // Centrados.
+    alignSelf: 'flex-start', // Solo ocupa lo que necesita.
+    gap: 4, // Separación.
+    backgroundColor: '#E8F5EC', // Verde muy claro.
+    borderRadius: radio.total, // Forma de píldora.
+    paddingVertical: 2, // Relleno vertical.
+    paddingHorizontal: espacio.s, // Relleno horizontal.
+    marginTop: 2, // Separación con el subtítulo.
+  },
+  // Texto de la pastilla de rendimiento.
+  textoRendimiento: { color: colores.ingreso, fontSize: 12, fontWeight: '700' },
   // Ficha de "añadir": borde discontinuo verde, sin fondo y con el contenido centrado.
   nueva: {
     borderStyle: 'dashed', // Borde discontinuo.

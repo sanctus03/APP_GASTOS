@@ -18,6 +18,17 @@ export interface Cuenta {
   tipo: TipoCuenta; // Clase de cuenta (corriente, ahorro...).
   saldo: number; // Dinero que hay ahora mismo en la cuenta.
   color: string; // Color con el que se dibuja la cuenta en las listas.
+
+  // ----- Cuenta remunerada (opcional) -----
+  // Las cuentas que dan intereses cada día (como la cuenta remunerada de Revolut).
+  tae?: number | null; // TAE anual en % (por ejemplo 2.27). null o ausente = no da intereses.
+  interesesHasta?: string | null; // Último día (AAAA-MM-DD) cuyos intereses ya se han sumado al saldo.
+  restoIntereses?: number; // Fracción de céntimo ganada que aún no se ha sumado (para no perder decimales).
+
+  // ----- Previsión (opcional) -----
+  // Solo se usan para calcular la previsión a 3, 6 y 12 meses; no cambian el saldo.
+  rentabilidadEsperada?: number | null; // Cuentas de inversión: lo que se espera que crezca al año, en %.
+  aportacionMensual?: number | null; // Dinero que se añade a la cuenta cada mes.
 }
 
 // Información para mostrar cada tipo de cuenta en pantalla: su nombre, su icono y
