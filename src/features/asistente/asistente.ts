@@ -44,7 +44,7 @@ const PALABRAS_SEGUIMIENTO = 6;
 // Palabras con las que suele empezar una pregunta de seguimiento ("¿y si...?", "¿con 500 €?").
 const INICIO_SEGUIMIENTO: ReadonlySet<string> = new Set(['y', 'e', 'con', 'si', 'para', 'al', 'a', 'en', 'pues', 'entonces', 'ahora', 'otra', 'otro', 'y si']);
 // Calculadoras que se pueden repetir cambiando solo los números.
-const CALCULADORAS: ReadonlySet<IdCalculo> = new Set<IdCalculo>(['calc-irpf', 'calc-interes', 'calc-objetivo', 'calc-porcentaje', 'calc-72']);
+const CALCULADORAS: ReadonlySet<IdCalculo> = new Set<IdCalculo>(['calc-irpf', 'calc-irpf-sueldo', 'calc-interes', 'calc-objetivo', 'calc-porcentaje', 'calc-72']);
 // Longitud máxima de una pregunta (lo de más se ignora).
 export const LONGITUD_MAXIMA = 500;
 
@@ -78,8 +78,14 @@ export function calculadoraPorCantidades(texto: string): IdCalculo | null {
   const limpio = normalizar(texto);
   // ¿Hay porcentaje, plazo o aportación mensual?
   const hay = (unidad: Cantidad['unidad']) => cantidades.some((c) => c.unidad === unidad);
-  // Impuestos: IRPF.
-  if (/\b(irpf|impuesto|impuestos|hacienda|tribut)/.test(limpio)) return 'calc-irpf';
+  // ¿Habla de inversiones o ahorro (bolsa, intereses, vender...)?
+  const deAhorro = /\b(bolsa|ganancia|ganancias|plusvalia|interes|intereses|dividendo|dividendos|accion|acciones|fondo|fondos|etf|cripto|bitcoin|vender|vendo|vendi|inversion|inversiones|ahorro)/.test(limpio);
+  // ¿Habla de un sueldo (bruto, nómina, al año...)?
+  const deSueldo = /\b(sueldo|salario|nomina|bruto|brutos|cobro|cobrando|me pagan|al ano|anual|anuales|pagas|trabajo|me corresponde|al mes|mensual|mensuales)/.test(limpio);
+  // Impuestos: IRPF del sueldo o del ahorro.
+  if (/\b(irpf|impuesto|impuestos|hacienda|tribut|retencion|retienen)/.test(limpio)) return deSueldo && !deAhorro ? 'calc-irpf-sueldo' : 'calc-irpf';
+  // De bruto a neto, aunque no diga "IRPF" ("¿cuánto cobro neto con 25.000 brutos?").
+  if (/\b(bruto|brutos)\b/.test(limpio) && /\b(neto|netos|limpio|me queda|me quedan)\b/.test(limpio)) return 'calc-irpf-sueldo';
   // Duplicar el dinero.
   if (/\b(duplic|doble|regla del 72|regla 72)/.test(limpio)) return 'calc-72';
   // Las demás calculadoras necesitan al menos dos números (por ejemplo, dinero y plazo).

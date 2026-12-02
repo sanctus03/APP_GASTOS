@@ -61,6 +61,7 @@ export type IdCalculo =
   | 'objetivo-ahorro' // Cuánto deberías ahorrar e invertir este mes.
   | 'resumen-general' // Un resumen de todo.
   | 'calc-irpf' // IRPF del ahorro de una ganancia.
+  | 'calc-irpf-sueldo' // IRPF aproximado de un sueldo bruto.
   | 'calc-interes' // Interés compuesto.
   | 'calc-objetivo' // Cuánto ahorrar al mes para llegar a una cifra.
   | 'calc-porcentaje' // Qué es el X % de una cantidad.

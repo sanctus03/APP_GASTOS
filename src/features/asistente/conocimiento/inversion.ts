@@ -100,10 +100,10 @@ export const INVERSION = conTema('inversion', [
   // Dividendos.
   {
     id: 'dividendos',
-    preguntas: ['¿Qué son los dividendos?', 'Cobrar dividendos', '¿Tributan los dividendos?', 'Apuntar dividendos en la app'],
+    preguntas: ['¿Qué son los dividendos?', 'Cobrar dividendos', 'Apuntar dividendos en la app'],
     claves: ['dividendo', 'dividendos'],
     respuesta: 'Los **dividendos** son la parte de los beneficios que una empresa reparte a sus accionistas. En España tributan en el IRPF del ahorro (19 % los primeros 6.000 €) y normalmente te retienen ese 19 % al cobrarlos. En la app, apúntalos como **Ingreso extra** en la categoría «Intereses y dividendos».',
-    relacionadas: ['irpf-ahorro', 'ingreso-extra', 'acciones'],
+    relacionadas: ['dividendos-impuestos', 'ingreso-extra', 'acciones'],
   },
   // Renta fija y bonos.
   {
@@ -119,7 +119,7 @@ export const INVERSION = conTema('inversion', [
     preguntas: ['¿Qué son las Letras del Tesoro?', '¿Cómo compro Letras del Tesoro?', 'Letras del Tesoro', 'Deuda del Estado español'],
     claves: ['letras', 'tesoro'],
     respuesta: 'Son **deuda del Estado español** a corto plazo (3, 6, 9 o 12 meses). Las compras más baratas que su valor (1.000 €) y al vencer te devuelven los 1.000 €: la diferencia es tu ganancia, que tributa en el IRPF del ahorro. Se pueden comprar directamente en la web del Tesoro Público o a través de tu banco. Son de muy bajo riesgo.',
-    relacionadas: ['renta-fija', 'deposito'],
+    relacionadas: ['letras-impuestos', 'renta-fija', 'deposito'],
   },
   // Plan de pensiones.
   {
@@ -127,7 +127,7 @@ export const INVERSION = conTema('inversion', [
     preguntas: ['¿Qué es un plan de pensiones?', '¿Me conviene un plan de pensiones?', '¿Cuánto puedo aportar al plan de pensiones?', '¿Desgrava el plan de pensiones?', 'Plan de pensiones de empresa'],
     claves: ['plan de pensiones', 'pensiones', 'desgrava'],
     respuesta: 'Es un producto para la jubilación: lo que aportas **reduce tu base del IRPF** ese año (hasta **1.500 € al año** en planes individuales, ampliable con planes de empresa), pero el dinero queda **bloqueado** hasta la jubilación (salvo casos concretos o aportaciones con más de 10 años). Al rescatarlo, tributa como rendimiento del trabajo. Interesa sobre todo si tu tipo de IRPF hoy es alto y esperas que sea más bajo al jubilarte. Mira bien sus comisiones.',
-    relacionadas: ['jubilacion', 'comisiones', 'renta-declaracion'],
+    relacionadas: ['pensiones-impuestos', 'jubilacion', 'comisiones'],
   },
   // Comisiones.
   {
@@ -164,10 +164,10 @@ export const INVERSION = conTema('inversion', [
   // Criptomonedas.
   {
     id: 'criptomonedas',
-    preguntas: ['¿Invierto en bitcoin?', '¿Qué son las criptomonedas?', '¿Son seguras las criptomonedas?', 'Comprar ethereum', 'Cripto', '¿Cómo tributan las criptomonedas?'],
+    preguntas: ['¿Invierto en bitcoin?', '¿Qué son las criptomonedas?', '¿Son seguras las criptomonedas?', 'Comprar ethereum', 'Cripto'],
     claves: ['bitcoin', 'cripto', 'criptomonedas', 'ethereum'],
     respuesta: 'Las criptomonedas son **muy volátiles**: pueden subir o bajar un 50 % en meses. Si inviertes, que sea una **parte pequeña** de tu cartera y dinero que podrías perder. En España, al venderlas o cambiarlas por otra cripto, la ganancia tributa en el **IRPF del ahorro**; y si las tienes en plataformas extranjeras por más de 50.000 €, hay que informar con el **modelo 721**. Puedes ver Bitcoin y Ethereum en Inversión y mercados.',
-    relacionadas: ['riesgo-rentabilidad', 'irpf-ahorro', 'estafas'],
+    relacionadas: ['riesgo-rentabilidad', 'cripto-impuestos', 'estafas'],
   },
   // Oro.
   {
