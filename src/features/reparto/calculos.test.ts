@@ -6,6 +6,7 @@ import {
   completarConGasto,
   crearSeccion,
   esRepartoValido,
+  importeSinAsignar,
   leerReparto,
   normalizarPorcentaje,
   porcentajeDesdeImporte,
@@ -91,6 +92,40 @@ describe('repartirImporte', () => {
     // Base −100.
     const r = repartirImporte(-100, seccionesBasicas(70, 20, 10));
     expect([r.gasto, r.ahorro, r.inversion]).toEqual([0, 0, 0]);
+  });
+});
+
+// Pruebas de importeSinAsignar (lo que queda sin asignar, en euros).
+describe('importeSinAsignar', () => {
+  // Si falta por asignar, devuelve el dinero que falta.
+  it('devuelve el dinero que falta por asignar', () => {
+    // 70 + 20 + 5 = 95 %: falta un 5 % de 2.000 = 100.
+    expect(importeSinAsignar(2000, seccionesBasicas(70, 20, 5))).toBe(100);
+    // Con la sección propia «Viajes»: 60 + 20 + 10 + 5 = 95 %, también faltan 100.
+    expect(importeSinAsignar(2000, conViajes(60, 20, 10, 5))).toBe(100);
+  });
+  // Si se ha asignado de más, devuelve lo que sobra en negativo.
+  it('devuelve en negativo lo que sobra', () => {
+    // 80 + 20 + 10 = 110 %: sobra un 10 % de 2.000 = 200.
+    expect(importeSinAsignar(2000, seccionesBasicas(80, 20, 10))).toBe(-200);
+  });
+  // Si suma 100 %, no queda nada.
+  it('es cero cuando el reparto suma 100 %', () => {
+    // 70 + 20 + 10 = 100 %.
+    expect(importeSinAsignar(2000, seccionesBasicas(70, 20, 10))).toBe(0);
+  });
+  // Cuadra con los euros que se ven en cada fila, aunque haya decimales.
+  it('cuadra con los euros escritos en cada sección', () => {
+    // Base 2.340: el usuario escribe 300 € de inversión y 1.000 € de ahorro.
+    const reparto = seccionesBasicas(50, porcentajeDesdeImporte(1000, 2340), porcentajeDesdeImporte(300, 2340));
+    // 50 % de 2.340 = 1.170; quedan 2.340 − 1.170 − 1.000 − 300 = −130 (se pasa).
+    expect(importeSinAsignar(2340, reparto)).toBe(-130);
+  });
+  // Sin base (o con base negativa) no hay nada que repartir.
+  it('es cero sin base', () => {
+    // Base 0 y base negativa.
+    expect(importeSinAsignar(0, seccionesBasicas(70, 20, 5))).toBe(0);
+    expect(importeSinAsignar(-100, seccionesBasicas(70, 20, 5))).toBe(0);
   });
 });
 

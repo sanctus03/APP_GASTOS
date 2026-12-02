@@ -92,6 +92,17 @@ export function repartirImporte(base: number, reparto: Reparto): ImportesReparto
   return { secciones, gasto: redondear(grupos.gasto), ahorro: redondear(grupos.ahorro), inversion: redondear(grupos.inversion) };
 }
 
+// Dinero de la base que queda sin asignar a ninguna sección: (2000, 70/20/5) → 100.
+// Si es positivo, falta por asignar; si es negativo, se ha asignado de más.
+export function importeSinAsignar(base: number, reparto: Reparto): number {
+  // Si la base es negativa (gastos fijos mayores que ingresos), no hay nada que repartir.
+  const baseValida = Math.max(0, base);
+  // Dinero ya asignado: la suma de lo que recibe cada sección (lo mismo que se ve en sus filas).
+  const asignado = repartirImporte(baseValida, reparto).secciones.reduce((suma, seccion) => suma + seccion.importe, 0);
+  // Lo que queda (o lo que sobra, en negativo), redondeado a céntimos.
+  return redondear(baseValida - asignado);
+}
+
 // Ajusta la sección "Gasto" para que el total sea 100, respetando las demás.
 // Si las demás ya pasan de 100, se recortan empezando por la última.
 export function completarConGasto(reparto: Reparto): Reparto {
