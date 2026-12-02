@@ -1,4 +1,4 @@
-# Cuentas Claras · App de control de gastos
+# Auren Finance · App de control de gastos
 
 Aplicación para **iOS y Android** (y también navegador web) para controlar tus gastos mes a mes.
 
