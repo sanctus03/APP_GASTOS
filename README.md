@@ -11,16 +11,20 @@ Con ella puedes:
 - **Importar el extracto del banco en PDF**: eliges el PDF y sus gastos e ingresos se añaden solos a la cuenta del extracto, cada uno en su mes y con su categoría, y el saldo de la cuenta se pone al día. No repite lo que ya tenías apuntado, no cuenta como gasto los traspasos a tus otras cuentas y reconoce la cuenta por su IBAN. El PDF se lee en el móvil (solo en la web app).
 - **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con un **gráfico interactivo de puntos y líneas**: toca o arrastra el dedo y verás el valor de cada mes, como en las apps de bolsa.
 - **IRPF**: actívalo en una cuenta y la previsión descuenta el impuesto sobre lo ganado (tramos del ahorro), con el detalle de lo que pagarías.
-- **Copia de seguridad**: guarda todos tus datos en un archivo y recupéralos cuando quieras.
+- **Seguridad**: todos los datos se guardan **cifrados** en el móvil (AES-256). Puedes proteger la app con un **código de 6 cifras, una contraseña o Face ID**; se bloquea sola al salir y oculta el contenido en el selector de apps.
+- **Copia de seguridad cifrada**: guarda todos tus datos en un archivo protegido con contraseña (sin ella no se ve ni un IBAN ni un saldo) y recupéralos cuando quieras.
+- **Inversión y mercados**: una pantalla con el estado de los mercados españoles e internacionales (IBEX 35 y sus grandes empresas, S&P 500, Nasdaq, Dow Jones, Euro Stoxx 50, DAX, FTSE, Nikkei, divisas, oro, petróleo y criptomonedas) junto al resumen de tus cuentas de inversión.
+- **Gráficos de quesitos en 3D**: toca un quesito y se levanta con una animación en perspectiva.
+- **Español o inglés**: elige el idioma en *Ajustes → Accesibilidad*.
 - **Configurar tu sueldo y otros ingresos mensuales**, y también tus **gastos fijos** (alquiler, luz, gimnasio...).
 - **Apuntar tus gastos e ingresos del día a día** por categorías, con un **calendario** que muestra qué días entró y salió dinero y, debajo, el historial del periodo elegido.
 - **Categorías propias**: crea tus categorías de gasto o de ingreso con un icono de una galería que solo ofrece los que no están en uso (por ejemplo, +18) y el color que quieras.
 - **Resumen de cualquier periodo**: el balance del mes o del rango elegido (lo que entró, lo que salió y lo que sobró, con su gráfico), tu reparto, en qué se fue el dinero por categorías y un apartado de **ahorro e inversión** con lo que ganan (o se prevé que ganen) tus ahorros e inversiones.
 - **Ver tu capacidad de gasto estimada**: cuánto te queda para gastar este mes, cuánto puedes gastar al día y a qué ritmo vas.
 - **Personalizar tu reparto** de gasto, ahorro e inversión (por ejemplo 70 / 20 / 10) en porcentaje **o en euros**, con plantillas rápidas y **secciones propias** (por ejemplo, «Viajes» dentro del ahorro).
-- **Ajustes por apartados** (pestaña *Ajustes*): accesibilidad (modo claro, oscuro o automático), plantillas del reparto, configuración de cuentas, unidad monetaria, categorías y sistema (copia de seguridad y datos).
+- **Ajustes por apartados** (pestaña *Ajustes*): seguridad, accesibilidad (modo claro, oscuro o automático e idioma), plantillas del reparto, un desplegable de **configuración de cuentas** (añadir o eliminar cuentas y la unidad monetaria) y sistema (copia de seguridad y datos). Las categorías propias se gestionan en *Movimientos*.
 
-Todos los datos se guardan **solo en tu móvil**. La app no se conecta a ningún banco ni envía datos a ningún servidor.
+Todos los datos se guardan **solo en tu móvil, cifrados**. La app no se conecta a ningún banco ni envía tus datos a ningún servidor. La única conexión externa es la de la pantalla de *Inversión*, que muestra los mercados de TradingView sin enviarle nada tuyo. Los detalles están en [docs/seguridad](docs/seguridad/README.md).
 
 <p align="center">
   <img src="docs/capturas/inicio.png" width="200" alt="Inicio" />
@@ -38,6 +42,7 @@ La versión se ve abajo del todo en **Ajustes**. Se guarda en `app.json` (`"vers
 
 | Versión | Qué trajo |
 | --- | --- |
+| 1.6 | **Seguridad y fluidez**: datos cifrados en el móvil, bloqueo con código, contraseña o Face ID, copias de seguridad cifradas con contraseña, protección de la web app (política de seguridad de contenido y contra ventanas incrustadas), protecciones del repositorio de GitHub (CodeQL, Dependabot, regla para la rama principal) y diseño de seguridad para futuras cuentas en un servidor; prueba de intrusión con sus arreglos. Pestañas que no se recalculan al estar ocultas y movimientos que se cargan por tandas. Idioma español o inglés. Gráficos de quesitos en 3D con animación al tocar. Nueva pantalla de inversión con mercados nacionales e internacionales. Ajustes con el desplegable «Configuración de cuentas» y categorías solo en Movimientos. |
 | 1.5 | Ruedas tipo iPhone para elegir mes, rango de meses y fechas; Resumen y Movimientos de cualquier periodo; balance, gastos por categoría y apartado de ahorro e inversión en Resumen; calendario con el historial debajo en Movimientos; Inicio con el logo centrado, evolución del dinero total, cuentas en un bloque y barra de capacidad que cambia de color; IBAN completo al tocarlo; Ajustes por apartados con plantillas desplegables; categorías propias con galería de iconos; logo nuevo y nombre «Auric finance» al guardar la web en la pantalla de inicio. |
 | 1.4 | Calendario de gastos, importar extractos en PDF, análisis anual, IBAN y 36 colores en las cuentas, frecuencia de abono de los intereses, bloque «Dinero total» más pequeño y número de versión en Ajustes. Arreglo posterior: en el iPhone (app de la pantalla de inicio) la barra de pestañas ya no queda cortada por las esquinas ni por la barra de inicio. |
 | 1.3 | Modo oscuro, IRPF, gráficos interactivos, reparto por secciones y página de Configuración. |
@@ -142,6 +147,7 @@ src/
 │   ├── editar-cuenta/[id].tsx → Formulario de cuenta.
 │   ├── categoria/[id].tsx → Formulario de categoría propia.
 │   ├── importar-extracto.tsx → Importar el extracto del banco en PDF.
+│   ├── inversion.tsx     → Pantalla de inversión y mercados.
 │   ├── movimiento/[id].tsx → Formulario de gasto o ingreso.
 │   └── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │
@@ -150,7 +156,9 @@ src/
 │   ├── cuentas/          → Cuentas bancarias, saldos, intereses (TAE) y pantalla de cada cuenta.
 │   ├── prevision/        → Previsión a 3, 6 y 12 meses con gráfico interactivo.
 │   ├── impuestos/        → IRPF del ahorro: tramos y cálculo del impuesto sobre lo ganado.
-│   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo.
+│   ├── seguridad/        → Cifrado de los datos, bloqueo con código, contraseña o Face ID.
+│   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo cifrado.
+│   ├── inversion/        → Mercados en directo y resumen de tus cuentas de inversión.
 │   ├── movimientos/      → Gastos e ingresos del día a día, categorías, gráfico de quesitos y calendario.
 │   ├── categorias/       → Categorías propias con su galería de iconos y colores.
 │   ├── periodo/          → Mes o rango de meses que se ve, con su selector de ruedas.
@@ -159,7 +167,7 @@ src/
 │   ├── reparto/          → Reparto en secciones (gasto, ahorro, inversión y las tuyas), en % o en €.
 │   ├── resumen/          → Cálculo de la capacidad de gasto del mes.
 │   ├── analisis/         → Análisis de un periodo: balance, mes a mes, ganancias de ahorro e inversión.
-│   └── configuracion/    → Página de Ajustes: accesibilidad, plantillas, cuentas, moneda, categorías y sistema.
+│   └── configuracion/    → Página de Ajustes: seguridad, accesibilidad, idioma, plantillas, cuentas, moneda y sistema.
 │
 ├── datos/                → Dónde y cómo se guardan los datos en el móvil.
 │   ├── almacen.ts        → Estado global de la app y sus acciones.
@@ -168,14 +176,16 @@ src/
 │   └── useMoneda.ts      → Formato de dinero con la moneda elegida.
 │
 └── compartido/           → Piezas reutilizables por todas las funcionalidades.
-    ├── componentes/      → Botones, tarjetas, campos, ruedas tipo iPhone, selectores y gráficos (líneas, quesitos, anillo).
+    ├── componentes/      → Botones, tarjetas, campos, ruedas tipo iPhone, selectores y gráficos (líneas, quesitos y anillo en 3D).
+    ├── idioma/           → Traducción de la app al inglés.
     ├── tema.ts           → Colores (paletas clara y oscura), tamaños y espacios.
     ├── fechas.ts         → Utilidades de fechas y meses.
     ├── formato.ts        → Formato de dinero y lectura de importes.
     └── utilidades.ts     → Ids, confirmaciones y otras ayudas.
 
-web-app/                  → Lo necesario para instalarla en el iPhone como web app (iconos, service worker...).
-.github/workflows/        → Publicación automática en GitHub Pages.
+web-app/                  → Lo necesario para instalarla en el iPhone como web app (iconos, service worker, política de seguridad...).
+.github/workflows/        → Publicación automática en GitHub Pages y análisis de seguridad (CodeQL).
+docs/seguridad/           → Seguridad: resumen, prueba de intrusión, diseño para cuentas en servidor y regla de GitHub.
 ```
 
 Dentro de cada funcionalidad se repite la misma estructura:

@@ -20,6 +20,9 @@
 // los manipula, el descifrado falla en lugar de devolver datos falsos.
 // =============================================================================
 
+// Traducción de los mensajes al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
+
 // Número de vueltas de PBKDF2 para convertir un código en una llave. Cuantas más
 // vueltas, más tarda cada intento (≈0,5 s en un móvil): probar códigos a ciegas
 // se vuelve muy lento. 600.000 es la cifra que recomienda OWASP para PBKDF2-SHA256.
@@ -49,7 +52,7 @@ function sutil(): SubtleCrypto {
   // crypto.subtle solo existe en páginas seguras (https) y navegadores modernos.
   const herramientas = globalThis.crypto?.subtle;
   // Si no está, no podemos cifrar.
-  if (!herramientas) throw new Error('Este dispositivo no permite cifrar los datos.');
+  if (!herramientas) throw new Error(t('Este dispositivo no permite cifrar los datos.'));
   // Devolvemos las herramientas.
   return herramientas;
 }
@@ -298,17 +301,17 @@ export const LONGITUD_MINIMA_CONTRASENA = 8;
 // Devuelve un mensaje si el PIN es demasiado fácil de adivinar (o null si vale).
 export function problemaPin(pin: string): string | null {
   // Debe tener exactamente 6 cifras.
-  if (!new RegExp(`^\\d{${LONGITUD_PIN}}$`).test(pin)) return `El código debe tener ${LONGITUD_PIN} cifras.`;
+  if (!new RegExp(`^\\d{${LONGITUD_PIN}}$`).test(pin)) return t('El código debe tener {0} cifras.', LONGITUD_PIN);
   // Todas las cifras iguales (111111, 000000...).
-  if (/^(\d)\1+$/.test(pin)) return 'Elige un código menos fácil de adivinar.';
+  if (/^(\d)\1+$/.test(pin)) return t('Elige un código menos fácil de adivinar.');
   // Cifras seguidas hacia arriba o hacia abajo (123456, 654321...).
   const cifras = pin.split('').map(Number);
   // Diferencias entre cada cifra y la siguiente.
   const pasos = cifras.slice(1).map((cifra, i) => cifra - cifras[i]);
   // Si todas las diferencias son +1 o todas son -1, es una escalera.
-  if (pasos.every((paso) => paso === 1) || pasos.every((paso) => paso === -1)) return 'Elige un código menos fácil de adivinar.';
+  if (pasos.every((paso) => paso === 1) || pasos.every((paso) => paso === -1)) return t('Elige un código menos fácil de adivinar.');
   // Códigos muy usados.
-  if (['121212', '112233', '123123', '696969', '159753'].includes(pin)) return 'Elige un código menos fácil de adivinar.';
+  if (['121212', '112233', '123123', '696969', '159753'].includes(pin)) return t('Elige un código menos fácil de adivinar.');
   // El código vale.
   return null;
 }
@@ -316,9 +319,9 @@ export function problemaPin(pin: string): string | null {
 // Devuelve un mensaje si la contraseña es demasiado débil (o null si vale).
 export function problemaContrasena(contrasena: string): string | null {
   // Longitud mínima.
-  if (contrasena.length < LONGITUD_MINIMA_CONTRASENA) return `La contraseña debe tener al menos ${LONGITUD_MINIMA_CONTRASENA} caracteres.`;
+  if (contrasena.length < LONGITUD_MINIMA_CONTRASENA) return t('La contraseña debe tener al menos {0} caracteres.', LONGITUD_MINIMA_CONTRASENA);
   // Todo el mismo carácter.
-  if (/^(.)\1+$/.test(contrasena)) return 'Elige una contraseña menos fácil de adivinar.';
+  if (/^(.)\1+$/.test(contrasena)) return t('Elige una contraseña menos fácil de adivinar.');
   // La contraseña vale.
   return null;
 }

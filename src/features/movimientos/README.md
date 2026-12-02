@@ -10,7 +10,7 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 | `categorias.ts` | Lista de categorías de gasto e ingreso con su icono y color. Para añadir una, copia una línea. |
 | `calculos.ts` | Filtrar por mes, agrupar por día, sumar importes, totales por categoría, los quesitos del gráfico y los totales de cada día del calendario. |
 | `calculos.test.ts` | Pruebas automáticas de los totales por categoría, de los quesitos y del calendario. |
-| `PantallaMovimientos.tsx` | Pestaña **Movimientos**: arriba el periodo (ruedas estilo iPhone), justo debajo el calendario, los totales del periodo, filtros, botones de ingreso extra e **Importar extracto**, y el historial del periodo agrupado por días. |
+| `PantallaMovimientos.tsx` | Pestaña **Movimientos**: arriba el periodo (ruedas estilo iPhone), justo debajo el calendario, los totales del periodo, filtros, botones de ingreso extra e **Importar extracto**, el historial del periodo agrupado por días y, al final, la tarjeta de **Categorías** propias (ver `src/features/categorias`). |
 | `TarjetaGastosCategoria.tsx` | Tarjeta **¿En qué se va tu dinero?**: gráfico de quesitos con los gastos por categoría y su leyenda. La usa la pestaña Resumen para el periodo elegido. |
 | `CalendarioMes.tsx` | Tarjeta **Calendario**: cada día con lo que entró (verde) y salió (rojo); cuanto más gasto, más rojo. Si el periodo tiene varios meses, unas píldoras eligen cuál se ve. |
 | `FormularioMovimiento.tsx` | Apuntar, editar o eliminar un gasto o ingreso. |
@@ -25,7 +25,7 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 Está en la pestaña **Resumen**. Reparte **todos los gastos del periodo** (fijos y del día a día) entre sus categorías. Cada quesito tiene el color de su categoría y la leyenda indica el dinero y el porcentaje.
 
 - Para que se lea bien, como mucho hay **6 quesitos**: si hay más categorías, las más pequeñas se juntan en **«Otras categorías»** (`quesitosPorCategoria` en `calculos.ts`).
-- Al **tocar un quesito** (o su fila de la leyenda), el centro muestra sus datos. Tocarlo otra vez vuelve al total.
+- Al **tocar un quesito** (o su fila de la leyenda), el quesito **se levanta en 3D** y se separa del resto con una animación, y el centro muestra sus datos. Tocarlo otra vez vuelve al total (ver `src/compartido/README.md`).
 
 ## Calendario
 
@@ -36,3 +36,11 @@ En la pestaña Movimientos, justo debajo del periodo elegido arriba, el **calend
 ## Movimientos importados de un extracto
 
 Los movimientos que vienen del PDF del banco llevan `origen: 'extracto'` (ver [`src/features/extractos`](../extractos/README.md)). Cuentan como cualquier otro en los resúmenes y gráficos, pero **no cambian el saldo** al editarlos o borrarlos: el saldo de la cuenta ya se puso al día al importar el extracto.
+
+## Fluidez con muchos movimientos
+
+El historial no dibuja todo el periodo de golpe: enseña los **31 días con movimientos más recientes** y un botón **Mostrar más** añade otros 31. Al cambiar de periodo, de filtro o de día del calendario vuelve a empezar por la primera tanda. Los nombres de las cuentas se buscan en un mapa preparado una sola vez, en lugar de recorrer la lista de cuentas en cada fila.
+
+## Categorías
+
+Desde la versión 1.6 las categorías propias se crean, editan y borran **aquí**, al final de la pestaña Movimientos (antes estaban en Ajustes).

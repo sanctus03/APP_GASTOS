@@ -29,6 +29,7 @@ Si todavía no hay cuentas, la página invita a crear la primera o a probar la a
 | `FichaCuenta.tsx` | Las fichas de cada cuenta (todas del mismo ancho, `ANCHO_FICHA`) y la ficha de "Añadir cuenta". |
 | `GraficoCuentas.tsx` | El gráfico de anillo y su leyenda. |
 | `TarjetaCapacidades.tsx` | La tarjeta "Tu capacidad este mes" (barra de gasto con color, ahorro e inversión). Usa el cálculo de [`src/features/resumen/capacidad.ts`](../resumen/capacidad.ts). |
+| (de `src/features/inversion`) `TarjetaAccesoInversion.tsx` | Debajo de la capacidad: la fila **Inversión y mercados** con el dinero invertido, que abre la pantalla de inversión. |
 
 El gráfico de anillo en sí es un componente reutilizable que vive en [`src/compartido/componentes/GraficoAnillo.tsx`](../../compartido/componentes/GraficoAnillo.tsx).
 

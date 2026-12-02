@@ -1,0 +1,58 @@
+# Seguridad de Auric finance
+
+Auric finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el análisis de tus gastos. Esta carpeta reúne cómo se protegen, qué se ha probado y lo que falta por hacer.
+
+| Documento | Qué contiene |
+| --- | --- |
+| [`pentest-1.6.md`](pentest-1.6.md) | Prueba de intrusión de la versión 1.6: qué se atacó, qué se encontró y cómo se arregló. |
+| [`arquitectura-cuentas.md`](arquitectura-cuentas.md) | Diseño de seguridad para las futuras cuentas con servidor (cifrado de extremo a extremo, IDOR, proveedor recomendado). |
+| [`regla-proteger-main.json`](regla-proteger-main.json) | Regla de GitHub lista para importar que protege la rama principal. |
+| [`../../SECURITY.md`](../../SECURITY.md) | Cómo avisar de un fallo de seguridad en privado. |
+
+## Qué protege la app (versión 1.6)
+
+### Tus datos en el móvil
+
+- **Todo se guarda cifrado** (AES-256-GCM) en la base de datos del navegador (IndexedDB). Al actualizar desde la 1.5, los datos antiguos sin cifrar se cifran y la copia sin cifrar se borra.
+- **Bloqueo con código** (PIN de 6 cifras o contraseña) en *Ajustes → Seguridad*. Con código, la llave de los datos solo se obtiene con él: nadie que copie los archivos del navegador puede leer tus datos sin el código.
+- **Face ID o huella** (iOS 18 o superior) con llaves de acceso: el código no se guarda en ningún sitio.
+- **Esperas tras 5 códigos incorrectos** (30 s, 1 min, 5 min y luego 15 min por intento).
+- **Bloqueo automático** al salir de la app (al momento o tras 1, 5 o 15 minutos) y **cortina** que tapa los saldos en el selector de apps.
+- Mientras la app está bloqueada, todo lo que hay detrás queda oculto del todo: no se ve y tampoco lo pueden leer VoiceOver ni otros lectores de pantalla.
+- **Copias de seguridad cifradas** con una contraseña que eliges tú. Al recuperar una copia, cada dato se comprueba y se limpia, así que un archivo trucado no puede colgar la app ni colar datos raros.
+
+### La web app
+
+- **Política de seguridad de contenido (CSP)**: la página solo puede ejecutar su propio código y **no puede conectarse a ningún otro servidor**. Aunque alguien consiguiera colar código, no podría enviar tus datos fuera. La única excepción es el marco de TradingView de la pantalla de *Inversión*, que vive aislado y no recibe ningún dato tuyo.
+- **Protección contra ventanas incrustadas** (clickjacking): si otra web mete la app en un marco para engañarte, la app no se muestra.
+- **Sin referencias**: al abrir enlaces externos no se envía la dirección de la app.
+- **Almacenamiento persistente**: se pide al navegador que no borre los datos por falta de espacio.
+
+### El repositorio de GitHub
+
+- **El repositorio solo contiene código**, nunca datos de nadie. Tus cuentas viven cifradas en tu móvil. Que el repositorio sea público no expone ningún dato.
+- **Nadie puede subir cambios (push) a tu repositorio** sin que tú le des permiso de colaborador. Con GitKraken (o cualquier otro programa), cualquiera puede *descargar* (clonar o hacer pull) el código público, pero no tus datos, porque no están ahí. Lo único que puede hacer un desconocido es proponer cambios (pull request), y tú decides si los aceptas.
+- **CodeQL** analiza el código en busca de fallos de seguridad en cada cambio y cada semana.
+- **Dependabot** avisa y propone actualizaciones de las librerías con fallos conocidos.
+- La publicación (GitHub Actions) solo tiene permiso de lectura sobre el código y no guarda credenciales.
+- `.gitignore` impide subir por error copias de seguridad, extractos (`.pdf`, `.csv`, `.xlsx`, `.ofx`) o archivos `.env` con claves.
+
+## Lo que solo puedes hacer tú en GitHub
+
+Estos ajustes necesitan tu cuenta de GitHub. Son 5 minutos y cierran las puertas que quedan:
+
+1. **Proteger la rama principal** → [Reglas del repositorio](https://github.com/sanctus03/APP_GASTOS/settings/rules): *New ruleset → Import a ruleset* y elige [`regla-proteger-main.json`](regla-proteger-main.json). Impide borrar `main`, reescribir su historia y subir cambios sin pasar por una pull request que compile bien.
+2. **Avisos de seguridad** → [Seguridad del repositorio](https://github.com/sanctus03/APP_GASTOS/settings/security_analysis): activa *Private vulnerability reporting*, *Dependabot alerts*, *Dependabot security updates*, *Secret scanning* y *Push protection*.
+3. **Revisar quién tiene acceso** → [Colaboradores](https://github.com/sanctus03/APP_GASTOS/settings/access): no debería haber nadie más que tú.
+4. **Revisar las apps con acceso a tu cuenta** → [Aplicaciones autorizadas](https://github.com/settings/applications): quita GitKraken u otras si no las usas.
+5. **Revisar llaves y tokens** → [Llaves SSH](https://github.com/settings/keys) y [Tokens](https://github.com/settings/tokens): borra los que no reconozcas.
+6. **Verificación en dos pasos** → [Seguridad de la cuenta](https://github.com/settings/security): actívala (mejor con una llave de acceso o una app de códigos que con SMS).
+
+> **No hagas el repositorio privado** sin más: con el plan gratuito de GitHub, la web app de GitHub Pages dejaría de funcionar. Que sea público no expone datos: solo el código.
+
+## Recomendaciones para ti como usuario
+
+- **Pon un código** en *Ajustes → Seguridad*. Sin código, los datos también van cifrados, pero cualquiera que tenga tu móvil desbloqueado puede abrir la app.
+- **Mejor contraseña que PIN**: un PIN de 6 cifras tiene un millón de combinaciones; si alguien copiara los archivos del navegador de tu móvil, podría probarlas todas con un ordenador potente. Una contraseña de 10 o más caracteres lo hace imposible en la práctica.
+- **Guarda una copia cifrada** de vez en cuando en iCloud Drive o Archivos. Si olvidas el código, la única salida es borrar los datos del dispositivo y recuperar esa copia.
+- **No publiques otras webs en `sanctus03.github.io`**: todas las webs de GitHub Pages de tu usuario comparten "casa" en el navegador. Si algún día quieres publicar otra, usa un dominio propio para esta app (ver [`pentest-1.6.md`](pentest-1.6.md), hallazgo 4).
