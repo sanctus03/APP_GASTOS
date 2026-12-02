@@ -16,6 +16,8 @@
 
 // Redondeo a céntimos.
 import { redondear } from '@/compartido/formato';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Un tramo del IRPF del ahorro.
 export interface TramoIrpf {
@@ -87,9 +89,9 @@ export function irpfAhorro(ganancia: number): number {
 // Texto de un tramo para mostrarlo: "Hasta 6.000 €", "De 6.000 a 50.000 €", "Más de 300.000 €".
 export function textoTramo(tramo: TramoIrpf, dinero: (importe: number) => string): string {
   // Primer tramo.
-  if (tramo.desde === 0 && tramo.hasta !== null) return `Hasta ${dinero(tramo.hasta)}`;
+  if (tramo.desde === 0 && tramo.hasta !== null) return t('Hasta {0}', dinero(tramo.hasta));
   // Último tramo.
-  if (tramo.hasta === null) return `Más de ${dinero(tramo.desde)}`;
+  if (tramo.hasta === null) return t('Más de {0}', dinero(tramo.desde));
   // Tramos intermedios.
-  return `De ${dinero(tramo.desde)} a ${dinero(tramo.hasta)}`;
+  return t('De {0} a {1}', dinero(tramo.desde), dinero(tramo.hasta));
 }

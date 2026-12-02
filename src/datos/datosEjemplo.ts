@@ -90,6 +90,7 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
     baseReparto: 'ingresos', // Porcentajes sobre todos los ingresos.
     moneda: 'EUR', // Euros.
     apariencia: 'sistema', // Apariencia automática (al cargar el ejemplo se mantiene la que ya tenía el usuario).
+    idioma: 'es', // Español (al cargar el ejemplo se mantiene el idioma que ya tenía el usuario).
     categoriasPropias: [], // Sin categorías propias.
   };
 }

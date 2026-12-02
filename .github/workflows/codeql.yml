@@ -1,0 +1,49 @@
+# =============================================================================
+# ANÁLISIS DE SEGURIDAD DEL CÓDIGO (CodeQL)
+# -----------------------------------------------------------------------------
+# CodeQL es el analizador de GitHub (gratis en repositorios públicos) que lee
+# el código de la app buscando fallos de seguridad típicos: datos que llegan
+# sin revisar a sitios peligrosos, cifrado débil, código que se puede inyectar…
+# Los resultados aparecen en la pestaña Security → Code scanning del
+# repositorio. Se ejecuta en cada cambio de main, en cada propuesta de cambio
+# y una vez por semana (por si aparecen reglas nuevas).
+# =============================================================================
+
+# Nombre que aparece en la pestaña "Actions".
+name: Análisis de seguridad
+
+# Cuándo se ejecuta.
+on:
+  # Al subir cambios a main.
+  push:
+    branches: [main]
+  # En cada propuesta de cambio hacia main.
+  pull_request:
+    branches: [main]
+  # Cada lunes a las 6:00 (hora UTC).
+  schedule:
+    - cron: '0 6 * * 1'
+
+# Permisos mínimos por defecto: solo leer el código.
+permissions:
+  contents: read
+
+jobs:
+  # Único trabajo: analizar el código JavaScript/TypeScript.
+  analizar:
+    runs-on: ubuntu-latest # Ordenador Linux de GitHub.
+    permissions:
+      contents: read # Leer el código.
+      security-events: write # Publicar los resultados en la pestaña Security.
+    steps:
+      # Descarga el código (sin guardar la credencial de GitHub en el disco).
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Prepara CodeQL para JavaScript/TypeScript (no hace falta compilar) con las reglas ampliadas de seguridad.
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      # Analiza el código y sube los resultados.
+      - uses: github/codeql-action/analyze@v3

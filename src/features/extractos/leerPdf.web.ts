@@ -111,6 +111,7 @@ export async function elegirYLeerPdf(alElegir?: () => void): Promise<PdfLeido | 
   // Contenido del archivo en bytes.
   const datos = new Uint8Array(await archivo.arrayBuffer());
   // Tarea de carga del PDF (sin fuentes externas: solo queremos el texto).
+  // Esta versión de pdf.js ya no genera código al vuelo (eval), así que funciona con la CSP de la web app.
   const carga = pdfjs.getDocument({ data: datos, useSystemFonts: true });
   // Documento PDF abierto.
   let documento;

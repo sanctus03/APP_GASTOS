@@ -26,6 +26,8 @@ import { esRemunerada } from '@/features/cuentas/intereses';
 import { infoTipoCuenta } from '@/features/cuentas/tipos';
 // Tipo de cada trozo del reparto.
 import type { PorcionCuenta } from './calculos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Ancho de cada ficha en píxeles (la fila deslizable lo usa para "encajar" las fichas).
 export const ANCHO_FICHA = 176;
@@ -55,9 +57,9 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
   const subtitulo = [tipo.etiqueta, cuenta.banco].filter(Boolean).join(' · ');
   // Etiqueta de rendimiento: la TAE en cuentas remuneradas o la rentabilidad esperada en las de inversión.
   const rendimiento = esRemunerada(cuenta)
-    ? `TAE ${importeATexto(cuenta.tae as number)} %` // Cuenta remunerada.
+    ? t('TAE {0} %', importeATexto(cuenta.tae as number)) // Cuenta remunerada.
     : cuenta.tipo === 'inversion' && cuenta.rentabilidadEsperada
-      ? `${importeATexto(cuenta.rentabilidadEsperada)} % al año` // Inversión con rentabilidad esperada.
+      ? t('{0} % al año', importeATexto(cuenta.rentabilidadEsperada)) // Inversión con rentabilidad esperada.
       : null; // Sin etiqueta.
 
   // Dibujamos la ficha.
@@ -102,7 +104,7 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
           {/* Texto. */}
           <Text style={estilos.textoRendimiento} numberOfLines={1}>
             {rendimiento}
-            {cuenta.irpf ? ' · IRPF' : ''}
+            {cuenta.irpf ? t(' · IRPF') : ''}
           </Text>
         </View>
       ) : (
@@ -129,7 +131,7 @@ export function FichaNuevaCuenta({ onPress }: { onPress: () => void }) {
     <Pressable
       onPress={onPress} // Abrir el formulario de cuenta nueva.
       accessibilityRole="button" // Es un botón.
-      accessibilityLabel="Añadir cuenta" // Lo que leen los lectores de pantalla.
+      accessibilityLabel={t('Añadir cuenta')} // Lo que leen los lectores de pantalla.
       style={({ pressed }) => [estilos.ficha, estilos.nueva, pressed && estilos.pulsada]} // Estilo.
     >
       {/* Círculo verde claro con un "+". */}
@@ -138,7 +140,7 @@ export function FichaNuevaCuenta({ onPress }: { onPress: () => void }) {
         <Icono nombre="add" color={colores.primario} tamano={24} />
       </View>
       {/* Texto. */}
-      <Text style={[estilos.nombre, estilos.textoNueva, { color: colores.primario }]}>Añadir cuenta</Text>
+      <Text style={[estilos.nombre, estilos.textoNueva, { color: colores.primario }]}>{t('Añadir cuenta')}</Text>
     </Pressable>
   );
 }

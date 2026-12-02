@@ -13,6 +13,11 @@
 //
 //   Versión 2 → 3:
 //     - Se añaden las categorías propias del usuario (empiezan vacías).
+//
+//   Versión 3 → 4:
+//     - Se añade el idioma de la app. Quien ya usaba la app la tenía en
+//       español, así que sigue en español (aunque su móvil esté en inglés);
+//       puede cambiarlo en Ajustes → Accesibilidad.
 // =============================================================================
 
 // Tipo de la apariencia.
@@ -21,7 +26,7 @@ import type { Apariencia } from '@/compartido/tema';
 import { leerRepartoOInicial } from '@/features/reparto/calculos';
 
 // Versión actual del formato de los datos guardados.
-export const VERSION_DATOS = 3;
+export const VERSION_DATOS = 4;
 
 // Comprueba que la apariencia guardada es una de las válidas (si no, "automático").
 export function leerApariencia(valor: unknown): Apariencia {
@@ -45,6 +50,11 @@ export function migrarDatos(guardados: unknown, version: number): Record<string,
   if (version < 3) {
     // Si no hay lista de categorías propias, la creamos vacía.
     if (!Array.isArray(datos.categoriasPropias)) datos.categoriasPropias = [];
+  }
+  // De la versión 3 a la 4: idioma (si no había uno válido, español, que es como ya veía la app).
+  if (version < 4) {
+    // Inglés solo si ya estaba elegido; si no, español.
+    datos.idioma = datos.idioma === 'en' ? 'en' : 'es';
   }
   // Devolvemos los datos ya adaptados.
   return datos;

@@ -22,7 +22,7 @@ import { FilaDato } from '@/compartido/componentes/Listas';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas: mes actual, suma de meses y nombres de meses.
-import { mesActual, nombreMes, sumarMeses } from '@/compartido/fechas';
+import { mesActual, nombreMes, sumarMeses, mesEnFrase } from '@/compartido/fechas';
 // Cifras abreviadas para el eje.
 import { formatearCompacto } from '@/compartido/formato';
 // Tema visual.
@@ -37,23 +37,25 @@ import type { Cuenta } from '@/features/cuentas/tipos';
 import { tienePrevision } from '@/features/prevision/calculos';
 // Cálculo de la evolución.
 import { evolucionDinero } from './calculos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Plazos que se pueden elegir (en meses).
 const PLAZOS = [
-  { valor: 6, etiqueta: '6 meses' }, // Medio año.
-  { valor: 12, etiqueta: '1 año' }, // Un año.
-  { valor: 36, etiqueta: '3 años' }, // Tres años.
-  { valor: 60, etiqueta: '5 años' }, // Cinco años.
+  { valor: 6, get etiqueta() { return t('6 meses'); } }, // Medio año.
+  { valor: 12, get etiqueta() { return t('1 año'); } }, // Un año.
+  { valor: 36, get etiqueta() { return t('3 años'); } }, // Tres años.
+  { valor: 60, get etiqueta() { return t('5 años'); } }, // Cinco años.
 ];
 
 // Texto de un plazo en una frase: 6 → "6 meses", 12 → "1 año", 36 → "3 años".
 function plazoEnTexto(meses: number): string {
   // Menos de un año: en meses.
-  if (meses < 12) return `${meses} meses`;
+  if (meses < 12) return t('{0} meses', meses);
   // Años.
   const anios = meses / 12;
   // Uno o varios.
-  return anios === 1 ? '1 año' : `${anios} años`;
+  return anios === 1 ? t('1 año') : t('{0} años', anios);
 }
 
 // Propiedades de la tarjeta.
@@ -91,45 +93,45 @@ export function TarjetaEvolucion({ cuentas }: Props) {
     // Mes de ese punto.
     const mes = sumarMeses(hoy, i);
     // Hasta un año: cada dos meses, el nombre corto del mes.
-    if (plazo <= 12) return i % 2 === 0 ? nombreMes(mes).slice(0, 3).toLowerCase() : '';
+    if (plazo <= 12) return i % 2 === 0 ? mesEnFrase(nombreMes(mes).slice(0, 3)) : '';
     // Más de un año: el año en cada enero (y "hoy" al principio).
     return i === 0 ? 'hoy' : mes.endsWith('-01') ? mes.slice(0, 4) : '';
   }
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Evolución de tu dinero" icono="trending-up">
+    <Tarjeta titulo={t('Evolución de tu dinero')} icono="trending-up">
       {/* Elegir el plazo. */}
       <SelectorOpciones<number> opciones={PLAZOS} valor={plazo} onCambiar={setPlazo} />
       {/* Leyenda de las dos líneas. */}
       <View style={estilos.leyenda}>
         <View style={[estilos.marca, { backgroundColor: colores.primario }]} />
-        <Text style={texto.secundario}>Con previsión</Text>
+        <Text style={texto.secundario}>{t('Con previsión')}</Text>
         <View style={[estilos.marca, { backgroundColor: colores.textoSecundario }]} />
-        <Text style={texto.secundario}>Sin intereses ni rentabilidad</Text>
+        <Text style={texto.secundario}>{t('Sin intereses ni rentabilidad')}</Text>
       </View>
       {/* Gráfico. */}
       <GraficoLineas
         series={[
-          { nombre: 'Con previsión', valores: evolucion.total, color: colores.primario }, // Total previsto.
-          { nombre: 'Sin rentabilidad', valores: evolucion.sinRendimiento, color: colores.textoSecundario, discontinua: true }, // Sin ganancias.
+          { nombre: t('Con previsión'), valores: evolucion.total, color: colores.primario }, // Total previsto.
+          { nombre: t('Sin rentabilidad'), valores: evolucion.sinRendimiento, color: colores.textoSecundario, discontinua: true }, // Sin ganancias.
         ]}
         etiquetasEje={evolucion.meses.map(etiquetaEje)}
-        titulosPunto={evolucion.meses.map((i) => (i === 0 ? 'Hoy' : nombreMes(sumarMeses(hoy, i))))}
+        titulosPunto={evolucion.meses.map((i) => (i === 0 ? t('Hoy') : nombreMes(sumarMeses(hoy, i))))}
         formatearValor={dinero}
         formatearEje={(valor) => formatearCompacto(valor, moneda)}
-        filasExtra={(i) => [{ etiqueta: 'Ganado', valor: `+${dinero(evolucion.ganancia[i])}` }]}
+        filasExtra={(i) => [{ etiqueta: t('Ganado'), valor: `+${dinero(evolucion.ganancia[i])}` }]}
       />
       {/* Cifras al final del plazo. */}
-      <FilaDato etiqueta="Hoy" valor={dinero(evolucion.total[0])} />
-      <FilaDato etiqueta={`Dentro de ${plazoEnTexto(plazo)}`} valor={dinero(evolucion.total[ultimo])} destacado />
-      <FilaDato etiqueta="Ganado con intereses y rentabilidad" valor={`+${dinero(ganado)}`} color={colores.ingreso} />
-      {aportado > 0 ? <FilaDato etiqueta="Aportaciones mensuales" valor={`+${dinero(aportado)}`} /> : null}
+      <FilaDato etiqueta={t('Hoy')} valor={dinero(evolucion.total[0])} />
+      <FilaDato etiqueta={t('Dentro de {0}', plazoEnTexto(plazo))} valor={dinero(evolucion.total[ultimo])} destacado />
+      <FilaDato etiqueta={t('Ganado con intereses y rentabilidad')} valor={`+${dinero(ganado)}`} color={colores.ingreso} />
+      {aportado > 0 ? <FilaDato etiqueta={t('Aportaciones mensuales')} valor={`+${dinero(aportado)}`} /> : null}
       {/* Explicación. */}
       <Text style={texto.secundario}>
         {conPrevision > 0
-          ? `Aplica la TAE de tus cuentas remuneradas y la rentabilidad esperada de tus inversiones (${conPrevision === 1 ? '1 cuenta' : `${conPrevision} cuentas`}), con sus aportaciones y el IRPF si lo activaste. El resto de cuentas se mantienen igual. Es una estimación.`
-          : 'Ninguna cuenta tiene TAE ni rentabilidad esperada. Añádelas dentro de cada cuenta (botón Editar) para ver cómo crecería tu dinero.'}
+          ? t('Aplica la TAE de tus cuentas remuneradas y la rentabilidad esperada de tus inversiones ({0}), con sus aportaciones y el IRPF si lo activaste. El resto de cuentas se mantienen igual. Es una estimación.', conPrevision === 1 ? t('1 cuenta') : t('{0} cuentas', conPrevision))
+          : t('Ninguna cuenta tiene TAE ni rentabilidad esperada. Añádelas dentro de cada cuenta (botón Editar) para ver cómo crecería tu dinero.')}
       </Text>
     </Tarjeta>
   );

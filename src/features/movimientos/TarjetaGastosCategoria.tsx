@@ -29,6 +29,8 @@ import { useMoneda } from '@/datos/useMoneda';
 import { ID_OTRAS, type QuesitoCategoria } from './calculos';
 // Datos de cada categoría (nombre, icono y color).
 import { buscarCategoria } from './categorias';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades de la tarjeta.
 interface Props {
@@ -43,7 +45,7 @@ interface Props {
 // Nombre, icono y color con los que se muestra un quesito.
 export function aspectoQuesito(id: string, colores: Colores): { nombre: string; icono: NombreIcono; color: string } {
   // El grupo "Otras categorías" usa un gris neutro y un icono de puntos.
-  if (id === ID_OTRAS) return { nombre: 'Otras categorías', icono: 'ellipsis-horizontal', color: colores.textoSecundario };
+  if (id === ID_OTRAS) return { nombre: t('Otras categorías'), icono: 'ellipsis-horizontal', color: colores.textoSecundario };
   // Para el resto, los datos de su categoría.
   const categoria = buscarCategoria(id);
   // Devolvemos nombre, icono y color de la categoría.
@@ -63,7 +65,7 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo={titulo ?? '¿En qué se va tu dinero?'} icono="pie-chart-outline">
+    <Tarjeta titulo={titulo ?? t('¿En qué se va tu dinero?')} icono="pie-chart-outline">
       {/* Gráfico y leyenda: en fila si caben, uno debajo del otro si no. */}
       <View style={estilos.contenido}>
         {/* Gráfico de quesitos centrado. */}
@@ -91,14 +93,14 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
             ) : (
               <>
                 {/* Etiqueta del total. */}
-                <Text style={[texto.secundario, estilos.centroEtiqueta]}>Gastado</Text>
+                <Text style={[texto.secundario, estilos.centroEtiqueta]}>{t('Gastado')}</Text>
                 {/* Total gastado en el mes. */}
                 <Text style={estilos.centroCifra} numberOfLines={1}>
                   {dinero(total)}
                 </Text>
                 {/* Número de categorías. */}
                 <Text style={texto.secundario}>
-                  {quesitos.length === 1 ? '1 categoría' : `${quesitos.length} categorías`}
+                  {quesitos.length === 1 ? t('1 categoría') : t('{0} categorías', quesitos.length)}
                 </Text>
               </>
             )}
@@ -141,8 +143,8 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
           {/* Pista de uso. */}
           <Text style={[texto.secundario, estilos.pista]}>
             {activo
-              ? (pistas?.elegido ?? 'Abajo ves solo estos gastos. Toca otra vez para verlos todos.')
-              : (pistas?.normal ?? 'Toca un quesito para ver solo sus gastos.')}
+              ? (pistas?.elegido ?? t('Abajo ves solo estos gastos. Toca otra vez para verlos todos.'))
+              : (pistas?.normal ?? t('Toca un quesito para ver solo sus gastos.'))}
           </Text>
         </View>
       </View>

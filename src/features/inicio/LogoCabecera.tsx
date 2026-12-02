@@ -8,6 +8,10 @@
 
 // Image dibuja imágenes.
 import { Image } from 'react-native';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
+// Idioma elegido (para volver a dibujar los textos al cambiarlo).
+import { useIdioma } from '@/compartido/idioma/useIdioma';
 
 // Imagen del logo (con las esquinas redondeadas transparentes).
 const LOGO = require('../../../assets/logo.png');
@@ -17,6 +21,8 @@ const TAMANO = 36;
 
 // Componente LogoCabecera.
 export function LogoCabecera() {
+  // Se vuelve a dibujar al cambiar el idioma (su texto usa t()).
+  useIdioma();
   // Logo cuadrado; los lectores de pantalla lo leen como el nombre de la página.
-  return <Image source={LOGO} style={{ width: TAMANO, height: TAMANO }} accessibilityRole="header" accessibilityLabel="Inicio" />;
+  return <Image source={LOGO} style={{ width: TAMANO, height: TAMANO }} accessibilityRole="header" accessibilityLabel={t('Inicio')} />;
 }

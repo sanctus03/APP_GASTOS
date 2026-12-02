@@ -13,6 +13,8 @@
 import type { NombreIcono } from '@/compartido/componentes/Icono';
 // Importamos el tipo de movimiento (gasto o ingreso).
 import type { TipoMovimiento } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Información de una categoría.
 export interface Categoria {
@@ -29,29 +31,29 @@ export interface Categoria {
 // Para añadir una categoría nueva basta con copiar una línea y cambiar sus datos.
 export const CATEGORIAS: Categoria[] = [
   // ----- Categorías de GASTO -----
-  { id: 'supermercado', nombre: 'Supermercado', icono: 'cart', color: '#16A34A', tipo: 'gasto' },
-  { id: 'restaurantes', nombre: 'Restaurantes', icono: 'restaurant', color: '#EA580C', tipo: 'gasto' },
-  { id: 'transporte', nombre: 'Transporte', icono: 'car', color: '#2563EB', tipo: 'gasto' },
-  { id: 'vivienda', nombre: 'Vivienda', icono: 'home', color: '#7C3AED', tipo: 'gasto' },
-  { id: 'suministros', nombre: 'Luz, agua e internet', icono: 'flash', color: '#CA8A04', tipo: 'gasto' },
-  { id: 'ocio', nombre: 'Ocio', icono: 'game-controller', color: '#DB2777', tipo: 'gasto' },
-  { id: 'salud', nombre: 'Salud', icono: 'medkit', color: '#DC2626', tipo: 'gasto' },
-  { id: 'ropa', nombre: 'Ropa', icono: 'shirt', color: '#0891B2', tipo: 'gasto' },
-  { id: 'educacion', nombre: 'Educación', icono: 'school', color: '#4F46E5', tipo: 'gasto' },
-  { id: 'suscripciones', nombre: 'Suscripciones', icono: 'tv', color: '#9333EA', tipo: 'gasto' },
-  { id: 'viajes', nombre: 'Viajes', icono: 'airplane', color: '#0D9488', tipo: 'gasto' },
-  { id: 'regalos', nombre: 'Regalos', icono: 'gift', color: '#E11D48', tipo: 'gasto' },
-  { id: 'mascotas', nombre: 'Mascotas', icono: 'paw', color: '#92400E', tipo: 'gasto' },
-  { id: 'deporte', nombre: 'Deporte', icono: 'barbell', color: '#059669', tipo: 'gasto' },
-  { id: 'otros-gastos', nombre: 'Otros gastos', icono: 'pricetag', color: '#6B7280', tipo: 'gasto' },
+  { id: 'supermercado', get nombre() { return t('Supermercado'); }, icono: 'cart', color: '#16A34A', tipo: 'gasto' },
+  { id: 'restaurantes', get nombre() { return t('Restaurantes'); }, icono: 'restaurant', color: '#EA580C', tipo: 'gasto' },
+  { id: 'transporte', get nombre() { return t('Transporte'); }, icono: 'car', color: '#2563EB', tipo: 'gasto' },
+  { id: 'vivienda', get nombre() { return t('Vivienda'); }, icono: 'home', color: '#7C3AED', tipo: 'gasto' },
+  { id: 'suministros', get nombre() { return t('Luz, agua e internet'); }, icono: 'flash', color: '#CA8A04', tipo: 'gasto' },
+  { id: 'ocio', get nombre() { return t('Ocio'); }, icono: 'game-controller', color: '#DB2777', tipo: 'gasto' },
+  { id: 'salud', get nombre() { return t('Salud'); }, icono: 'medkit', color: '#DC2626', tipo: 'gasto' },
+  { id: 'ropa', get nombre() { return t('Ropa'); }, icono: 'shirt', color: '#0891B2', tipo: 'gasto' },
+  { id: 'educacion', get nombre() { return t('Educación'); }, icono: 'school', color: '#4F46E5', tipo: 'gasto' },
+  { id: 'suscripciones', get nombre() { return t('Suscripciones'); }, icono: 'tv', color: '#9333EA', tipo: 'gasto' },
+  { id: 'viajes', get nombre() { return t('Viajes'); }, icono: 'airplane', color: '#0D9488', tipo: 'gasto' },
+  { id: 'regalos', get nombre() { return t('Regalos'); }, icono: 'gift', color: '#E11D48', tipo: 'gasto' },
+  { id: 'mascotas', get nombre() { return t('Mascotas'); }, icono: 'paw', color: '#92400E', tipo: 'gasto' },
+  { id: 'deporte', get nombre() { return t('Deporte'); }, icono: 'barbell', color: '#059669', tipo: 'gasto' },
+  { id: 'otros-gastos', get nombre() { return t('Otros gastos'); }, icono: 'pricetag', color: '#6B7280', tipo: 'gasto' },
   // ----- Categorías de INGRESO -----
-  { id: 'nomina', nombre: 'Nómina', icono: 'briefcase', color: '#15803D', tipo: 'ingreso' },
-  { id: 'paga-extra', nombre: 'Paga extra', icono: 'star', color: '#CA8A04', tipo: 'ingreso' },
-  { id: 'autonomo', nombre: 'Trabajo por cuenta propia', icono: 'laptop', color: '#2563EB', tipo: 'ingreso' },
-  { id: 'alquiler-cobrado', nombre: 'Alquiler cobrado', icono: 'key', color: '#7C3AED', tipo: 'ingreso' },
-  { id: 'rendimientos', nombre: 'Intereses y dividendos', icono: 'trending-up', color: '#0891B2', tipo: 'ingreso' },
-  { id: 'ventas', nombre: 'Ventas', icono: 'pricetags', color: '#EA580C', tipo: 'ingreso' },
-  { id: 'otros-ingresos', nombre: 'Otros ingresos', icono: 'cash', color: '#6B7280', tipo: 'ingreso' },
+  { id: 'nomina', get nombre() { return t('Nómina'); }, icono: 'briefcase', color: '#15803D', tipo: 'ingreso' },
+  { id: 'paga-extra', get nombre() { return t('Paga extra'); }, icono: 'star', color: '#CA8A04', tipo: 'ingreso' },
+  { id: 'autonomo', get nombre() { return t('Trabajo por cuenta propia'); }, icono: 'laptop', color: '#2563EB', tipo: 'ingreso' },
+  { id: 'alquiler-cobrado', get nombre() { return t('Alquiler cobrado'); }, icono: 'key', color: '#7C3AED', tipo: 'ingreso' },
+  { id: 'rendimientos', get nombre() { return t('Intereses y dividendos'); }, icono: 'trending-up', color: '#0891B2', tipo: 'ingreso' },
+  { id: 'ventas', get nombre() { return t('Ventas'); }, icono: 'pricetags', color: '#EA580C', tipo: 'ingreso' },
+  { id: 'otros-ingresos', get nombre() { return t('Otros ingresos'); }, icono: 'cash', color: '#6B7280', tipo: 'ingreso' },
 ];
 
 // Categorías creadas por el usuario (las pone el almacén al arrancar y cada vez que cambian).

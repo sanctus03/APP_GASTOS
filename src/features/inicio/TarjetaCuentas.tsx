@@ -21,6 +21,8 @@ import type { PorcionCuenta } from './calculos';
 import { ANCHO_FICHA, FichaCuenta, FichaNuevaCuenta } from './FichaCuenta';
 // Gráfico de anillo con el reparto.
 import { GraficoCuentas } from './GraficoCuentas';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Separación entre fichas de la fila deslizable.
 const SEPARACION_FICHAS = espacio.m;
@@ -42,9 +44,9 @@ export function TarjetaCuentas({ porciones, hayDinero, onAbrir, onNueva }: Props
   // Dibujamos la tarjeta.
   return (
     <Tarjeta
-      titulo={`Tus cuentas · ${porciones.length}`} // Título con el número de cuentas.
+      titulo={t('Tus cuentas · {0}', porciones.length)} // Título con el número de cuentas.
       icono="wallet-outline" // Icono de cartera.
-      derecha={<Text style={texto.secundario}>{porciones.length > 1 ? 'Desliza para ver más' : 'Toca para ver más'}</Text>} // Ayuda.
+      derecha={<Text style={texto.secundario}>{porciones.length > 1 ? t('Desliza para ver más') : t('Toca para ver más')}</Text>} // Ayuda.
     >
       {/* Gráfico de anillo, solo si hay dinero que repartir. */}
       {hayDinero ? <GraficoCuentas porciones={porciones} /> : null}

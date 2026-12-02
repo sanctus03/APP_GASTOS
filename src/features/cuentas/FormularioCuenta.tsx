@@ -41,6 +41,8 @@ import { admiteTae, CamposRendimiento } from './CamposRendimiento';
 import { esRemunerada } from './intereses';
 // Tipos y listas de cuentas.
 import { COLORES_CUENTA, TIPOS_CUENTA, TONOS_CUENTA, type FrecuenciaIntereses, type TipoCuenta } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Componente del formulario.
 export default function FormularioCuenta() {
@@ -86,14 +88,14 @@ export default function FormularioCuenta() {
   const [intentado, setIntentado] = useState(false);
 
   // Error del nombre: obligatorio.
-  const errorNombre = nombre.trim() === '' ? 'Escribe un nombre para la cuenta' : null;
+  const errorNombre = nombre.trim() === '' ? t('Escribe un nombre para la cuenta') : null;
   // Convertimos el saldo escrito en número (vacío cuenta como 0).
   const saldoNumero = saldo.trim() === '' ? 0 : parsearImporte(saldo);
   // IBAN limpio (sin espacios) y su error: si se escribe, tiene que ser un IBAN válido.
   const ibanLimpio = normalizarIban(iban);
-  const errorIban = ibanLimpio !== '' && !esIbanValido(ibanLimpio) ? 'Revisa el IBAN: falta algún número o hay alguno cambiado' : null;
+  const errorIban = ibanLimpio !== '' && !esIbanValido(ibanLimpio) ? t('Revisa el IBAN: falta algún número o hay alguno cambiado') : null;
   // Error del saldo: debe ser un número válido.
-  const errorSaldo = saldoNumero === null ? 'Escribe un importe válido, por ejemplo 1250,50' : null;
+  const errorSaldo = saldoNumero === null ? t('Escribe un importe válido, por ejemplo 1250,50') : null;
 
   // ¿Se usa la TAE? Solo si el tipo lo admite y el interruptor está activado.
   const usaTae = admiteTae(tipo) && remunerada;
@@ -104,20 +106,20 @@ export default function FormularioCuenta() {
   // TAE como número.
   const taeNumero = usaTae ? parsearImporte(tae) : null;
   // Error de la TAE: obligatoria, mayor que 0 y como mucho 100.
-  const errorTae = usaTae && (taeNumero === null || taeNumero <= 0 || taeNumero > 100) ? 'Escribe la TAE, por ejemplo 2,27' : null;
+  const errorTae = usaTae && (taeNumero === null || taeNumero <= 0 || taeNumero > 100) ? t('Escribe la TAE, por ejemplo 2,27') : null;
   // Rentabilidad como número (vacía = sin previsión de rentabilidad).
   const rentabilidadNumero = usaRentabilidad && rentabilidad.trim() !== '' ? parsearImporte(rentabilidad) : null;
   // Error de la rentabilidad: si se escribe, entre −100 y 100.
   const errorRentabilidad =
     usaRentabilidad && rentabilidad.trim() !== '' && (rentabilidadNumero === null || rentabilidadNumero < -100 || rentabilidadNumero > 100)
-      ? 'Escribe un porcentaje, por ejemplo 5'
+      ? t('Escribe un porcentaje, por ejemplo 5')
       : null;
   // Aportación como número (vacía = sin aportación).
   const aportacionNumero = usaAportacion && aportacion.trim() !== '' ? parsearImporte(aportacion) : null;
   // Error de la aportación: si se escribe, un importe válido y no negativo.
   const errorAportacion =
     usaAportacion && aportacion.trim() !== '' && (aportacionNumero === null || aportacionNumero < 0)
-      ? 'Escribe un importe válido, por ejemplo 100'
+      ? t('Escribe un importe válido, por ejemplo 100')
       : null;
 
   // Se ejecuta al pulsar "Guardar".
@@ -159,8 +161,8 @@ export default function FormularioCuenta() {
     if (!existente) return;
     // Pedimos confirmación al usuario.
     const aceptado = await confirmar(
-      'Eliminar cuenta', // Título.
-      `¿Seguro que quieres eliminar «${existente.nombre}»? Los movimientos que la usaban se conservan, pero sin cuenta asociada.`, // Mensaje.
+      t('Eliminar cuenta'), // Título.
+      t('¿Seguro que quieres eliminar «{0}»? Los movimientos que la usaban se conservan, pero sin cuenta asociada.', existente.nombre), // Mensaje.
     );
     // Si no acepta, no hacemos nada.
     if (!aceptado) return;
@@ -175,48 +177,48 @@ export default function FormularioCuenta() {
     // Pantalla con scroll.
     <Pantalla>
       {/* Título de la ventana según si creamos o editamos. */}
-      <Stack.Screen options={{ title: existente ? 'Editar cuenta' : 'Nueva cuenta' }} />
+      <Stack.Screen options={{ title: existente ? t('Editar cuenta') : t('Nueva cuenta') }} />
       {/* Tarjeta con los campos. */}
       <Tarjeta>
         {/* Campo del nombre. */}
         <CampoTexto
-          etiqueta="Nombre"
+          etiqueta={t('Nombre')}
           valor={nombre}
           onCambiar={setNombre}
-          placeholder="Ej.: Cuenta nómina"
+          placeholder={t('Ej.: Cuenta nómina')}
           error={intentado ? errorNombre : null}
         />
         {/* Campo del banco. */}
-        <CampoTexto etiqueta="Banco (opcional)" valor={banco} onCambiar={setBanco} placeholder="Ej.: BBVA, Santander, ING..." />
+        <CampoTexto etiqueta={t('Banco (opcional)')} valor={banco} onCambiar={setBanco} placeholder={t('Ej.: BBVA, Santander, ING...')} />
         {/* Campo del IBAN (opcional). */}
         <CampoTexto
-          etiqueta="IBAN (opcional)"
+          etiqueta={t('IBAN (opcional)')}
           valor={iban}
           onCambiar={setIban}
           placeholder="ES12 3456 7890 1234 5678 9012"
           error={intentado ? errorIban : null}
-          ayuda="Al importar extractos, sirve para reconocer esta cuenta y saber qué transferencias son entre tus cuentas (no cuentan como gasto)."
+          ayuda={t('Al importar extractos, sirve para reconocer esta cuenta y saber qué transferencias son entre tus cuentas (no cuentan como gasto).')}
         />
         {/* Selector del tipo de cuenta. */}
         <SelectorOpciones
-          etiqueta="Tipo de cuenta"
+          etiqueta={t('Tipo de cuenta')}
           opciones={TIPOS_CUENTA.map((t) => ({ valor: t.valor, etiqueta: t.etiqueta, icono: t.icono, color: t.color }))}
           valor={tipo}
           onCambiar={setTipo}
         />
         {/* Campo del saldo actual. */}
         <CampoTexto
-          etiqueta="Saldo actual"
+          etiqueta={t('Saldo actual')}
           valor={saldo}
           onCambiar={setSaldo}
           placeholder="0,00"
           teclado="decimal-pad"
           sufijo={simboloMoneda(moneda)}
           error={intentado ? errorSaldo : null}
-          ayuda="El dinero que hay ahora mismo en la cuenta. Puedes corregirlo cuando quieras."
+          ayuda={t('El dinero que hay ahora mismo en la cuenta. Puedes corregirlo cuando quieras.')}
         />
         {/* Selector de color: doce colores en tres tonos (claros, medios y oscuros). */}
-        <Text style={estilos.etiqueta}>Color</Text>
+        <Text style={estilos.etiqueta}>{t('Color')}</Text>
         {TONOS_CUENTA.map((grupo) => (
           // Un grupo por tono.
           <View key={grupo.tono} style={estilos.grupoColores}>
@@ -263,17 +265,16 @@ export default function FormularioCuenta() {
         onIrpf={setIrpf}
       />
       {/* Botón de guardar. */}
-      <Boton titulo="Guardar" icono="checkmark" onPress={guardar} />
+      <Boton titulo={t('Guardar')} icono="checkmark" onPress={guardar} />
       {/* Botón de eliminar, solo si estamos editando. */}
-      {existente ? <Boton titulo="Eliminar cuenta" icono="trash-outline" variante="peligro" onPress={eliminar} /> : null}
+      {existente ? <Boton titulo={t('Eliminar cuenta')} icono="trash-outline" variante="peligro" onPress={eliminar} /> : null}
       {/* Nota aclaratoria sobre la privacidad. */}
       <View style={estilos.nota}>
         {/* Icono de candado. */}
         <Icono nombre="lock-closed-outline" tamano={16} color={colores.textoSecundario} />
         {/* Texto de la nota. */}
         <Text style={[texto.secundario, estilos.flexible]}>
-          Tus datos se guardan solo en este dispositivo. La app nunca te pedirá las claves de tu banco.
-        </Text>
+          {t('Tus datos se guardan solo en este dispositivo. La app nunca te pedirá las claves de tu banco.')}</Text>
       </View>
     </Pantalla>
   );

@@ -22,7 +22,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 import { FilaDato, Separador } from '@/compartido/componentes/Listas';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas legibles y nombres de meses.
-import { fechaLegible, nombreMes } from '@/compartido/fechas';
+import { fechaLegible, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Formatos de porcentaje y cifras abreviadas.
 import { formatearCompacto, formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
@@ -35,11 +35,13 @@ import { useMoneda } from '@/datos/useMoneda';
 import { esUnMes, nombreMesSolo, nombrePeriodo, type RangoMeses } from '@/features/periodo/periodo';
 // Cálculos del análisis.
 import type { AcumuladoDiario, GananciasPeriodo, MesAnalizado } from './calculos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Abreviatura del mes: '2026-11' → 'nov'.
 function mesCorto(mes: string): string {
   // Tres primeras letras en minúscula.
-  return nombreMesSolo(mes).slice(0, 3).toLowerCase();
+  return mesEnFrase(nombreMesSolo(mes).slice(0, 3));
 }
 
 // Cifras principales del balance (vienen del resumen de un mes o del periodo).
@@ -83,24 +85,24 @@ export function TarjetaBalancePeriodo({ periodo, cifras, meses, mesesConDatos, d
   const gastos = cifras.gastosFijos + cifras.gastosDiaADia;
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo={unMes ? `Balance de ${nombreMesSolo(periodo.desde).toLowerCase()}` : 'Balance del periodo'} icono="swap-vertical-outline">
+    <Tarjeta titulo={unMes ? t('Balance de {0}', mesEnFrase(nombreMesSolo(periodo.desde))) : t('Balance del periodo')} icono="swap-vertical-outline">
       {/* Cifra grande: lo que sobra o falta. */}
       <View>
-        <Text style={texto.secundario}>{sobra ? 'Te sobra' : 'Te falta'}</Text>
+        <Text style={texto.secundario}>{sobra ? t('Te sobra') : t('Te falta')}</Text>
         <Text style={[estilos.cifraGrande, { color: sobra ? colores.ingreso : colores.gasto }]}>{dinero(Math.abs(cifras.ahorro))}</Text>
       </View>
       {/* Dos cajas: lo que entró y lo que salió. */}
       <View style={estilos.cajas}>
-        <CajaCifra icono="arrow-down" titulo="Ingresos" valor={dinero(cifras.ingresos)} color={colores.ingreso} fondo={colores.ingresoSuave} />
-        <CajaCifra icono="arrow-up" titulo="Gastos" valor={dinero(gastos)} color={colores.gasto} fondo={colores.gastoSuave} />
+        <CajaCifra icono="arrow-down" titulo={t('Ingresos')} valor={dinero(cifras.ingresos)} color={colores.ingreso} fondo={colores.ingresoSuave} />
+        <CajaCifra icono="arrow-up" titulo={t('Gastos')} valor={dinero(gastos)} color={colores.gasto} fondo={colores.gastoSuave} />
       </View>
       {/* Desglose de los gastos. */}
-      <FilaDato etiqueta="Gastos fijos" valor={`−${dinero(cifras.gastosFijos)}`} />
-      <FilaDato etiqueta="Gastos del día a día" valor={`−${dinero(cifras.gastosDiaADia)}`} />
+      <FilaDato etiqueta={t('Gastos fijos')} valor={`−${dinero(cifras.gastosFijos)}`} />
+      <FilaDato etiqueta={t('Gastos del día a día')} valor={`−${dinero(cifras.gastosDiaADia)}`} />
       {/* Tasa de ahorro con su barra (si sobró algo). */}
       {cifras.tasaAhorro !== null && sobra && cifras.ahorro > 0 ? (
         <>
-          <Text style={texto.secundario}>Te ha sobrado el {formatearPorcentaje(cifras.tasaAhorro)} de lo que ha entrado.</Text>
+          <Text style={texto.secundario}>{t('Te ha sobrado el')}{' '}{formatearPorcentaje(cifras.tasaAhorro)}{' '}{t('de lo que ha entrado.')}</Text>
           <BarraProgreso proporcion={cifras.tasaAhorro} color={colores.ingreso} />
         </>
       ) : null}
@@ -112,8 +114,8 @@ export function TarjetaBalancePeriodo({ periodo, cifras, meses, mesesConDatos, d
           <Leyenda />
           <GraficoLineas
             series={[
-              { nombre: 'Ingresos', valores: diario.ingresos, color: colores.ingreso }, // Ingresos acumulados.
-              { nombre: 'Gastos', valores: diario.gastos, color: colores.gasto }, // Gastos acumulados.
+              { nombre: t('Ingresos'), valores: diario.ingresos, color: colores.ingreso }, // Ingresos acumulados.
+              { nombre: t('Gastos'), valores: diario.gastos, color: colores.gasto }, // Gastos acumulados.
             ]}
             etiquetasEje={diario.dias.map((d, i) => {
               // Número del día.
@@ -128,10 +130,10 @@ export function TarjetaBalancePeriodo({ periodo, cifras, meses, mesesConDatos, d
               // Balance hasta ese día.
               const balance = diario.ingresos[indice] - diario.gastos[indice];
               // Fila del panel.
-              return [{ etiqueta: balance >= 0 ? 'Sobra' : 'Falta', valor: dinero(Math.abs(balance)) }];
+              return [{ etiqueta: balance >= 0 ? t('Sobra') : t('Falta'), valor: dinero(Math.abs(balance)) }];
             }}
           />
-          <Text style={texto.secundario}>Acumulado día a día con lo que has apuntado. Toca o arrastra para ver cada día.</Text>
+          <Text style={texto.secundario}>{t('Acumulado día a día con lo que has apuntado. Toca o arrastra para ver cada día.')}</Text>
         </>
       ) : null}
 
@@ -141,8 +143,7 @@ export function TarjetaBalancePeriodo({ periodo, cifras, meses, mesesConDatos, d
       {/* Nota sobre los importes previstos. */}
       {cifras.hayPrevistos ? (
         <Text style={texto.secundario}>
-          Incluye importes previstos de ingresos o gastos fijos que aún no has marcado como cobrados o pagados.
-        </Text>
+          {t('Incluye importes previstos de ingresos o gastos fijos que aún no has marcado como cobrados o pagados.')}</Text>
       ) : null}
     </Tarjeta>
   );
@@ -158,9 +159,9 @@ function Leyenda() {
   return (
     <View style={estilos.leyenda}>
       <View style={[estilos.marca, { backgroundColor: colores.ingreso }]} />
-      <Text style={texto.secundario}>Ingresos</Text>
+      <Text style={texto.secundario}>{t('Ingresos')}</Text>
       <View style={[estilos.marca, { backgroundColor: colores.gasto }]} />
-      <Text style={texto.secundario}>Gastos</Text>
+      <Text style={texto.secundario}>{t('Gastos')}</Text>
     </View>
   );
 }
@@ -220,8 +221,8 @@ function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; me
       {/* Meses que se cuentan. */}
       <Text style={texto.secundario}>
         {mesesConDatos.length === 1
-          ? `Con los datos de ${nombreMes(mesesConDatos[0].mes).toLowerCase()}.`
-          : `Con los datos de ${mesesConDatos.length} meses: ${nombrePeriodo({ desde: mesesConDatos[0].mes, hasta: mesesConDatos[mesesConDatos.length - 1].mes })}.`}
+          ? t('Con los datos de {0}.', mesEnFrase(nombreMes(mesesConDatos[0].mes)))
+          : t('Con los datos de {0} meses: {1}.', mesesConDatos.length, nombrePeriodo({ desde: mesesConDatos[0].mes, hasta: mesesConDatos[mesesConDatos.length - 1].mes }))}
       </Text>
       {/* Gráfico (con dos meses o más). */}
       {delGrafico.length >= 2 ? (
@@ -229,8 +230,8 @@ function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; me
           <Leyenda />
           <GraficoLineas
             series={[
-              { nombre: 'Ingresos', valores: delGrafico.map((m) => m.ingresos), color: colores.ingreso }, // Ingresos.
-              { nombre: 'Gastos', valores: delGrafico.map((m) => m.gastos), color: colores.gasto }, // Gastos.
+              { nombre: t('Ingresos'), valores: delGrafico.map((m) => m.ingresos), color: colores.ingreso }, // Ingresos.
+              { nombre: t('Gastos'), valores: delGrafico.map((m) => m.gastos), color: colores.gasto }, // Gastos.
             ]}
             etiquetasEje={delGrafico.map((m, i) => (!saltar || i % 2 === 0 ? mesCorto(m.mes) : ''))}
             titulosPunto={delGrafico.map((m) => nombreMes(m.mes))}
@@ -238,24 +239,24 @@ function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; me
             formatearEje={(valor) => formatearCompacto(valor, moneda)}
             filasExtra={(indice) =>
               delGrafico[indice].conDatos
-                ? [{ etiqueta: delGrafico[indice].ahorro >= 0 ? 'Sobró' : 'Faltó', valor: dinero(Math.abs(delGrafico[indice].ahorro)) }]
-                : [{ etiqueta: 'Sin datos', valor: 'no cuenta' }]
+                ? [{ etiqueta: delGrafico[indice].ahorro >= 0 ? t('Sobró') : t('Faltó'), valor: dinero(Math.abs(delGrafico[indice].ahorro)) }]
+                : [{ etiqueta: t('Sin datos'), valor: 'no cuenta' }]
             }
           />
         </>
       ) : null}
       {/* Datos destacados. */}
-      <FilaDato etiqueta="Gasto medio al mes" valor={dinero(media)} />
-      {mesesConDatos.length > 1 ? <FilaDato etiqueta="Mes con más gasto" valor={`${nombreMesSolo(masGasto.mes)} · ${dinero(masGasto.gastos)}`} /> : null}
+      <FilaDato etiqueta={t('Gasto medio al mes')} valor={dinero(media)} />
+      {mesesConDatos.length > 1 ? <FilaDato etiqueta={t('Mes con más gasto')} valor={`${nombreMesSolo(masGasto.mes)} · ${dinero(masGasto.gastos)}`} /> : null}
       {mesesConDatos.length > 1 && masAhorro.ahorro > 0 ? (
-        <FilaDato etiqueta="Mes con más ahorro" valor={`${nombreMesSolo(masAhorro.mes)} · ${dinero(masAhorro.ahorro)}`} />
+        <FilaDato etiqueta={t('Mes con más ahorro')} valor={`${nombreMesSolo(masAhorro.mes)} · ${dinero(masAhorro.ahorro)}`} />
       ) : null}
       {/* Cabecera de la tabla. */}
       <View style={estilos.filaTabla}>
-        <Text style={[estilos.celdaMes, estilos.cabecera]}>Mes</Text>
-        <Text style={[estilos.celda, estilos.cabecera]}>Ingresos</Text>
-        <Text style={[estilos.celda, estilos.cabecera]}>Gastos</Text>
-        <Text style={[estilos.celda, estilos.cabecera]}>Sobró</Text>
+        <Text style={[estilos.celdaMes, estilos.cabecera]}>{t('Mes')}</Text>
+        <Text style={[estilos.celda, estilos.cabecera]}>{t('Ingresos')}</Text>
+        <Text style={[estilos.celda, estilos.cabecera]}>{t('Gastos')}</Text>
+        <Text style={[estilos.celda, estilos.cabecera]}>{t('Sobró')}</Text>
       </View>
       {/* Una fila por mes con datos (el más reciente arriba). */}
       {[...mesesConDatos].reverse().map((m) => (
@@ -263,7 +264,7 @@ function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; me
           key={m.mes} // Clave única.
           onPress={() => onVerMes(m.mes)} // Abre ese mes.
           accessibilityRole="button" // Es un botón.
-          accessibilityLabel={`${nombreMes(m.mes)}: ingresos ${dinero(m.ingresos)}, gastos ${dinero(m.gastos)}. Ver el mes`} // Lectura.
+          accessibilityLabel={t('{0}: ingresos {1}, gastos {2}. Ver el mes', nombreMes(m.mes), dinero(m.ingresos), dinero(m.gastos))} // Lectura.
           style={({ pressed }) => [estilos.filaTabla, estilos.filaPulsable, pressed && estilos.pulsada]}
         >
           {/* Mes ("nov 26"). */}
@@ -286,7 +287,7 @@ function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; me
         </Pressable>
       ))}
       {/* Pista de uso. */}
-      <Text style={[texto.secundario, estilos.pista]}>Toca un mes para verlo solo.</Text>
+      <Text style={[texto.secundario, estilos.pista]}>{t('Toca un mes para verlo solo.')}</Text>
     </>
   );
 }
@@ -327,15 +328,15 @@ export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy
   const hayGanancias = ganancias.total > 0;
   // Texto de lo cobrado y lo previsto.
   const partes = [
-    ganancias.cobrado > 0 ? `${dinero(ganancias.cobrado)} cobrado` : null,
-    ganancias.previsto > 0 ? `${dinero(ganancias.previsto)} previsto` : null,
+    ganancias.cobrado > 0 ? t('{0} cobrado', dinero(ganancias.cobrado)) : null,
+    ganancias.previsto > 0 ? t('{0} previsto', dinero(ganancias.previsto)) : null,
   ].filter(Boolean);
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Ahorro e inversión" icono="trending-up">
+    <Tarjeta titulo={t('Ahorro e inversión')} icono="trending-up">
       {/* Cifra grande: lo que se gana en el periodo. */}
       <View>
-        <Text style={texto.secundario}>Lo que ganan tus ahorros e inversiones {frase}</Text>
+        <Text style={texto.secundario}>{t('Lo que ganan tus ahorros e inversiones')}{' '}{frase}</Text>
         <Text style={[estilos.cifraGrande, { color: hayGanancias ? colores.ingreso : colores.texto }]}>
           {hayGanancias ? '+' : ''}
           {dinero(ganancias.total)}
@@ -346,13 +347,13 @@ export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy
       {/* Gráfico de la ganancia acumulada (con dos meses o más). */}
       {hayGanancias && ganancias.meses.length >= 2 ? (
         <GraficoLineas
-          series={[{ nombre: 'Ganancia acumulada', valores: acumulado, color: colores.ingreso }]}
+          series={[{ nombre: t('Ganancia acumulada'), valores: acumulado, color: colores.ingreso }]}
           etiquetasEje={ganancias.meses.map((m, i) => (ganancias.meses.length <= 6 || i % 2 === 0 ? mesCorto(m.mes) : ''))}
           titulosPunto={ganancias.meses.map((m) => nombreMes(m.mes))}
           formatearValor={dinero}
           formatearEje={(valor) => formatearCompacto(valor, moneda)}
           filasExtra={(indice) => [
-            { etiqueta: ganancias.meses[indice].tipo === 'cobrado' ? 'Cobrado ese mes' : 'Previsto ese mes', valor: `+${dinero(ganancias.meses[indice].importe)}` },
+            { etiqueta: ganancias.meses[indice].tipo === 'cobrado' ? t('Cobrado ese mes') : t('Previsto ese mes'), valor: `+${dinero(ganancias.meses[indice].importe)}` },
           ]}
           alto={170}
         />
@@ -377,24 +378,24 @@ export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy
       {/* Explicación o invitación a configurar la previsión. */}
       <Text style={texto.secundario}>
         {ganancias.cuentasConPrevision > 0
-          ? 'En los meses pasados cuenta lo cobrado (intereses y dividendos); en este mes y los siguientes, lo que se prevé con la TAE o la rentabilidad de cada cuenta (tras el IRPF si lo activaste). Es una estimación.'
-          : 'Añade la TAE de tus cuentas remuneradas o la rentabilidad esperada de tus inversiones (en Inicio, dentro de cada cuenta) para ver lo que se prevé ganar.'}
+          ? t('En los meses pasados cuenta lo cobrado (intereses y dividendos); en este mes y los siguientes, lo que se prevé con la TAE o la rentabilidad de cada cuenta (tras el IRPF si lo activaste). Es una estimación.')
+          : t('Añade la TAE de tus cuentas remuneradas o la rentabilidad esperada de tus inversiones (en Inicio, dentro de cada cuenta) para ver lo que se prevé ganar.')}
       </Text>
 
       {/* Objetivo del reparto frente a lo que sobró. */}
       {objetivo > 0 ? (
         <>
           <Separador />
-          <FilaDato etiqueta="Tu objetivo (ahorro + inversión)" valor={dinero(objetivo)} />
-          <FilaDato etiqueta="Lo que te ha sobrado" valor={dinero(ahorrado)} color={cumplido ? colores.ingreso : colores.aviso} />
+          <FilaDato etiqueta={t('Tu objetivo (ahorro + inversión)')} valor={dinero(objetivo)} />
+          <FilaDato etiqueta={t('Lo que te ha sobrado')} valor={dinero(ahorrado)} color={cumplido ? colores.ingreso : colores.aviso} />
           <BarraProgreso proporcion={Math.min(1, proporcion)} color={cumplido ? colores.ingreso : colores.aviso} />
           {/* Mensaje según se haya cumplido o no. */}
           <View style={[estilos.aviso, { backgroundColor: cumplido ? colores.ingresoSuave : colores.avisoSuave }]}>
             <Icono nombre={cumplido ? 'checkmark-circle' : 'alert-circle-outline'} tamano={18} color={cumplido ? colores.ingreso : colores.aviso} />
             <Text style={[texto.normal, estilos.flexible]}>
               {cumplido
-                ? `Has cumplido tu objetivo y te han sobrado ${dinero(ahorrado - objetivo)} más.`
-                : `Te faltan ${dinero(objetivo - ahorrado)} para cumplir tu objetivo.`}
+                ? t('Has cumplido tu objetivo y te han sobrado {0} más.', dinero(ahorrado - objetivo))
+                : t('Te faltan {0} para cumplir tu objetivo.', dinero(objetivo - ahorrado))}
             </Text>
           </View>
         </>
@@ -404,7 +405,7 @@ export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy
       {saldoHoy > 0 ? (
         <>
           <Separador />
-          <FilaDato etiqueta="Hoy en ahorro e inversión" valor={dinero(saldoHoy)} />
+          <FilaDato etiqueta={t('Hoy en ahorro e inversión')} valor={dinero(saldoHoy)} />
         </>
       ) : null}
     </Tarjeta>

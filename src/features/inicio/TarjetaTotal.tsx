@@ -32,6 +32,8 @@ import { saldoPorTipo, saldoTotal } from '@/features/cuentas/calculos';
 import { infoTipoCuenta, type Cuenta } from '@/features/cuentas/tipos';
 // Suma de las cuentas en negativo.
 import { dineroNegativo } from './calculos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades: la lista de cuentas del usuario y los intereses cobrados este mes.
 interface Props {
@@ -61,10 +63,10 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
   // Texto pequeño bajo la cifra según el número de cuentas.
   const detalle =
     cuentas.length === 0
-      ? 'Aún no has añadido ninguna cuenta' // Sin cuentas.
+      ? t('Aún no has añadido ninguna cuenta') // Sin cuentas.
       : cuentas.length === 1
-        ? 'En 1 cuenta' // Una sola cuenta.
-        : `Repartido en ${cuentas.length} cuentas`; // Varias cuentas.
+        ? t('En 1 cuenta') // Una sola cuenta.
+        : t('Repartido en {0} cuentas', cuentas.length); // Varias cuentas.
 
   // Dibujamos la tarjeta (pulsable si hay cuentas).
   return (
@@ -72,7 +74,7 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
       onPress={onPress} // Abre o cierra la evolución.
       disabled={cuentas.length === 0} // Sin cuentas no hay evolución que ver.
       accessibilityRole="button" // Es un botón.
-      accessibilityLabel={`Dinero total: ${dinero(total)}. ${abierta ? 'Ocultar' : 'Ver'} su evolución`} // Texto leído.
+      accessibilityLabel={t('Dinero total: {0}. {1} su evolución', dinero(total), abierta ? t('Ocultar') : t('Ver'))} // Texto leído.
       accessibilityState={{ expanded: abierta }} // ¿Abierta?
       style={({ pressed }) => [estilos.tarjeta, pressed && estilos.pulsada]} // Estilo.
     >
@@ -102,12 +104,12 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
           <Icono nombre="wallet" color={BLANCO} tamano={15} />
         </View>
         {/* Etiqueta. */}
-        <Text style={estilos.etiqueta}>Dinero total</Text>
+        <Text style={estilos.etiqueta}>{t('Dinero total')}</Text>
         {/* Pista: tocar para ver la evolución (solo si hay cuentas). */}
         {cuentas.length > 0 ? (
           <View style={estilos.pista}>
             <Icono nombre="trending-up" color={BLANCO} tamano={13} />
-            <Text style={estilos.textoPista}>{abierta ? 'Ocultar' : 'Evolución'}</Text>
+            <Text style={estilos.textoPista}>{abierta ? t('Ocultar') : t('Evolución')}</Text>
             <Icono nombre={abierta ? 'chevron-up' : 'chevron-down'} color={BLANCO} tamano={13} />
           </View>
         ) : null}
@@ -128,7 +130,7 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
           {/* Icono de brillo. */}
           <Icono nombre="sparkles" color={BLANCO} tamano={14} />
           {/* Texto. */}
-          <Text style={estilos.textoAviso}>+{dinero(interesesMes)} de intereses este mes</Text>
+          <Text style={estilos.textoAviso}>+{dinero(interesesMes)}{' '}{t('de intereses este mes')}</Text>
         </View>
       ) : null}
 
@@ -139,7 +141,7 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
           {/* Icono de alerta. */}
           <Icono nombre="alert-circle" color={BLANCO} tamano={14} />
           {/* Texto del aviso. */}
-          <Text style={estilos.textoAviso}>Incluye {dinero(negativo)} de cuentas en negativo</Text>
+          <Text style={estilos.textoAviso}>{t('Incluye')}{' '}{dinero(negativo)}{' '}{t('de cuentas en negativo')}</Text>
         </View>
       ) : null}
 

@@ -6,6 +6,8 @@
 
 // Importamos el tipo que dice qué nombres de icono son válidos.
 import type { NombreIcono } from '@/compartido/componentes/Icono';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Clases de cuenta que puede tener el usuario.
 export type TipoCuenta = 'corriente' | 'ahorro' | 'inversion' | 'efectivo' | 'otra';
@@ -15,11 +17,11 @@ export type FrecuenciaIntereses = 'diaria' | 'mensual' | 'trimestral' | 'semestr
 
 // Opciones de frecuencia: texto para el usuario y cuántos abonos hay en un año.
 export const FRECUENCIAS_INTERESES: { valor: FrecuenciaIntereses; etiqueta: string; texto: string; abonosAlAnio: number }[] = [
-  { valor: 'diaria', etiqueta: 'Cada día', texto: 'cada día', abonosAlAnio: 365 }, // Como Revolut o Trade Republic.
-  { valor: 'mensual', etiqueta: 'Cada mes', texto: 'cada mes', abonosAlAnio: 12 }, // Al final de cada mes.
-  { valor: 'trimestral', etiqueta: 'Cada 3 meses', texto: 'cada 3 meses', abonosAlAnio: 4 }, // Marzo, junio, septiembre y diciembre.
-  { valor: 'semestral', etiqueta: 'Cada 6 meses', texto: 'cada 6 meses', abonosAlAnio: 2 }, // Junio y diciembre.
-  { valor: 'anual', etiqueta: 'Cada año', texto: 'una vez al año', abonosAlAnio: 1 }, // Diciembre.
+  { valor: 'diaria', get etiqueta() { return t('Cada día'); }, get texto() { return t('cada día'); }, abonosAlAnio: 365 }, // Como Revolut o Trade Republic.
+  { valor: 'mensual', get etiqueta() { return t('Cada mes'); }, get texto() { return t('cada mes'); }, abonosAlAnio: 12 }, // Al final de cada mes.
+  { valor: 'trimestral', get etiqueta() { return t('Cada 3 meses'); }, get texto() { return t('cada 3 meses'); }, abonosAlAnio: 4 }, // Marzo, junio, septiembre y diciembre.
+  { valor: 'semestral', get etiqueta() { return t('Cada 6 meses'); }, get texto() { return t('cada 6 meses'); }, abonosAlAnio: 2 }, // Junio y diciembre.
+  { valor: 'anual', get etiqueta() { return t('Cada año'); }, get texto() { return t('una vez al año'); }, abonosAlAnio: 1 }, // Diciembre.
 ];
 
 // Información de una frecuencia (si no se indica, cada día).
@@ -64,11 +66,11 @@ export interface Cuenta {
 // Información para mostrar cada tipo de cuenta en pantalla: su nombre, su icono y
 // el color con el que aparece en el gráfico de patrimonio.
 export const TIPOS_CUENTA: { valor: TipoCuenta; etiqueta: string; icono: NombreIcono; color: string }[] = [
-  { valor: 'corriente', etiqueta: 'Corriente', icono: 'card', color: '#0E7C66' }, // Cuenta del día a día.
-  { valor: 'ahorro', etiqueta: 'Ahorro', icono: 'wallet', color: '#2563EB' }, // Cuenta de ahorro.
-  { valor: 'inversion', etiqueta: 'Inversión', icono: 'trending-up', color: '#7C3AED' }, // Bróker, fondos...
-  { valor: 'efectivo', etiqueta: 'Efectivo', icono: 'cash', color: '#CA8A04' }, // Dinero en mano.
-  { valor: 'otra', etiqueta: 'Otra', icono: 'ellipsis-horizontal-circle', color: '#6B7280' }, // Cualquier otra.
+  { valor: 'corriente', get etiqueta() { return t('Corriente'); }, icono: 'card', color: '#0E7C66' }, // Cuenta del día a día.
+  { valor: 'ahorro', get etiqueta() { return t('Ahorro'); }, icono: 'wallet', color: '#2563EB' }, // Cuenta de ahorro.
+  { valor: 'inversion', get etiqueta() { return t('Inversión'); }, icono: 'trending-up', color: '#7C3AED' }, // Bróker, fondos...
+  { valor: 'efectivo', get etiqueta() { return t('Efectivo'); }, icono: 'cash', color: '#CA8A04' }, // Dinero en mano.
+  { valor: 'otra', get etiqueta() { return t('Otra'); }, icono: 'ellipsis-horizontal-circle', color: '#6B7280' }, // Cualquier otra.
 ];
 
 // Colores que el usuario puede elegir para identificar sus cuentas: doce colores,
@@ -76,57 +78,57 @@ export const TIPOS_CUENTA: { valor: TipoCuenta; etiqueta: string; icono: NombreI
 // de "elegido" que se dibuja encima (oscura sobre los claros para que se vea).
 export const TONOS_CUENTA: { tono: string; marca: string; colores: { nombre: string; color: string }[] }[] = [
   {
-    tono: 'Claros', // Tonos claros.
+    get tono() { return t('Claros'); }, // Tonos claros.
     marca: '#1F2937', // Marca oscura.
     colores: [
-      { nombre: 'Rojo claro', color: '#F87171' },
-      { nombre: 'Naranja claro', color: '#FB923C' },
-      { nombre: 'Ámbar claro', color: '#FBBF24' },
-      { nombre: 'Lima claro', color: '#A3E635' },
-      { nombre: 'Verde claro', color: '#4ADE80' },
-      { nombre: 'Verde azulado claro', color: '#2DD4BF' },
-      { nombre: 'Turquesa claro', color: '#22D3EE' },
-      { nombre: 'Azul claro', color: '#60A5FA' },
-      { nombre: 'Índigo claro', color: '#818CF8' },
-      { nombre: 'Morado claro', color: '#A78BFA' },
-      { nombre: 'Rosa claro', color: '#F472B6' },
-      { nombre: 'Gris claro', color: '#9CA3AF' },
+      { get nombre() { return t('Rojo claro'); }, color: '#F87171' },
+      { get nombre() { return t('Naranja claro'); }, color: '#FB923C' },
+      { get nombre() { return t('Ámbar claro'); }, color: '#FBBF24' },
+      { get nombre() { return t('Lima claro'); }, color: '#A3E635' },
+      { get nombre() { return t('Verde claro'); }, color: '#4ADE80' },
+      { get nombre() { return t('Verde azulado claro'); }, color: '#2DD4BF' },
+      { get nombre() { return t('Turquesa claro'); }, color: '#22D3EE' },
+      { get nombre() { return t('Azul claro'); }, color: '#60A5FA' },
+      { get nombre() { return t('Índigo claro'); }, color: '#818CF8' },
+      { get nombre() { return t('Morado claro'); }, color: '#A78BFA' },
+      { get nombre() { return t('Rosa claro'); }, color: '#F472B6' },
+      { get nombre() { return t('Gris claro'); }, color: '#9CA3AF' },
     ],
   },
   {
-    tono: 'Medios', // Tonos medios (incluyen los colores de siempre).
+    get tono() { return t('Medios'); }, // Tonos medios (incluyen los colores de siempre).
     marca: '#FFFFFF', // Marca blanca.
     colores: [
-      { nombre: 'Rojo', color: '#DC2626' },
-      { nombre: 'Naranja', color: '#EA580C' },
-      { nombre: 'Mostaza', color: '#CA8A04' },
-      { nombre: 'Lima', color: '#65A30D' },
-      { nombre: 'Verde', color: '#16A34A' },
-      { nombre: 'Verde azulado', color: '#0E7C66' },
-      { nombre: 'Turquesa', color: '#0891B2' },
-      { nombre: 'Azul', color: '#2563EB' },
-      { nombre: 'Índigo', color: '#4F46E5' },
-      { nombre: 'Morado', color: '#7C3AED' },
-      { nombre: 'Rosa', color: '#DB2777' },
-      { nombre: 'Gris', color: '#4B5563' },
+      { get nombre() { return t('Rojo'); }, color: '#DC2626' },
+      { get nombre() { return t('Naranja'); }, color: '#EA580C' },
+      { get nombre() { return t('Mostaza'); }, color: '#CA8A04' },
+      { get nombre() { return t('Lima'); }, color: '#65A30D' },
+      { get nombre() { return t('Verde'); }, color: '#16A34A' },
+      { get nombre() { return t('Verde azulado'); }, color: '#0E7C66' },
+      { get nombre() { return t('Turquesa'); }, color: '#0891B2' },
+      { get nombre() { return t('Azul'); }, color: '#2563EB' },
+      { get nombre() { return t('Índigo'); }, color: '#4F46E5' },
+      { get nombre() { return t('Morado'); }, color: '#7C3AED' },
+      { get nombre() { return t('Rosa'); }, color: '#DB2777' },
+      { get nombre() { return t('Gris'); }, color: '#4B5563' },
     ],
   },
   {
-    tono: 'Oscuros', // Tonos oscuros.
+    get tono() { return t('Oscuros'); }, // Tonos oscuros.
     marca: '#FFFFFF', // Marca blanca.
     colores: [
-      { nombre: 'Rojo oscuro', color: '#991B1B' },
-      { nombre: 'Naranja oscuro', color: '#9A3412' },
-      { nombre: 'Mostaza oscuro', color: '#854D0E' },
-      { nombre: 'Lima oscuro', color: '#3F6212' },
-      { nombre: 'Verde oscuro', color: '#166534' },
-      { nombre: 'Verde azulado oscuro', color: '#115E59' },
-      { nombre: 'Turquesa oscuro', color: '#155E75' },
-      { nombre: 'Azul oscuro', color: '#1E40AF' },
-      { nombre: 'Índigo oscuro', color: '#3730A3' },
-      { nombre: 'Morado oscuro', color: '#5B21B6' },
-      { nombre: 'Rosa oscuro', color: '#9D174D' },
-      { nombre: 'Gris oscuro', color: '#334155' },
+      { get nombre() { return t('Rojo oscuro'); }, color: '#991B1B' },
+      { get nombre() { return t('Naranja oscuro'); }, color: '#9A3412' },
+      { get nombre() { return t('Mostaza oscuro'); }, color: '#854D0E' },
+      { get nombre() { return t('Lima oscuro'); }, color: '#3F6212' },
+      { get nombre() { return t('Verde oscuro'); }, color: '#166534' },
+      { get nombre() { return t('Verde azulado oscuro'); }, color: '#115E59' },
+      { get nombre() { return t('Turquesa oscuro'); }, color: '#155E75' },
+      { get nombre() { return t('Azul oscuro'); }, color: '#1E40AF' },
+      { get nombre() { return t('Índigo oscuro'); }, color: '#3730A3' },
+      { get nombre() { return t('Morado oscuro'); }, color: '#5B21B6' },
+      { get nombre() { return t('Rosa oscuro'); }, color: '#9D174D' },
+      { get nombre() { return t('Gris oscuro'); }, color: '#334155' },
     ],
   },
 ];

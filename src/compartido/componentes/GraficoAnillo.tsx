@@ -5,20 +5,16 @@
 // tamaño proporcional a su valor. En el hueco del centro se puede poner
 // cualquier contenido (por ejemplo, un texto).
 //
-// Cómo funciona: cada trozo es un círculo dibujado solo con borde (stroke).
-// Con strokeDasharray indicamos qué longitud del borde se pinta, y con
-// strokeDashoffset desde dónde empieza, para que los trozos queden seguidos.
+// Es el mismo gráfico que el de quesitos (GraficoQuesitos), con el anillo más
+// fino: al tocar un trozo, el anillo se inclina en 3D y ese trozo se levanta;
+// al tocarlo otra vez, vuelve a quedar plano.
 // =============================================================================
 
-// ReactNode es el tipo de "cualquier cosa que se puede dibujar".
-import type { ReactNode } from 'react';
-// Componentes básicos de React Native.
-import { StyleSheet, View } from 'react-native';
-// Svg y Circle dibujan gráficos vectoriales (funcionan en iOS, Android y web).
-import Svg, { Circle } from 'react-native-svg';
+// Hooks y tipos de React.
+import { useState, type ReactNode } from 'react';
 
-// Colores del tema.
-import { useTema } from '../tema';
+// Gráfico de quesitos (con el efecto 3D).
+import { GraficoQuesitos } from './GraficoQuesitos';
 
 // Un trozo del anillo.
 export interface SegmentoAnillo {
@@ -34,70 +30,27 @@ interface Props {
   children?: ReactNode; // Contenido opcional del centro.
 }
 
-// Separación (en píxeles de borde) entre un trozo y el siguiente.
-const HUECO = 3;
+// Margen que GraficoQuesitos deja alrededor para separar el trozo elegido (debe coincidir con el suyo).
+const MARGEN = 11;
 
 // Componente GraficoAnillo.
 export function GraficoAnillo({ segmentos, tamano = 160, grosor = 22, children }: Props) {
-  // Colores del modo actual.
-  const { colores } = useTema();
-  // El centro del gráfico (mitad del tamaño).
-  const centro = tamano / 2;
-  // Radio del círculo: restamos medio grosor para que el borde no se salga del cuadro.
-  const radioCirculo = (tamano - grosor) / 2;
-  // Longitud total del borde del círculo (2 · π · radio).
-  const circunferencia = 2 * Math.PI * radioCirculo;
-  // Solo dibujamos los trozos con valor positivo.
-  const validos = segmentos.filter((segmento) => segmento.valor > 0);
-  // Suma de todos los valores, para calcular qué parte del anillo ocupa cada trozo.
-  const total = validos.reduce((acumulado, segmento) => acumulado + segmento.valor, 0);
-  // Si hay más de un trozo dejamos un pequeño hueco entre ellos; si solo hay uno, no.
-  const hueco = validos.length > 1 ? HUECO : 0;
-
-  // Calculamos para cada trozo su longitud y dónde empieza.
-  const trozos = validos.map((segmento, indice) => {
-    // Lo que llevan ocupado los trozos anteriores.
-    const anteriores = validos.slice(0, indice).reduce((acumulado, s) => acumulado + s.valor, 0);
-    // Devolvemos los datos de dibujo del trozo.
-    return {
-      color: segmento.color, // Color.
-      largo: Math.max(0, (segmento.valor / total) * circunferencia - hueco), // Longitud pintada (menos el hueco).
-      inicio: (anteriores / total) * circunferencia, // Posición donde empieza.
-    };
-  });
-
-  // Dibujamos el gráfico.
+  // Trozo levantado (su posición en la lista, como texto) o null si el anillo está plano.
+  const [elegido, setElegido] = useState<string | null>(null);
+  // Radio exterior que usará el gráfico.
+  const exterior = tamano / 2 - MARGEN;
+  // Tamaño del hueco para que el anillo tenga el grosor pedido.
+  const proporcionHueco = Math.max(0.3, Math.min(0.9, 1 - grosor / exterior));
+  // Dibujamos el gráfico de quesitos con el anillo fino.
   return (
-    // Caja cuadrada del tamaño indicado.
-    <View style={{ width: tamano, height: tamano }}>
-      {/* Lienzo SVG. */}
-      <Svg width={tamano} height={tamano}>
-        {/* Anillo gris de fondo (se ve si no hay datos). */}
-        <Circle cx={centro} cy={centro} r={radioCirculo} stroke={colores.borde} strokeWidth={grosor} fill="none" />
-        {/* Un círculo por trozo; giramos -90° para que el primero empiece arriba (las 12 en punto). */}
-        {trozos.map((trozo, indice) => (
-          <Circle
-            key={indice} // Clave única.
-            cx={centro} // Centro horizontal.
-            cy={centro} // Centro vertical.
-            r={radioCirculo} // Radio.
-            stroke={trozo.color} // Color del borde.
-            strokeWidth={grosor} // Grosor del borde.
-            fill="none" // Sin relleno: solo el anillo.
-            strokeDasharray={`${trozo.largo} ${circunferencia}`} // Pintamos "largo" y dejamos el resto vacío.
-            strokeDashoffset={-trozo.inicio} // Empezamos donde acabó el trozo anterior.
-            transform={`rotate(-90 ${centro} ${centro})`} // Empezar arriba en vez de a la derecha.
-          />
-        ))}
-      </Svg>
-      {/* Contenido del centro, encima del gráfico y centrado. */}
-      <View style={estilos.centro}>{children}</View>
-    </View>
+    <GraficoQuesitos
+      quesitos={segmentos.map((s, indice) => ({ id: String(indice), valor: s.valor, color: s.color }))} // Trozos con identificador.
+      seleccionado={elegido} // Trozo levantado.
+      onSeleccionar={setElegido} // Al tocar, se levanta (o vuelve a quedar plano).
+      tamano={tamano} // Tamaño.
+      proporcionHueco={proporcionHueco} // Grosor del anillo.
+    >
+      {children}
+    </GraficoQuesitos>
   );
 }
-
-// Estilos del componente.
-const estilos = StyleSheet.create({
-  // Capa que ocupa todo el cuadro y centra su contenido.
-  centro: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-});

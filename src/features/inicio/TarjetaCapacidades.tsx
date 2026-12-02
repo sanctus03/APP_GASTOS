@@ -26,7 +26,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 import { Separador } from '@/compartido/componentes/Listas';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Nombre del mes y días del mes.
-import { diasDelMes, nombreMes } from '@/compartido/fechas';
+import { diasDelMes, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '@/compartido/tema';
 // Mezcla de colores (para el color de la barra).
@@ -36,11 +36,13 @@ import { useMoneda } from '@/datos/useMoneda';
 // Colores del reparto.
 import { colorGrupo, colorSeccion } from '@/features/reparto/aspecto';
 // Información de los grupos y tipos del reparto.
-import { infoGrupo, type GrupoReparto, type Reparto } from '@/features/reparto/tipos';
+import { infoGrupo, nombreSeccion, type GrupoReparto, type Reparto } from '@/features/reparto/tipos';
 // Resultado del cálculo del mes.
 import type { ResumenMes } from '@/features/resumen/capacidad';
 // Aspecto del estado del mes (vas bien, justo...).
 import { aspectoEstado } from '@/features/resumen/TarjetaCapacidad';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Color de la barra según la parte del límite ya gastada:
 //   - Hasta el 50 %: verde.
@@ -75,19 +77,19 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
   // Aspecto del estado del mes.
   const estado = aspectoEstado(resumen.estado, colores);
   // Nombre del mes sin el año ("Diciembre 2026" → "diciembre").
-  const mes = nombreMes(resumen.mes).split(' ')[0].toLowerCase();
+  const mes = mesEnFrase(nombreMes(resumen.mes).split(' ')[0]);
 
   // Sin ingresos no se puede calcular nada: invitamos a apuntar el sueldo.
   if (resumen.estado === 'sin-ingresos') {
     // Tarjeta con explicación y botón.
     return (
-      <Tarjeta titulo="Tu capacidad este mes" icono="speedometer-outline">
+      <Tarjeta titulo={t('Tu capacidad este mes')} icono="speedometer-outline">
         {/* Explicación. */}
         <Text style={texto.secundario}>
-          Apunta tu sueldo u otros ingresos en la pestaña Plan y aquí verás cuánto puedes gastar, ahorrar e invertir en {mes}.
+          {t('Apunta tu sueldo u otros ingresos en la pestaña Plan y aquí verás cuánto puedes gastar, ahorrar e invertir en')}{' '}{mes}.
         </Text>
         {/* Botón para ir al plan. */}
-        <Boton titulo="Ir al plan mensual" icono="calendar-outline" variante="secundario" onPress={() => router.navigate('/plan')} />
+        <Boton titulo={t('Ir al plan mensual')} icono="calendar-outline" variante="secundario" onPress={() => router.navigate('/plan')} />
       </Tarjeta>
     );
   }
@@ -108,7 +110,7 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
             <View style={[estilos.punto, { backgroundColor: colorSeccion(s, colores) }]} />
             {/* Nombre de la sección. */}
             <Text style={[texto.secundario, estilos.flexible]} numberOfLines={1}>
-              {s.nombre}
+              {nombreSeccion(s)}
             </Text>
             {/* Dinero de la sección. */}
             <Text style={texto.secundario}>{dinero(resumen.objetivosPorSeccion.find((o) => o.id === s.id)?.importe ?? 0)}</Text>
@@ -164,7 +166,7 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
   // Dibujamos la tarjeta.
   return (
     <Tarjeta
-      titulo="Tu capacidad este mes"
+      titulo={t('Tu capacidad este mes')}
       icono="speedometer-outline"
       // Etiqueta con el estado del mes (vas bien, justo...).
       derecha={
@@ -182,7 +184,7 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
         </View>
         {/* Texto y cifra. */}
         <View style={estilos.flexible}>
-          <Text style={texto.secundario}>{quedaDinero ? 'Te queda para el día a día' : 'Te has pasado del día a día'}</Text>
+          <Text style={texto.secundario}>{quedaDinero ? t('Te queda para el día a día') : t('Te has pasado del día a día')}</Text>
           <Text style={[estilos.cifraGrande, { color: quedaDinero ? colores.texto : colores.gasto }]} numberOfLines={1}>
             {dinero(Math.abs(resumen.disponible))}
           </Text>
@@ -199,13 +201,13 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
         </View>
         {/* Debajo: lo gastado a la izquierda y el límite a la derecha. */}
         <View style={estilos.extremos}>
-          <Text style={[estilos.textoExtremo, { color: colorBarra }]}>Gastado {dinero(resumen.gastosVariables)}</Text>
-          <Text style={estilos.textoExtremo}>Límite {dinero(Math.max(0, resumen.capacidadGastoVariable))}</Text>
+          <Text style={[estilos.textoExtremo, { color: colorBarra }]}>{t('Gastado')}{' '}{dinero(resumen.gastosVariables)}</Text>
+          <Text style={estilos.textoExtremo}>{t('Límite')}{' '}{dinero(Math.max(0, resumen.capacidadGastoVariable))}</Text>
         </View>
         {/* Cuánto puedes gastar al día y explicación de la rayita. */}
         <Text style={[texto.secundario, estilos.textoBarra]}>
-          {resumen.disponiblePorDia !== null && quedaDinero ? `Puedes gastar ${dinero(resumen.disponiblePorDia)} al día. ` : ''}
-          {ritmoIdeal !== null ? `La rayita marca lo que llevarías a un ritmo constante (${dinero(gastoIdeal)}).` : ''}
+          {resumen.disponiblePorDia !== null && quedaDinero ? t('Puedes gastar {0} al día. ', dinero(resumen.disponiblePorDia)) : ''}
+          {ritmoIdeal !== null ? t('La rayita marca lo que llevarías a un ritmo constante ({0}).', dinero(gastoIdeal)) : ''}
         </Text>
       </View>
       {/* Desglose de las secciones de gasto (si hay más de una). */}
@@ -214,13 +216,13 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
       <Separador />
       {/* Ahorro e inversión del mes, una baldosa al lado de la otra. */}
       <View style={estilos.baldosas}>
-        {baldosaGrupo('ahorro', resumen.objetivoAhorro, `Para apartar en ${mes}`)}
-        {baldosaGrupo('inversion', resumen.objetivoInversion, `Para invertir en ${mes}`)}
+        {baldosaGrupo('ahorro', resumen.objetivoAhorro, t('Para apartar en {0}', mes))}
+        {baldosaGrupo('inversion', resumen.objetivoInversion, t('Para invertir en {0}', mes))}
       </View>
       {/* Enlaces: ver el resumen completo o cambiar el reparto. */}
       <View style={estilos.enlaces}>
-        <Boton titulo="Ver resumen" icono="pie-chart-outline" variante="texto" compacto onPress={() => router.navigate('/resumen')} />
-        <Boton titulo="Cambiar reparto" icono="options-outline" variante="texto" compacto onPress={() => router.navigate('/configuracion')} />
+        <Boton titulo={t('Ver resumen')} icono="pie-chart-outline" variante="texto" compacto onPress={() => router.navigate('/resumen')} />
+        <Boton titulo={t('Cambiar reparto')} icono="options-outline" variante="texto" compacto onPress={() => router.navigate('/configuracion')} />
       </View>
     </Tarjeta>
   );

@@ -1,0 +1,122 @@
+// Pruebas automáticas de la geometría de los gráficos en 3D.
+
+// Funciones a probar.
+import {
+  caraCorteVisible,
+  caraSuperior,
+  desplazamiento,
+  normalizar,
+  proyectar,
+  puntoEnTarta,
+  sombrear,
+  suavizar,
+  tramosParedExterior,
+  tramosParedInterior,
+  type Vista3D,
+} from './geometria3d';
+
+// Vista plana (desde arriba) y vista inclinada, ambas con centro en (100, 100).
+const PLANA: Vista3D = { cx: 100, cy: 100, k: 1 };
+const INCLINADA: Vista3D = { cx: 100, cy: 100, k: 0.5 };
+
+// Proyección de puntos.
+describe('proyectar', () => {
+  // 0° es arriba y 90° a la derecha (como las agujas del reloj).
+  it('coloca 0° arriba y 90° a la derecha', () => {
+    // Arriba.
+    expect(proyectar(PLANA, 50, 0)).toEqual({ x: 100, y: 50 });
+    // Derecha (con margen por los decimales del seno y el coseno).
+    const derecha = proyectar(PLANA, 50, 90);
+    expect(derecha.x).toBeCloseTo(150);
+    expect(derecha.y).toBeCloseTo(100);
+  });
+  // Al inclinar, lo vertical se aplasta y la altura sube el punto.
+  it('aplasta en vertical y sube con la altura', () => {
+    // Arriba, aplastado a la mitad.
+    expect(proyectar(INCLINADA, 50, 0)).toEqual({ x: 100, y: 75 });
+    // Abajo y 10 píxeles más alto.
+    expect(proyectar(INCLINADA, 50, 180, 10).y).toBeCloseTo(115);
+  });
+});
+
+// Tocar la pantalla deshace la proyección.
+describe('puntoEnTarta', () => {
+  // Un punto proyectado vuelve a dar su ángulo y su radio.
+  it('recupera el ángulo y la distancia de un punto proyectado', () => {
+    // Probamos varios ángulos con la tarta inclinada y con grosor.
+    for (const grados of [10, 95, 180, 275, 350]) {
+      // Punto en la pantalla.
+      const p = proyectar(INCLINADA, 60, grados, 12);
+      // Al revés.
+      const vuelta = puntoEnTarta(INCLINADA, p.x, p.y, 12);
+      // Mismo ángulo y misma distancia.
+      expect(vuelta.grados).toBeCloseTo(grados);
+      expect(vuelta.distancia).toBeCloseTo(60);
+    }
+  });
+});
+
+// Partes visibles de las paredes.
+describe('paredes visibles', () => {
+  // La pared de fuera solo se ve en la mitad de delante.
+  it('recorta la pared de fuera a la mitad de delante', () => {
+    // Un quesito de 45° a 135°: se ve de 90° a 135°.
+    expect(tramosParedExterior(45, 135)).toEqual([[90, 135]]);
+    // Uno totalmente detrás no tiene pared visible.
+    expect(tramosParedExterior(300, 350)).toEqual([]);
+  });
+  // La pared del hueco solo se ve en la mitad de atrás (al principio y al final de la vuelta).
+  it('recorta la pared del hueco a la mitad de atrás', () => {
+    // Un círculo completo: dos trozos.
+    expect(tramosParedInterior(0, 359.99)).toEqual([
+      [0, 90],
+      [270, 359.99],
+    ]);
+    // Uno totalmente delante no tiene pared del hueco visible.
+    expect(tramosParedInterior(120, 240)).toEqual([]);
+  });
+  // Las caras de corte se ven según el lado.
+  it('sabe qué caras de corte miran hacia quien mira', () => {
+    // El principio de un quesito se ve en la mitad izquierda.
+    expect(caraCorteVisible(200, true)).toBe(true);
+    expect(caraCorteVisible(60, true)).toBe(false);
+    // El final, en la mitad derecha.
+    expect(caraCorteVisible(60, false)).toBe(true);
+    expect(caraCorteVisible(200, false)).toBe(false);
+  });
+});
+
+// Trazos y utilidades.
+describe('trazos y utilidades', () => {
+  // La cara de arriba plana es el mismo trozo de anillo de siempre (arcos circulares).
+  it('dibuja la cara de arriba con arcos de elipse', () => {
+    // Trazo de un cuarto de anillo inclinado.
+    const trazo = caraSuperior(INCLINADA, 80, 40, 0, 90, 0);
+    // Empieza arriba (aplastado), usa arcos con radio vertical a la mitad y se cierra.
+    expect(trazo.startsWith('M 100 60')).toBe(true);
+    expect(trazo).toContain('A 80 40 0 0 1');
+    expect(trazo.endsWith('Z')).toBe(true);
+  });
+  // El desplazamiento va hacia el ángulo central (aplastado en vertical).
+  it('separa hacia el ángulo central', () => {
+    // Hacia abajo (180°) con la mitad de aplastamiento.
+    const d = desplazamiento(INCLINADA, 180, 10);
+    expect(d.x).toBeCloseTo(0);
+    expect(d.y).toBeCloseTo(5);
+  });
+  // Ángulos, colores y la curva de animación.
+  it('normaliza ángulos, sombrea colores y suaviza', () => {
+    // Ángulos fuera de rango.
+    expect(normalizar(-90)).toBe(270);
+    expect(normalizar(450)).toBe(90);
+    // Oscurecer a la mitad y aclarar del todo.
+    expect(sombrear('#FF0000', 0.5)).toBe('#800000');
+    expect(sombrear('#000000', -1)).toBe('#ffffff');
+    // Un color que no es #RRGGBB se deja igual.
+    expect(sombrear('red', 0.5)).toBe('red');
+    // La curva empieza en 0, acaba en 1 y no se sale.
+    expect(suavizar(0)).toBe(0);
+    expect(suavizar(1)).toBe(1);
+    expect(suavizar(2)).toBe(1);
+  });
+});

@@ -21,11 +21,10 @@ on:
   # Y a mano, con el botón "Run workflow" de la pestaña Actions.
   workflow_dispatch:
 
-# Permisos mínimos: leer el código y publicar en GitHub Pages.
+# Permisos mínimos por defecto: solo leer el código. El permiso para publicar se da
+# únicamente al paso "publicar" (más abajo), que nunca se ejecuta en propuestas de cambio.
 permissions:
   contents: read # Leer el código.
-  pages: write # Publicar en GitHub Pages.
-  id-token: write # Demostrar a GitHub Pages que la publicación viene de este repositorio.
 
 # Si se suben dos cambios seguidos, se publican en orden (sin cancelar el que está en marcha).
 concurrency:
@@ -41,8 +40,10 @@ jobs:
     env:
       EXPO_NO_TELEMETRY: 1 # No enviar estadísticas de uso de Expo.
     steps:
-      # Descarga el código del repositorio.
+      # Descarga el código del repositorio (sin guardar la credencial de GitHub en el disco).
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       # Instala Node.js 22 y guarda las librerías descargadas para ir más rápido la próxima vez.
       - uses: actions/setup-node@v4
         with:
@@ -50,6 +51,8 @@ jobs:
           cache: npm
       # Instala exactamente las versiones de librerías de package-lock.json.
       - run: npm ci
+      # Revisa si alguna librería que llega a la app publicada tiene vulnerabilidades conocidas graves (solo avisa).
+      - run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit ha encontrado vulnerabilidades en las librerías"
       # Comprueba los tipos de TypeScript.
       - run: npm run typecheck
       # Ejecuta las pruebas automáticas.
@@ -69,6 +72,10 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' # Nunca desde propuestas de cambio.
     needs: construir # Espera a que termine la construcción.
     runs-on: ubuntu-latest # Ordenador Linux de GitHub.
+    # Solo este paso puede publicar en GitHub Pages.
+    permissions:
+      pages: write # Publicar en GitHub Pages.
+      id-token: write # Demostrar a GitHub Pages que la publicación viene de este repositorio.
     environment:
       name: github-pages # Entorno especial de GitHub Pages.
       url: ${{ steps.despliegue.outputs.page_url }} # Dirección publicada (aparece en GitHub).

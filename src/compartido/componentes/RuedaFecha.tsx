@@ -18,7 +18,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 // Funciones de fechas.
-import { capitalizar, diasDelMes, fechaEnMes, fechaLegible, hoyTexto, NOMBRES_MES, sumarDias } from '../fechas';
+import { capitalizar, diasDelMes, fechaEnMes, fechaLegible, hoyTexto, nombresMes, sumarDias } from '../fechas';
 // Tema visual.
 import { crearEstilos, radio, useTema } from '../tema';
 // Botón reutilizable.
@@ -27,13 +27,15 @@ import { Boton } from './Boton';
 import { HojaInferior } from './HojaInferior';
 // Rueda de una columna y sus medidas.
 import { ALTO_OPCION, HUECO_RUEDA, Rueda } from './Rueda';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Años hacia atrás y hacia delante que ofrece la rueda del año (desde el año actual).
 const ANIOS_ATRAS = 10;
 const ANIOS_DELANTE = 2;
 
-// Nombres de los meses con mayúscula ("Enero"... "Diciembre").
-export const MESES_RUEDA = NOMBRES_MES.map(capitalizar);
+// Nombres de los meses con mayúscula ("Enero"... "Diciembre"), en el idioma elegido.
+export const mesesRueda = () => nombresMes().map(capitalizar);
 
 // -----------------------------------------------------------------------------
 // RuedasFecha: las ruedas juntas, con la franja del centro
@@ -79,7 +81,7 @@ export function RuedasFecha({ fecha, conDia, onCambiar }: PropsRuedas) {
       {/* Rueda del día (solo si se elige el día). */}
       {conDia ? (
         <Rueda
-          etiqueta="Día" // Nombre para lectores de pantalla.
+          etiqueta={t('Día')} // Nombre para lectores de pantalla.
           opciones={Array.from({ length: totalDias }, (_, i) => String(i + 1))} // 1 a 28, 29, 30 o 31.
           indice={Math.min(dia, totalDias) - 1} // Día marcado.
           onCambiar={(i) => onCambiar(componer(anio, mes, i + 1))} // Nuevo día.
@@ -88,15 +90,15 @@ export function RuedasFecha({ fecha, conDia, onCambiar }: PropsRuedas) {
       ) : null}
       {/* Rueda del mes. */}
       <Rueda
-        etiqueta="Mes" // Nombre para lectores de pantalla.
-        opciones={MESES_RUEDA} // Enero a diciembre.
+        etiqueta={t('Mes')} // Nombre para lectores de pantalla.
+        opciones={mesesRueda()} // Enero a diciembre.
         indice={mes - 1} // Mes marcado.
         onCambiar={(i) => onCambiar(componer(anio, i + 1, dia))} // Nuevo mes.
         flex={1.7} // Columna ancha (nombres largos como "Septiembre").
       />
       {/* Rueda del año. */}
       <Rueda
-        etiqueta="Año" // Nombre para lectores de pantalla.
+        etiqueta={t('Año')} // Nombre para lectores de pantalla.
         opciones={anios} // Años disponibles.
         indice={anio - primerAnio} // Año marcado.
         onCambiar={(i) => onCambiar(componer(primerAnio + i, mes, dia))} // Nuevo año.
@@ -141,7 +143,7 @@ function HojaFechaAbierta({ fecha, conDia, titulo, onAceptar, onCerrar }: PropsH
   return (
     <HojaInferior
       visible // Siempre visible mientras existe.
-      titulo={titulo ?? (conDia ? 'Elige el día' : 'Elige el mes')} // Título.
+      titulo={titulo ?? (conDia ? t('Elige el día') : t('Elige el mes'))} // Título.
       onCerrar={onCerrar} // Cancelar.
       onAceptar={() => onAceptar(elegida)} // Hecho: devuelve la fecha marcada.
     >
@@ -149,12 +151,12 @@ function HojaFechaAbierta({ fecha, conDia, titulo, onAceptar, onCerrar }: PropsH
       <RuedasFecha fecha={elegida} conDia={conDia} onCambiar={setElegida} />
       {/* Fecha elegida, en palabras. */}
       <Text style={[texto.secundario, estilos.resumen]}>
-        {conDia ? `${fechaLegible(elegida)} de ${anio}` : `${MESES_RUEDA[Number(elegida.slice(5, 7)) - 1]} de ${anio}`}
+        {conDia ? t('{0} de {1}', fechaLegible(elegida), anio) : t('{0} de {1}', mesesRueda()[Number(elegida.slice(5, 7)) - 1], anio)}
       </Text>
       {/* Accesos rápidos: hoy (y ayer si se elige el día). */}
       <View style={estilos.pie}>
-        <Boton titulo="Hoy" icono="today-outline" variante="secundario" compacto onPress={() => setElegida(hoyTexto())} />
-        {conDia ? <Boton titulo="Ayer" variante="secundario" compacto onPress={() => setElegida(sumarDias(hoyTexto(), -1))} /> : null}
+        <Boton titulo={t('Hoy')} icono="today-outline" variante="secundario" compacto onPress={() => setElegida(hoyTexto())} />
+        {conDia ? <Boton titulo={t('Ayer')} variante="secundario" compacto onPress={() => setElegida(sumarDias(hoyTexto(), -1))} /> : null}
       </View>
     </HojaInferior>
   );

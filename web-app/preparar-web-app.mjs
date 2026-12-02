@@ -8,7 +8,10 @@
 //   1. Copia los iconos de la app (los que se ven en la pantalla de inicio).
 //   2. Crea el "manifiesto": nombre, colores e iconos de la web app.
 //   3. Añade a index.html las etiquetas que el iPhone necesita para abrir la
-//      app a pantalla completa, con su icono y su nombre.
+//      app a pantalla completa, con su icono y su nombre, y la POLÍTICA DE
+//      SEGURIDAD DE CONTENIDOS (CSP): una lista de lo único que la página puede
+//      cargar y ejecutar. Cualquier otra cosa (código inyectado, scripts de
+//      otras webs, envíos de datos a otros servidores) la bloquea el navegador.
 //   4. Crea el "service worker" (sw.js) que guarda una copia de la app en el
 //      móvil para que abra rápido y funcione sin conexión.
 //   5. Crea 404.html, una copia de index.html que GitHub Pages muestra cuando
@@ -51,6 +54,29 @@ const { expo } = JSON.parse(readFileSync(join(RAIZ, 'app.json'), 'utf8'));
 const web = expo.web ?? {};
 // Carpeta de la web donde se publica la app, sin barra final (por ejemplo "/APP_GASTOS").
 const BASE = (expo.experiments?.baseUrl ?? '').replace(/\/$/, '');
+
+// -----------------------------------------------------------------------------
+// Política de seguridad de contenidos (CSP)
+// -----------------------------------------------------------------------------
+// Cada línea dice de dónde puede venir cada tipo de cosa. 'self' = solo de esta
+// misma web. GitHub Pages no deja enviar cabeceras propias, así que la política
+// va en una etiqueta <meta> (por eso "frame-ancestors" se sustituye por el
+// código anti-marcos de iniciar-web-app.js).
+export const CSP = [
+  "default-src 'self'", // Por defecto, solo cosas de esta web.
+  "script-src 'self'", // Código: solo archivos de esta web (nada escrito dentro de la página ni de otras webs).
+  "style-src 'self' 'unsafe-inline'", // Estilos: React Native Web los crea al vuelo (los estilos no ejecutan código).
+  "img-src 'self' data: blob:", // Imágenes: de esta web o creadas en el propio móvil.
+  "font-src 'self' data:", // Tipos de letra e iconos.
+  "connect-src 'self'", // Conexiones: solo con esta web (la app no envía tus datos a ningún servidor).
+  "worker-src 'self'", // Service worker: solo el nuestro.
+  "manifest-src 'self'", // Manifiesto de la web app.
+  "frame-src https://www.tradingview-widget.com https://s.tradingview.com", // Marcos: solo los gráficos de mercados de TradingView.
+  "object-src 'none'", // Nada de plugins antiguos (Flash, etc.).
+  "base-uri 'self'", // Nadie puede cambiar la dirección base de la página.
+  "form-action 'none'", // Ningún formulario puede enviar datos a otra web.
+  'upgrade-insecure-requests', // Todo por https.
+].join('; ');
 // Nombre completo de la app.
 const NOMBRE = web.name ?? expo.name;
 // Nombre corto (el que aparece bajo el icono en la pantalla de inicio).
@@ -103,6 +129,15 @@ html = html.replace(
   /<meta name="viewport"[^>]*>/, // Etiqueta original.
   '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />', // Nueva.
 );
+// La política de seguridad debe ir lo primero (antes de cargar nada), justo después de <meta charset>.
+html = html.replace(
+  /<meta charset="utf-8"\s*\/?>/i, // Etiqueta del juego de caracteres.
+  (charset) =>
+    `${charset}\n<meta http-equiv="Content-Security-Policy" content="${CSP}" />\n<meta name="referrer" content="no-referrer" />`, // + CSP y sin "referer".
+);
+// Si no se ha podido añadir la política (por ejemplo, porque Expo cambió index.html), paramos la publicación:
+// es mejor no publicar que publicar sin protección.
+if (!html.includes('Content-Security-Policy')) throw new Error('No se ha podido añadir la política de seguridad (CSP) a index.html');
 // Etiquetas que se añaden al final de <head>.
 const etiquetas = [
   `<link rel="manifest" href="${BASE}/manifest.webmanifest" />`, // Enlace al manifiesto.
@@ -113,17 +148,12 @@ const etiquetas = [
   `<meta name="apple-mobile-web-app-title" content="${NOMBRE_CORTO}" />`, // Nombre bajo el icono.
   // Fondo de la app y sin "rebote" al deslizar más allá del borde.
   `<style id="web-app">html, body { background-color: ${COLOR_FONDO}; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }</style>`,
-  // Pequeño programa que instala el service worker y pide al navegador que no borre los datos.
-  `<script>
-  // Si el navegador admite service workers...
-  if ('serviceWorker' in navigator) {
-    // ...cuando la página termine de cargar, instalamos sw.js (si falla, la app sigue funcionando).
-    window.addEventListener('load', function () { navigator.serviceWorker.register('${BASE}/sw.js', { scope: '${BASE}/' }).catch(function () {}); });
-  }
-  // Pedimos que los datos guardados se consideren "persistentes" (el navegador no los borrará para liberar espacio).
-  if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
-</script>`,
+  // Pequeño programa (en un archivo aparte, por la CSP) que impide meter la app en un marco,
+  // instala el service worker y pide al navegador que no borre los datos.
+  `<script src="${BASE}/iniciar-web-app.js"></script>`,
 ].join('\n');
+// Copiamos ese programa a la web publicada.
+cpSync(join(CARPETA_SCRIPT, 'iniciar-web-app.js'), join(DIST, 'iniciar-web-app.js'));
 // Insertamos las etiquetas justo antes de cerrar <head>.
 html = html.replace('</head>', `${etiquetas}\n</head>`);
 // Guardamos el index.html modificado.

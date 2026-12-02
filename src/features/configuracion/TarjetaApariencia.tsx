@@ -18,12 +18,14 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 import { crearEstilos, espacio, paletaClara, paletaOscura, radio, useTema, type Apariencia, type Colores } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Las tres opciones con su texto, su icono y la paleta de la muestra.
 const OPCIONES: { valor: Apariencia; etiqueta: string; icono: NombreIcono; muestra: Colores[] }[] = [
-  { valor: 'claro', etiqueta: 'Claro', icono: 'sunny-outline', muestra: [paletaClara] }, // Claro.
-  { valor: 'oscuro', etiqueta: 'Oscuro', icono: 'moon-outline', muestra: [paletaOscura] }, // Oscuro.
-  { valor: 'sistema', etiqueta: 'Automático', icono: 'phone-portrait-outline', muestra: [paletaClara, paletaOscura] }, // Mitad y mitad.
+  { valor: 'claro', get etiqueta() { return t('Claro'); }, icono: 'sunny-outline', muestra: [paletaClara] }, // Claro.
+  { valor: 'oscuro', get etiqueta() { return t('Oscuro'); }, icono: 'moon-outline', muestra: [paletaOscura] }, // Oscuro.
+  { valor: 'sistema', get etiqueta() { return t('Automático'); }, icono: 'phone-portrait-outline', muestra: [paletaClara, paletaOscura] }, // Mitad y mitad.
 ];
 
 // Componente TarjetaApariencia.
@@ -39,7 +41,7 @@ export function TarjetaApariencia() {
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Modo claro u oscuro" icono="color-palette-outline">
+    <Tarjeta titulo={t('Modo claro u oscuro')} icono="color-palette-outline">
       {/* Fila con las tres opciones. */}
       <View style={estilos.fila}>
         {OPCIONES.map((opcion) => {
@@ -52,7 +54,7 @@ export function TarjetaApariencia() {
               onPress={() => cambiarApariencia(opcion.valor)} // Al tocar, se aplica.
               accessibilityRole="button" // Es un botón.
               accessibilityState={{ selected: elegida }} // ¿Está elegida?
-              accessibilityLabel={`Modo ${opcion.etiqueta.toLowerCase()}`} // Descripción.
+              accessibilityLabel={t('Modo {0}', opcion.etiqueta.toLowerCase())} // Descripción.
               style={({ pressed }) => [estilos.opcion, elegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
             >
               {/* Muestra en miniatura: una o dos mitades con el fondo y una "tarjeta". */}
@@ -80,7 +82,7 @@ export function TarjetaApariencia() {
         })}
       </View>
       {/* Explicación del modo automático. */}
-      <Text style={texto.secundario}>En automático, la app cambia sola cuando tu móvil pasa a modo oscuro.</Text>
+      <Text style={texto.secundario}>{t('En automático, la app cambia sola cuando tu móvil pasa a modo oscuro.')}</Text>
     </Tarjeta>
   );
 }

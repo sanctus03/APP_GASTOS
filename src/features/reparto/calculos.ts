@@ -21,6 +21,8 @@ import {
   type Reparto,
   type SeccionReparto,
 } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Margen de error permitido al comprobar que la suma es 100 (por los decimales).
 export const TOLERANCIA = 0.01;
@@ -123,7 +125,7 @@ export function aplicarPlantilla(reparto: Reparto, plantilla: PlantillaReparto):
 }
 
 // Crea una sección nueva (con 0 %) para añadirla al reparto.
-export function crearSeccion(reparto: Reparto, id: string, nombre = 'Nueva sección', grupo: GrupoReparto = 'ahorro'): SeccionReparto {
+export function crearSeccion(reparto: Reparto, id: string, nombre = t('Nueva sección'), grupo: GrupoReparto = 'ahorro'): SeccionReparto {
   // Número de secciones personalizadas que ya hay (para elegir un color distinto).
   const personalizadas = reparto.filter((s) => s.personalizada).length;
   // Devolvemos la sección.

@@ -50,6 +50,10 @@ import { TarjetaCuentas } from './TarjetaCuentas';
 import { TarjetaEvolucion } from './TarjetaEvolucion';
 // Bloque con el total.
 import { TarjetaTotal } from './TarjetaTotal';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
+// Acceso a la pantalla de inversión y mercados.
+import { TarjetaAccesoInversion } from '@/features/inversion/TarjetaAccesoInversion';
 
 // Abre la pantalla de una cuenta (saldo, previsión y movimientos).
 function abrirCuenta(id: string) {
@@ -93,7 +97,7 @@ export default function PantallaInicio() {
   // Carga los datos de ejemplo; si ya hay datos, pide confirmación antes.
   async function probarConEjemplo() {
     // Solo preguntamos si se va a sustituir algo.
-    const aceptado = !hayOtrosDatos || (await confirmar('Cargar datos de ejemplo', 'Se sustituirán tus datos actuales.', 'Cargar'));
+    const aceptado = !hayOtrosDatos || (await confirmar(t('Cargar datos de ejemplo'), t('Se sustituirán tus datos actuales.'), t('Cargar')));
     // Si acepta, cargamos el ejemplo.
     if (aceptado) cargarDatosEjemplo();
   }
@@ -113,13 +117,13 @@ export default function PantallaInicio() {
           {/* Mensaje vacío con botones. */}
           <EstadoVacio
             icono="card-outline"
-            titulo="Añade tus cuentas"
-            mensaje="Apunta tus cuentas bancarias, de ahorro, de inversión o tu efectivo y verás aquí todo tu dinero de un vistazo."
+            titulo={t('Añade tus cuentas')}
+            mensaje={t('Apunta tus cuentas bancarias, de ahorro, de inversión o tu efectivo y verás aquí todo tu dinero de un vistazo.')}
           >
             {/* Botón para crear la primera cuenta. */}
-            <Boton titulo="Añadir mi primera cuenta" icono="add" onPress={nuevaCuenta} />
+            <Boton titulo={t('Añadir mi primera cuenta')} icono="add" onPress={nuevaCuenta} />
             {/* Botón para ver la app con datos de ejemplo. */}
-            <Boton titulo="Probar con datos de ejemplo" icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
+            <Boton titulo={t('Probar con datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
           </EstadoVacio>
         </Tarjeta>
       ) : (
@@ -130,11 +134,12 @@ export default function PantallaInicio() {
           {/* Capacidad de gasto, ahorro e inversión del mes. */}
           <TarjetaCapacidades resumen={resumen} reparto={reparto} />
 
+          {/* Acceso a la pantalla de inversión y mercados. */}
+          <TarjetaAccesoInversion />
+
           {/* Explicación de cómo se actualizan los saldos. */}
           <Text style={texto.secundario}>
-            La app no se conecta a tu banco: el saldo lo indicas tú. Cada vez que apuntas un gasto o un ingreso en una
-            cuenta, su saldo se actualiza solo. Puedes corregirlo cuando quieras desde la cuenta, con «Editar».
-          </Text>
+            {t('La app no se conecta a tu banco: el saldo lo indicas tú. Cada vez que apuntas un gasto o un ingreso en una cuenta, su saldo se actualiza solo. Puedes corregirlo cuando quieras desde la cuenta, con «Editar».')}</Text>
         </>
       )}
     </Pantalla>

@@ -20,18 +20,20 @@ import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from 
 import { useMoneda } from '@/datos/useMoneda';
 // Tipos del cálculo.
 import type { EstadoMes, ResumenMes } from './capacidad';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Aspecto de cada estado (texto de la etiqueta, color, fondo e icono) con los colores del modo actual.
 // Se exporta porque la página de Inicio también lo usa.
 export function aspectoEstado(estado: EstadoMes, c: Colores): { texto: string; color: string; fondo: string; icono: NombreIcono } {
   // Sin ingresos: gris.
-  if (estado === 'sin-ingresos') return { texto: 'Sin datos', color: c.textoSecundario, fondo: c.tarjetaSuave, icono: 'help-circle' };
+  if (estado === 'sin-ingresos') return { texto: t('Sin datos'), color: c.textoSecundario, fondo: c.tarjetaSuave, icono: 'help-circle' };
   // Bien: verde.
-  if (estado === 'bien') return { texto: 'Vas bien', color: c.ingreso, fondo: c.ingresoSuave, icono: 'happy-outline' };
+  if (estado === 'bien') return { texto: t('Vas bien'), color: c.ingreso, fondo: c.ingresoSuave, icono: 'happy-outline' };
   // Justo: naranja.
-  if (estado === 'justo') return { texto: 'Vas justo', color: c.aviso, fondo: c.avisoSuave, icono: 'warning-outline' };
+  if (estado === 'justo') return { texto: t('Vas justo'), color: c.aviso, fondo: c.avisoSuave, icono: 'warning-outline' };
   // Excedido: rojo.
-  return { texto: 'Te has pasado', color: c.gasto, fondo: c.gastoSuave, icono: 'alert-circle-outline' };
+  return { texto: t('Te has pasado'), color: c.gasto, fondo: c.gastoSuave, icono: 'alert-circle-outline' };
 }
 
 // Propiedades de la tarjeta.
@@ -59,7 +61,7 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
   return (
     // Tarjeta con título y etiqueta de estado a la derecha.
     <Tarjeta
-      titulo="Capacidad de gasto"
+      titulo={t('Capacidad de gasto')}
       icono="wallet-outline"
       derecha={
         // Etiqueta de color con icono y texto del estado.
@@ -71,7 +73,7 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
     >
       {/* Texto pequeño encima de la cifra. */}
       <Text style={texto.secundario}>
-        {mesPasado ? (quedaDinero ? 'Te sobró del día a día' : 'Te pasaste en') : quedaDinero ? 'Te queda para gastar' : 'Te has pasado en'}
+        {mesPasado ? (quedaDinero ? t('Te sobró del día a día') : t('Te pasaste en')) : quedaDinero ? t('Te queda para gastar') : t('Te has pasado en')}
       </Text>
       {/* Cifra grande: lo disponible (en positivo), coloreada según el estado. */}
       <Text style={[texto.cifra, { color: quedaDinero ? colores.texto : colores.gasto }]}>
@@ -79,14 +81,13 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
       </Text>
       {/* De cuánto era la capacidad total. */}
       <Text style={texto.secundario}>
-        de {dinero(resumen.capacidadGastoVariable)} para gastos del día a día este mes
-      </Text>
+        {t('de {0} para gastos del día a día este mes', dinero(resumen.capacidadGastoVariable))}</Text>
       {/* Barra con la parte ya gastada. */}
       <BarraProgreso proporcion={resumen.proporcionConsumida} color={aspecto.color === colores.textoSecundario ? colores.primario : aspecto.color} />
       {/* Fila con lo gastado y el porcentaje. */}
       <View style={estilos.fila}>
         {/* Gastado. */}
-        <Text style={texto.secundario}>Gastado: {dinero(resumen.gastosVariables)}</Text>
+        <Text style={texto.secundario}>{t('Gastado:')}{' '}{dinero(resumen.gastosVariables)}</Text>
         {/* Porcentaje consumido. */}
         <Text style={texto.secundario}>{formatearPorcentaje(resumen.proporcionConsumida)}</Text>
       </View>
@@ -94,32 +95,28 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
       {/* Consejo diario: solo si quedan días y dinero. */}
       {resumen.disponiblePorDia !== null && resumen.disponible > 0 ? (
         <Consejo icono="calendar-outline">
-          Puedes gastar unos <Text style={estilos.negrita}>{dinero(resumen.disponiblePorDia)} al día</Text> durante los{' '}
-          {resumen.diasRestantes} días que quedan.
-        </Consejo>
+          {t('Puedes gastar unos')}{' '}<Text style={estilos.negrita}>{dinero(resumen.disponiblePorDia)}{' '}{t('al día')}</Text> {' '}{t('durante los')}{' '}
+          {resumen.diasRestantes}{' '}{t('días que quedan.')}</Consejo>
       ) : null}
       {/* Proyección: solo en el mes actual y si ya hay gasto. */}
       {resumen.proyeccionGastoVariable !== null && resumen.gastosVariables > 0 ? (
         <Consejo icono="speedometer-outline">
-          A este ritmo terminarás el mes gastando unos{' '}
+          {t('A este ritmo terminarás el mes gastando unos')}{' '}
           <Text style={estilos.negrita}>{dinero(resumen.proyeccionGastoVariable)}</Text>
           {resumen.capacidadGastoVariable > 0
-            ? ` (${formatearPorcentaje(resumen.proyeccionGastoVariable / resumen.capacidadGastoVariable)} de tu capacidad).`
+            ? t(' ({0} de tu capacidad).', formatearPorcentaje(resumen.proyeccionGastoVariable / resumen.capacidadGastoVariable))
             : '.'}
         </Consejo>
       ) : null}
       {/* Media de meses anteriores, si existe. */}
       {media !== null ? (
         <Consejo icono="stats-chart-outline">
-          En los meses anteriores gastaste de media {dinero(media)} en el día a día.
-        </Consejo>
+          {t('En los meses anteriores gastaste de media')}{' '}{dinero(media)}{' '}{t('en el día a día.')}</Consejo>
       ) : null}
       {/* Aviso si los gastos fijos superan la parte de gasto del reparto. */}
       {resumen.fijosSuperanPresupuesto ? (
         <Consejo icono="alert-circle-outline" color={colores.gasto}>
-          Tus gastos fijos ({dinero(resumen.gastosFijos)}) superan la parte de gasto de tu reparto (
-          {dinero(resumen.objetivoGasto)}). Sube el porcentaje de gasto o revisa tus gastos fijos.
-        </Consejo>
+          {t('Tus gastos fijos (')}{dinero(resumen.gastosFijos)}{t(') superan la parte de gasto de tu reparto (')}{dinero(resumen.objetivoGasto)}{t('). Sube el porcentaje de gasto o revisa tus gastos fijos.')}</Consejo>
       ) : null}
     </Tarjeta>
   );

@@ -28,6 +28,8 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as TextoSvg }
 import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
 // Utilidad para limitar números.
 import { limitar } from '../utilidades';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Una serie de valores del gráfico.
 export interface SerieGrafico {
@@ -173,7 +175,7 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
             <Text style={estilos.tituloPanel} numberOfLines={1}>
               {titulosPunto[mostrado]}
             </Text>
-            {activo === null ? <Text style={[texto.secundario, estilos.pista]}>Toca el gráfico</Text> : null}
+            {activo === null ? <Text style={[texto.secundario, estilos.pista]}>{t('Toca el gráfico')}</Text> : null}
           </View>
           {/* Datos en dos columnas: primero las series y después los datos extra. */}
           <View style={estilos.datos}>
@@ -311,7 +313,7 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
               onResponderMove={alTocar} // Al arrastrar.
               onResponderRelease={() => setActivo(null)} // Al soltar, el panel vuelve al último punto.
               onResponderTerminate={() => setActivo(null)} // Si el sistema cancela el toque, también.
-              accessibilityLabel="Gráfico de la previsión. Toca o arrastra para ver el valor de cada mes." // Descripción.
+              accessibilityLabel={t('Gráfico de la previsión. Toca o arrastra para ver el valor de cada mes.')} // Descripción.
               {...propsRaton}
             />
           </>

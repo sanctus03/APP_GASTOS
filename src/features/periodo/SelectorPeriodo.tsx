@@ -23,13 +23,15 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Ruedas de fecha (sin día = mes y año).
 import { RuedasFecha } from '@/compartido/componentes/RuedaFecha';
 // Funciones de fechas.
-import { mesActual } from '@/compartido/fechas';
+import { mesActual, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Almacén de datos (aquí viven el mes y el rango elegidos).
 import { useAlmacen } from '@/datos/almacen';
 // Funciones del periodo.
 import { atajosDeRango, esUnMes, mesesDelPeriodo, nombrePeriodo, ordenarRango, periodoActual, periodoEnFrase, type RangoMeses } from './periodo';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades del selector.
 interface Props {
@@ -63,7 +65,7 @@ export function SelectorPeriodo({ soloMes = false }: Props) {
       <Pressable
         onPress={() => setAbierta(true)} // Abre la ventana.
         accessibilityRole="button" // Botón para lectores de pantalla.
-        accessibilityLabel={`Periodo: ${nombrePeriodo(periodo)}. Toca para cambiarlo`} // Texto leído.
+        accessibilityLabel={t('Periodo: {0}. Toca para cambiarlo', nombrePeriodo(periodo))} // Texto leído.
         style={({ pressed }) => [estilos.boton, pressed && estilos.pulsado]} // Estilo.
       >
         {/* Icono de calendario en un círculo suave. */}
@@ -72,7 +74,7 @@ export function SelectorPeriodo({ soloMes = false }: Props) {
         </View>
         {/* Textos: qué se está viendo y el nombre del periodo. */}
         <View style={estilos.textos}>
-          <Text style={estilos.pista}>{esUnMes(periodo) ? 'Mes' : `${mesesDelPeriodo(periodo).length} meses`}</Text>
+          <Text style={estilos.pista}>{esUnMes(periodo) ? t('Mes') : t('{0} meses', mesesDelPeriodo(periodo).length)}</Text>
           <Text style={estilos.nombre} numberOfLines={1}>
             {nombrePeriodo(periodo)}
           </Text>
@@ -85,10 +87,10 @@ export function SelectorPeriodo({ soloMes = false }: Props) {
         <Pressable
           onPress={() => cambiarMes(mesActual())} // Vuelve al mes actual.
           accessibilityRole="button" // Botón.
-          accessibilityLabel="Volver al mes actual" // Texto leído.
+          accessibilityLabel={t('Volver al mes actual')} // Texto leído.
           style={({ pressed }) => [estilos.hoy, pressed && estilos.pulsado]} // Estilo.
         >
-          <Text style={estilos.textoHoy}>Este mes</Text>
+          <Text style={estilos.textoHoy}>{t('Este mes')}</Text>
         </Pressable>
       ) : null}
       {/* Ventana con las ruedas (solo existe mientras está abierta). */}
@@ -157,15 +159,15 @@ function HojaPeriodo({ inicial, soloMes, onAceptar, onCerrar }: PropsHoja) {
   return (
     <HojaInferior
       visible // Siempre visible mientras existe.
-      titulo={soloMes ? 'Elige el mes' : 'Elige el periodo'} // Título.
+      titulo={soloMes ? t('Elige el mes') : t('Elige el periodo')} // Título.
       onCerrar={onCerrar} // Cancelar.
       onAceptar={() => onAceptar(resultado)} // Hecho.
     >
       {/* Interruptor de modo (no aparece con "soloMes"). */}
       {!soloMes ? (
         <View style={estilos.segmentos}>
-          <Segmento titulo="Un mes" activo={modo === 'mes'} onPress={() => setModo('mes')} />
-          <Segmento titulo="Varios meses" activo={modo === 'rango'} onPress={() => setModo('rango')} />
+          <Segmento titulo={t('Un mes')} activo={modo === 'mes'} onPress={() => setModo('mes')} />
+          <Segmento titulo={t('Varios meses')} activo={modo === 'rango'} onPress={() => setModo('rango')} />
         </View>
       ) : null}
 
@@ -176,9 +178,9 @@ function HojaPeriodo({ inicial, soloMes, onAceptar, onCerrar }: PropsHoja) {
         <>
           {/* Desde y Hasta: se toca uno para cambiarlo con las ruedas. */}
           <View style={estilos.extremos}>
-            <CajaExtremo titulo="Desde" mes={desde} activo={extremo === 'desde'} onPress={() => setExtremo('desde')} />
+            <CajaExtremo titulo={t('Desde')} mes={desde} activo={extremo === 'desde'} onPress={() => setExtremo('desde')} />
             <Icono nombre="arrow-forward" tamano={18} color={colores.textoSecundario} />
-            <CajaExtremo titulo="Hasta" mes={hasta} activo={extremo === 'hasta'} onPress={() => setExtremo('hasta')} />
+            <CajaExtremo titulo={t('Hasta')} mes={hasta} activo={extremo === 'hasta'} onPress={() => setExtremo('hasta')} />
           </View>
           {/* Ruedas del extremo elegido (se vuelven a crear al cambiar de extremo). */}
           <RuedasFecha
@@ -212,8 +214,8 @@ function HojaPeriodo({ inicial, soloMes, onAceptar, onCerrar }: PropsHoja) {
       {/* Periodo resultante en palabras. */}
       <Text style={[texto.secundario, estilos.resumen]}>
         {esUnMes(resultado)
-          ? `Verás ${nombrePeriodo(resultado).toLowerCase()}`
-          : `Verás ${mesesDelPeriodo(resultado).length} meses, ${periodoEnFrase(resultado)} (${nombrePeriodo(resultado)})`}
+          ? t('Verás {0}', mesEnFrase(nombrePeriodo(resultado)))
+          : t('Verás {0} meses, {1} ({2})', mesesDelPeriodo(resultado).length, periodoEnFrase(resultado), nombrePeriodo(resultado))}
       </Text>
     </HojaInferior>
   );

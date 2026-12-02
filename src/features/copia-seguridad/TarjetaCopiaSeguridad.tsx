@@ -2,10 +2,12 @@
 // TARJETA "COPIA DE SEGURIDAD" (EN CONFIGURACIÓN)
 // -----------------------------------------------------------------------------
 // Tus datos solo viven en este dispositivo. Esta tarjeta permite:
-//   - Guardar una copia: crea un archivo con todos tus datos y abre el menú
-//     "Compartir" para guardarlo en Archivos, iCloud Drive, enviarlo por correo...
-//   - Recuperar una copia: elige un archivo de copia y sustituye los datos
-//     actuales por los de la copia (pidiendo confirmación antes).
+//   - Guardar una copia CIFRADA: pide una contraseña, cifra todos tus datos con
+//     ella y abre el menú "Compartir" para guardarla en Archivos, iCloud
+//     Drive... Sin la contraseña, el archivo no deja ver nada.
+//   - Recuperar una copia: elige un archivo de copia (si está cifrada, pide su
+//     contraseña) y sustituye los datos actuales por los de la copia (pidiendo
+//     confirmación antes).
 // =============================================================================
 
 // useState guarda el mensaje que se muestra tras guardar o recuperar.
@@ -27,8 +29,14 @@ import { confirmar } from '@/compartido/utilidades';
 import { useAlmacen } from '@/datos/almacen';
 // Guardar y abrir archivos (Expo elige la versión web o la nativa automáticamente).
 import { elegirArchivo, guardarArchivo, PUEDE_RECUPERAR } from './archivos';
+// Ventana de contraseña.
+import { VentanaContrasena, type PasoFinal } from '@/features/seguridad/VentanaContrasena';
 // Crear y leer el contenido de las copias.
-import { crearTextoCopia, leerCopia, nombreArchivoCopia } from './copia';
+import { copiaCifrada, crearTextoCopia, crearTextoCopiaCifrada, ErrorContrasenaCopia, leerCopia, nombreArchivoCopia, type CopiaLeida } from './copia';
+// ¿Se puede cifrar en este dispositivo?
+import { cifradoDisponible } from '@/features/seguridad/cifrado';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Mensaje que se muestra bajo los botones: texto y si es un error o un éxito.
 interface Mensaje {
@@ -46,16 +54,60 @@ export function TarjetaCopiaSeguridad() {
   const restaurarDatos = useAlmacen((estado) => estado.restaurarDatos);
   // Mensaje actual (null = ninguno).
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
+  // Ventana de contraseña abierta: 'guardar' (cifrar una copia), 'abrir' (descifrar una copia) o null.
+  const [ventana, setVentana] = useState<'guardar' | 'abrir' | null>(null);
+  // Copia cifrada ya preparada (nombre y contenido), a la espera de pulsar "Guardar archivo".
+  const [preparada, setPreparada] = useState<{ nombre: string; contenido: string } | null>(null);
+  // Texto del archivo cifrado elegido para recuperar (a la espera de la contraseña).
+  const [archivoCifrado, setArchivoCifrado] = useState<string | null>(null);
 
-  // Guarda la copia. No esperamos a nada antes de llamar a guardarArchivo, porque el
-  // navegador solo deja abrir el menú "Compartir" justo después de tocar el botón.
-  function guardar() {
-    // Fecha y hora actuales.
+  // Cierra la ventana de contraseña y olvida lo preparado.
+  function cerrarVentana() {
+    // Sin ventana.
+    setVentana(null);
+    // Sin copia preparada.
+    setPreparada(null);
+    // Sin archivo pendiente.
+    setArchivoCifrado(null);
+  }
+
+  // Cifra la copia con la contraseña elegida (no la guarda aún: falta pulsar "Guardar archivo").
+  async function cifrarCopia(contrasena: string): Promise<string | null> {
+    // Intentamos cifrar.
+    try {
+      // Fecha y hora actuales.
+      const ahora = new Date();
+      // Texto de la copia cifrada con los datos actuales del almacén.
+      const contenido = await crearTextoCopiaCifrada(useAlmacen.getState(), ahora, contrasena);
+      // La dejamos preparada.
+      setPreparada({ nombre: nombreArchivoCopia(ahora), contenido });
+      // Sin error.
+      return null;
+    } catch {
+      // Error al cifrar.
+      return t('No se ha podido cifrar la copia. Inténtalo de nuevo.');
+    }
+  }
+
+  // Al pulsar "Guardar copia": si se puede cifrar, pedimos la contraseña; si no (app nativa), copia sin cifrar.
+  function empezarGuardado() {
+    // Con cifrado: abrimos la ventana de la contraseña.
+    if (cifradoDisponible()) return setVentana('guardar');
+    // Sin cifrado: fecha actual.
     const ahora = new Date();
-    // Texto de la copia con los datos actuales del almacén.
-    const contenido = crearTextoCopia(useAlmacen.getState(), ahora);
+    // Guardamos la copia sin cifrar directamente.
+    guardar({ nombre: nombreArchivoCopia(ahora), contenido: crearTextoCopia(useAlmacen.getState(), ahora) });
+  }
+
+  // Guarda la copia ya preparada. No esperamos a nada antes de llamar a guardarArchivo, porque el
+  // navegador solo deja abrir el menú "Compartir" justo después de tocar el botón.
+  function guardar(copia = preparada) {
+    // Si no hay, nada.
+    if (!copia) return;
+    // Cerramos la ventana.
+    cerrarVentana();
     // Guardamos el archivo y, al terminar, mostramos un mensaje según el resultado.
-    guardarArchivo(nombreArchivoCopia(ahora), contenido)
+    guardarArchivo(copia.nombre, copia.contenido)
       .then((resultado) => {
         // Si el usuario canceló, quitamos cualquier mensaje anterior.
         if (resultado === 'cancelado') return setMensaje(null);
@@ -63,13 +115,53 @@ export function TarjetaCopiaSeguridad() {
         setMensaje({
           texto:
             resultado === 'descargado'
-              ? 'Copia descargada. Guárdala en un lugar seguro.' // Se descargó.
-              : 'Copia creada. Guárdala en un lugar seguro, por ejemplo en Archivos o iCloud Drive.', // Se compartió.
+              ? t('Copia cifrada descargada. Recuerda su contraseña: sin ella no se puede abrir.') // Se descargó.
+              : t('Copia cifrada creada. Guárdala en Archivos o iCloud Drive y recuerda su contraseña.'), // Se compartió.
           error: false, // Es un éxito.
         });
       })
       // Si algo falla, mostramos un error.
-      .catch(() => setMensaje({ texto: 'No se ha podido crear la copia. Inténtalo de nuevo.', error: true }));
+      .catch(() => setMensaje({ texto: t('No se ha podido crear la copia. Inténtalo de nuevo.'), error: true }));
+  }
+
+  // Pide confirmación y sustituye los datos por los de una copia ya leída.
+  async function aplicarCopia(copia: CopiaLeida) {
+    // Fecha de la copia para mostrarla (solo el día).
+    const fecha = copia.fecha ? fechaCorta(copia.fecha.slice(0, 10)) : t('fecha desconocida');
+    // Pedimos confirmación, porque se sustituyen los datos actuales.
+    const aceptado = await confirmar(
+      t('Recuperar copia'), // Título.
+      t('Se sustituirán tus datos actuales por los de la copia del {0} ({1} cuentas y {2} movimientos).', fecha, copia.datos.cuentas.length, copia.datos.movimientos.length), // Mensaje.
+      t('Recuperar'), // Texto del botón.
+    );
+    // Si no acepta, terminamos.
+    if (!aceptado) return;
+    // Sustituimos los datos.
+    restaurarDatos(copia.datos);
+    // Mensaje de éxito.
+    setMensaje({ texto: t('Copia del {0} recuperada.', fecha), error: false });
+  }
+
+  // Descifra el archivo elegido con la contraseña escrita. Devuelve un error o null.
+  async function abrirCifrada(contrasena: string): Promise<string | null> {
+    // Archivo pendiente.
+    const archivo = archivoCifrado;
+    // Si no hay, nada.
+    if (!archivo) return null;
+    // Intentamos descifrar.
+    try {
+      // Leemos la copia con la contraseña.
+      const copia = await leerCopia(archivo, contrasena);
+      // Cerramos la ventana.
+      cerrarVentana();
+      // Confirmamos y la aplicamos.
+      await aplicarCopia(copia);
+      // Sin error.
+      return null;
+    } catch (error) {
+      // Contraseña incorrecta u otro problema: se muestra en la ventana.
+      return error instanceof Error ? error.message : t('No se ha podido leer el archivo.');
+    }
   }
 
   // Recupera una copia elegida por el usuario.
@@ -82,41 +174,34 @@ export function TarjetaCopiaSeguridad() {
       const contenido = await elegirArchivo();
       // Si no eligió nada, terminamos.
       if (contenido === null) return;
-      // Comprobamos el archivo y obtenemos sus datos (lanza un error si no es válido).
-      const copia = leerCopia(contenido);
-      // Fecha de la copia para mostrarla (solo el día).
-      const fecha = copia.fecha ? fechaCorta(copia.fecha.slice(0, 10)) : 'fecha desconocida';
-      // Pedimos confirmación, porque se sustituyen los datos actuales.
-      const aceptado = await confirmar(
-        'Recuperar copia', // Título.
-        `Se sustituirán tus datos actuales por los de la copia del ${fecha} (${copia.datos.cuentas.length} cuentas y ${copia.datos.movimientos.length} movimientos).`, // Mensaje.
-        'Recuperar', // Texto del botón.
-      );
-      // Si no acepta, terminamos.
-      if (!aceptado) return;
-      // Sustituimos los datos.
-      restaurarDatos(copia.datos);
-      // Mensaje de éxito.
-      setMensaje({ texto: `Copia del ${fecha} recuperada.`, error: false });
+      // Si está cifrada, pedimos la contraseña en la ventana.
+      if (copiaCifrada(contenido)) {
+        // Guardamos el archivo pendiente.
+        setArchivoCifrado(contenido);
+        // Abrimos la ventana.
+        return setVentana('abrir');
+      }
+      // Copia antigua sin cifrar: la leemos (lanza un error si no es válida) y la aplicamos.
+      await aplicarCopia(await leerCopia(contenido));
     } catch (error) {
+      // Si es una copia cifrada que necesita contraseña, abrimos la ventana.
+      if (error instanceof ErrorContrasenaCopia) return setVentana('abrir');
       // Mostramos el mensaje del error (o uno genérico).
-      setMensaje({ texto: error instanceof Error ? error.message : 'No se ha podido leer el archivo.', error: true });
+      setMensaje({ texto: error instanceof Error ? error.message : t('No se ha podido leer el archivo.'), error: true });
     }
   }
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Copia de seguridad" icono="cloud-upload-outline">
+    <Tarjeta titulo={t('Copia de seguridad')} icono="cloud-upload-outline">
       {/* Explicación. */}
       <Text style={texto.secundario}>
-        Tus datos solo están en este dispositivo. Guarda una copia de vez en cuando para no perderlos si cambias de móvil
-        o se borran los datos del navegador.
-      </Text>
-      {/* Botón para guardar la copia. */}
-      <Boton titulo="Guardar copia de seguridad" icono="download-outline" onPress={guardar} />
+        {t('Tus datos solo están en este dispositivo. Guarda una copia cifrada de vez en cuando para no perderlos si cambias de móvil o se borran los datos del navegador.')}</Text>
+      {/* Botón para guardar la copia (primero pide la contraseña). */}
+      <Boton titulo={cifradoDisponible() ? t('Guardar copia cifrada') : t('Guardar copia de seguridad')} icono="download-outline" onPress={empezarGuardado} />
       {/* Botón para recuperar una copia (solo donde se puede elegir un archivo). */}
       {PUEDE_RECUPERAR ? (
-        <Boton titulo="Recuperar una copia" icono="refresh-outline" variante="secundario" onPress={recuperar} />
+        <Boton titulo={t('Recuperar una copia')} icono="refresh-outline" variante="secundario" onPress={recuperar} />
       ) : null}
       {/* Mensaje tras guardar o recuperar. */}
       {mensaje ? (
@@ -134,6 +219,21 @@ export function TarjetaCopiaSeguridad() {
           </Text>
         </View>
       ) : null}
+      {/* Ventana de la contraseña (para cifrar o para abrir una copia). */}
+      <VentanaContrasena
+        visible={ventana !== null}
+        titulo={ventana === 'abrir' ? t('Copia cifrada') : t('Contraseña de la copia')}
+        explicacion={
+          ventana === 'abrir'
+            ? t('Escribe la contraseña con la que se guardó esta copia.')
+            : t('Elige una contraseña para cifrar la copia (al menos 8 caracteres). Si la olvidas, la copia no se podrá abrir: nadie puede recuperarla.')
+        }
+        crear={ventana === 'guardar'}
+        textoBoton={ventana === 'abrir' ? t('Abrir') : t('Cifrar copia')}
+        onEnviar={ventana === 'abrir' ? abrirCifrada : cifrarCopia}
+        onCerrar={cerrarVentana}
+        pasoFinal={preparada ? ({ texto: t('La copia ya está cifrada. Pulsa para guardarla en Archivos, iCloud Drive o donde prefieras.'), boton: t('Guardar archivo'), onPulsar: () => guardar() } satisfies PasoFinal) : null}
+      />
     </Tarjeta>
   );
 }

@@ -27,7 +27,9 @@ import { colorSeccion } from './aspecto';
 // Cálculos del reparto.
 import { normalizarPorcentaje, porcentajeDesdeImporte } from './calculos';
 // Tipos y grupos del reparto.
-import { GRUPOS_REPARTO, infoGrupo, type GrupoReparto, type SeccionReparto } from './tipos';
+import { GRUPOS_REPARTO, infoGrupo, nombreSeccion, type GrupoReparto, type SeccionReparto } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades de la fila.
 interface Props {
@@ -70,23 +72,23 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
             <TextInput
               value={seccion.nombre} // Nombre actual.
               onChangeText={(nombre) => onCambiar({ ...seccion, nombre })} // Al escribir.
-              placeholder="Nombre de la sección" // Texto de ejemplo.
+              placeholder={t('Nombre de la sección')} // Texto de ejemplo.
               placeholderTextColor={colores.textoSecundario} // Color del texto de ejemplo.
-              accessibilityLabel="Nombre de la sección" // Descripción.
+              accessibilityLabel={t('Nombre de la sección')} // Descripción.
               style={[texto.subtitulo, estilos.nombreEditable]} // Estilo.
             />
           ) : (
             // Las básicas muestran su nombre fijo.
-            <Text style={texto.subtitulo}>{seccion.nombre}</Text>
+            <Text style={texto.subtitulo}>{nombreSeccion(seccion)}</Text>
           )}
           {/* Descripción del grupo (en las básicas) o a qué grupo suma (en las propias). */}
           <Text style={texto.secundario}>
-            {seccion.personalizada ? `Cuenta como ${infoGrupo(seccion.grupo).etiqueta.toLowerCase()}` : infoGrupo(seccion.grupo).descripcion}
+            {seccion.personalizada ? t('Cuenta como {0}', infoGrupo(seccion.grupo).etiqueta.toLowerCase()) : infoGrupo(seccion.grupo).descripcion}
           </Text>
         </View>
         {/* Papelera para borrar las secciones propias. */}
         {onEliminar ? (
-          <Pressable onPress={onEliminar} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Eliminar ${seccion.nombre}`} style={estilos.papelera}>
+          <Pressable onPress={onEliminar} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Eliminar {0}', nombreSeccion(seccion))} style={estilos.papelera}>
             {/* Icono de papelera en rojo. */}
             <Icono nombre="trash-outline" color={colores.gasto} tamano={18} />
           </Pressable>
@@ -107,18 +109,18 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
         {/* Botón para restar un punto. */}
         <Pressable
           onPress={() => cambiarPorcentaje(Math.ceil(seccion.porcentaje) - 1)} // Resta 1 (y quita decimales).
-          accessibilityLabel={`${seccion.nombre} menos 1 %`} // Descripción.
+          accessibilityLabel={t('{0} menos 1 %', nombreSeccion(seccion))} // Descripción.
           style={({ pressed }) => [estilos.botonPaso, pressed && estilos.pulsado]} // Estilo.
         >
           {/* Signo menos. */}
           <Icono nombre="remove" color={colores.texto} tamano={18} />
         </Pressable>
         {/* Porcentaje. */}
-        <CampoNumero valor={seccion.porcentaje} onCambiar={cambiarPorcentaje} sufijo="%" etiqueta={`Porcentaje de ${seccion.nombre}`} />
+        <CampoNumero valor={seccion.porcentaje} onCambiar={cambiarPorcentaje} sufijo="%" etiqueta={t('Porcentaje de {0}', nombreSeccion(seccion))} />
         {/* Botón para sumar un punto. */}
         <Pressable
           onPress={() => cambiarPorcentaje(Math.floor(seccion.porcentaje) + 1)} // Suma 1 (y quita decimales).
-          accessibilityLabel={`${seccion.nombre} más 1 %`} // Descripción.
+          accessibilityLabel={t('{0} más 1 %', nombreSeccion(seccion))} // Descripción.
           style={({ pressed }) => [estilos.botonPaso, pressed && estilos.pulsado]} // Estilo.
         >
           {/* Signo más. */}
@@ -131,7 +133,7 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
           valor={importe}
           onCambiar={(euros) => cambiarPorcentaje(porcentajeDesdeImporte(euros, base))}
           sufijo={simboloMoneda(moneda)}
-          etiqueta={`Cantidad de ${seccion.nombre} en ${simboloMoneda(moneda)}`}
+          etiqueta={t('Cantidad de {0} en {1}', nombreSeccion(seccion), simboloMoneda(moneda))}
           deshabilitado={base <= 0}
         />
       </View>

@@ -18,6 +18,8 @@ import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 import { useTema } from '@/compartido/tema';
 // Logo de la cabecera de Inicio.
 import { LogoCabecera } from '@/features/inicio/LogoCabecera';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Crea la función que dibuja el icono de una pestaña: relleno si está activa y de contorno si no.
 function iconoPestana(activo: NombreIcono, inactivo: NombreIcono) {
@@ -47,6 +49,9 @@ export default function LayoutPestanas() {
         headerShadowVisible: false, // Sin línea de sombra bajo la cabecera.
         headerTitleStyle: { color: colores.texto, fontWeight: '800', fontSize: 20 }, // Título en negrita.
         sceneStyle: { backgroundColor: colores.fondo }, // Fondo de cada pestaña.
+        // Las pestañas que no se están viendo se "congelan": no se vuelven a dibujar con cada cambio
+        // de datos hasta que vuelves a ellas. La app va más fluida al apuntar o importar movimientos.
+        freezeOnBlur: true,
       }}
     >
       {/* Pestaña Inicio (página principal): dinero total y cuentas. En la cabecera, el logo centrado en lugar del título. */}
@@ -56,26 +61,26 @@ export default function LayoutPestanas() {
           title: 'Cuentas Claras', // Título de la pestaña del navegador.
           headerTitle: () => <LogoCabecera />, // Logo en la cabecera.
           headerTitleAlign: 'center', // Centrado.
-          tabBarLabel: 'Inicio', // Texto de la barra de pestañas.
+          tabBarLabel: t('Inicio'), // Texto de la barra de pestañas.
           tabBarIcon: iconoPestana('home', 'home-outline'), // Icono.
         }}
       />
       {/* Pestaña Resumen (del periodo elegido arriba). */}
       <Tabs.Screen
         name="resumen"
-        options={{ title: 'Resumen', tabBarLabel: 'Resumen', tabBarIcon: iconoPestana('pie-chart', 'pie-chart-outline') }}
+        options={{ title: t('Resumen'), tabBarLabel: t('Resumen'), tabBarIcon: iconoPestana('pie-chart', 'pie-chart-outline') }}
       />
       {/* Pestaña Movimientos. */}
-      <Tabs.Screen name="movimientos" options={{ title: 'Movimientos', tabBarIcon: iconoPestana('swap-vertical', 'swap-vertical-outline') }} />
+      <Tabs.Screen name="movimientos" options={{ title: t('Movimientos'), tabBarIcon: iconoPestana('swap-vertical', 'swap-vertical-outline') }} />
       {/* Pestaña Plan: título largo en la cabecera y corto en la barra. */}
       <Tabs.Screen
         name="plan"
-        options={{ title: 'Ingresos y gastos fijos', tabBarLabel: 'Plan', tabBarIcon: iconoPestana('calendar', 'calendar-outline') }}
+        options={{ title: t('Ingresos y gastos fijos'), tabBarLabel: t('Plan'), tabBarIcon: iconoPestana('calendar', 'calendar-outline') }}
       />
       {/* Pestaña Configuración: reparto, apariencia y ajustes. */}
       <Tabs.Screen
         name="configuracion"
-        options={{ title: 'Configuración', tabBarLabel: 'Ajustes', tabBarIcon: iconoPestana('settings', 'settings-outline') }}
+        options={{ title: t('Configuración'), tabBarLabel: t('Ajustes'), tabBarIcon: iconoPestana('settings', 'settings-outline') }}
       />
     </Tabs>
   );

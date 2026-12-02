@@ -6,12 +6,12 @@
 // y cambiarlos a través de las "acciones" definidas abajo.
 //
 // Usamos la librería "zustand" para el estado y su complemento "persist" para
-// que los datos se guarden automáticamente en el propio móvil (AsyncStorage).
-// Los datos NO salen del dispositivo: no hay servidor ni conexión con bancos.
+// que los datos se guarden automáticamente en el propio móvil. En la web app se
+// guardan CIFRADOS (ver src/features/seguridad); en la app nativa, en
+// AsyncStorage. Los datos NO salen del dispositivo: no hay servidor ni
+// conexión con bancos.
 // =============================================================================
 
-// AsyncStorage es el almacenamiento permanente del móvil (como un pequeño disco).
-import AsyncStorage from '@react-native-async-storage/async-storage';
 // useSyncExternalStore permite a un componente "escuchar" un valor que vive fuera de React.
 import { useSyncExternalStore } from 'react';
 // create crea el almacén de datos.
@@ -47,10 +47,20 @@ import type { Recurrente } from '@/features/plan-mensual/tipos';
 import { REPARTO_INICIAL, type BaseReparto, type Reparto } from '@/features/reparto/tipos';
 // Tipo de la apariencia (modo claro, oscuro o automático). Solo el tipo, para no crear dependencias circulares.
 import type { Apariencia } from '@/compartido/tema';
+// Idiomas de la app y lectura del idioma guardado.
+import { leerIdioma, type Idioma } from '@/compartido/idioma/idiomas';
+// Dónde se guardan los datos (cifrados en la web).
+import { crearAlmacenamientoDatos } from '@/features/seguridad/almacenamiento';
+// Copia de la apariencia y el idioma para la pantalla de bloqueo.
+import { guardarPreferencias, leerPreferencias } from '@/features/seguridad/preferencias';
+// Estado del bloqueo (para avisar si los datos cifrados no se pueden leer).
+import { useSeguridad } from '@/features/seguridad/seguridad';
 // Datos de ejemplo para probar la app.
 import { crearDatosEjemplo } from './datosEjemplo';
 // Adaptación de los datos guardados con versiones anteriores de la app.
-import { migrarDatos, VERSION_DATOS } from './migraciones';
+import { leerApariencia, migrarDatos, VERSION_DATOS } from './migraciones';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { fijarIdioma, t } from '@/compartido/idioma/traducir';
 
 // -----------------------------------------------------------------------------
 // Forma de los datos guardados
@@ -63,6 +73,7 @@ export interface DatosGuardados {
   baseReparto: BaseReparto; // Sobre qué se aplican los porcentajes.
   moneda: CodigoMoneda; // Moneda con la que se muestran los importes.
   apariencia: Apariencia; // Modo claro, oscuro o automático (sigue al móvil).
+  idioma: Idioma; // Idioma de la app (español o inglés).
   categoriasPropias: Categoria[]; // Categorías de gasto o ingreso creadas por el usuario.
 }
 
@@ -94,6 +105,7 @@ interface Acciones {
   cambiarBaseReparto: (base: BaseReparto) => void; // Cambia la base de los porcentajes.
   cambiarMoneda: (moneda: CodigoMoneda) => void; // Cambia la moneda.
   cambiarApariencia: (apariencia: Apariencia) => void; // Cambia entre modo claro, oscuro o automático.
+  cambiarIdioma: (idioma: Idioma) => void; // Cambia el idioma de la app.
   cambiarMes: (mes: string) => void; // Cambia el mes que se está viendo (y quita el rango).
   cambiarRango: (desde: string, hasta: string) => void; // Elige varios meses seguidos (de "desde" a "hasta").
   guardarCategoria: (categoria: Categoria) => void; // Crea o actualiza una categoría propia.
@@ -116,8 +128,12 @@ export const DATOS_INICIALES: DatosGuardados = {
   baseReparto: 'ingresos', // Los porcentajes se aplican sobre todos los ingresos.
   moneda: 'EUR', // Euros por defecto.
   apariencia: 'sistema', // Automático: sigue el modo claro u oscuro del móvil.
+  idioma: leerIdioma(undefined), // El idioma del móvil si es uno de los disponibles (si no, español).
   categoriasPropias: [], // Sin categorías propias.
 };
+
+// Copia de la apariencia y el idioma guardada aparte (para la pantalla de bloqueo, antes de descifrar).
+const preferencias = leerPreferencias();
 
 // Función auxiliar: sustituye un elemento con el mismo id o lo añade si es nuevo.
 function reemplazarOAnadir<T extends { id: string }>(lista: T[], elemento: T): T[] {
@@ -136,8 +152,12 @@ export const useAlmacen = create<EstadoApp>()(
   persist(
     // set sirve para cambiar el estado; get para leerlo dentro de las acciones.
     (set, get) => ({
-      // Empezamos con los datos iniciales.
+      // Empezamos con los datos iniciales...
       ...DATOS_INICIALES,
+      // ...pero con la apariencia y el idioma de la copia (así la pantalla de bloqueo ya sale como la elegiste).
+      apariencia: leerApariencia(preferencias.apariencia),
+      // Idioma de la copia (o el del móvil).
+      idioma: leerIdioma(preferencias.idioma),
       // Al abrir la app se muestra el mes actual.
       mesSeleccionado: mesActual(),
       // Sin rango: se ve un solo mes.
@@ -292,6 +312,8 @@ export const useAlmacen = create<EstadoApp>()(
       cambiarMoneda: (moneda) => set({ moneda }),
       // Cambia la apariencia (claro, oscuro o automático).
       cambiarApariencia: (apariencia) => set({ apariencia }),
+      // Cambia el idioma.
+      cambiarIdioma: (idioma) => set({ idioma }),
       // Cambia el mes que se está consultando (se ve un solo mes: sin rango).
       cambiarMes: (mesSeleccionado) => set({ mesSeleccionado, rango: null }),
       // Elige varios meses seguidos. Si es el mismo mes, es como elegir ese mes.
@@ -323,19 +345,32 @@ export const useAlmacen = create<EstadoApp>()(
           };
         }),
 
-      // Sustituye todos los datos por un ejemplo realista para explorar la app (se mantiene la apariencia).
+      // Sustituye todos los datos por un ejemplo realista para explorar la app (se mantienen la apariencia y el idioma).
       cargarDatosEjemplo: () =>
-        set((estado) => ({ ...crearDatosEjemplo(new Date()), apariencia: estado.apariencia, mesSeleccionado: mesActual(), rango: null })),
+        set((estado) => ({
+          ...crearDatosEjemplo(new Date()), // Datos de ejemplo.
+          apariencia: estado.apariencia, // Misma apariencia.
+          idioma: estado.idioma, // Mismo idioma.
+          mesSeleccionado: mesActual(), // Mes actual.
+          rango: null, // Sin rango.
+        })),
       // Sustituye todos los datos por los de una copia de seguridad y vuelve al mes actual.
       restaurarDatos: (datos) => set({ ...datos, mesSeleccionado: mesActual(), rango: null }),
-      // Vuelve a dejar la app vacía, como recién instalada (se mantiene la apariencia elegida).
-      borrarTodo: () => set((estado) => ({ ...DATOS_INICIALES, apariencia: estado.apariencia, mesSeleccionado: mesActual(), rango: null })),
+      // Vuelve a dejar la app vacía, como recién instalada (se mantienen la apariencia y el idioma elegidos).
+      borrarTodo: () =>
+        set((estado) => ({ ...DATOS_INICIALES, apariencia: estado.apariencia, idioma: estado.idioma, mesSeleccionado: mesActual(), rango: null })),
     }),
     {
       // Nombre con el que se guardan los datos en el dispositivo.
       name: 'cuentas-claras-datos',
-      // Usamos AsyncStorage (el almacenamiento del móvil) y guardamos en formato JSON.
-      storage: createJSONStorage(() => AsyncStorage),
+      // Guardamos en formato JSON en el almacenamiento del dispositivo (cifrado en la web).
+      storage: createJSONStorage(() => crearAlmacenamientoDatos()),
+      // Si los datos guardados no se pueden leer (por ejemplo, cifrado dañado), mostramos la pantalla de error
+      // en lugar de abrir la app vacía (que podría acabar sustituyendo los datos).
+      onRehydrateStorage: () => (_estado, error) => {
+        // Solo si hubo error.
+        if (error) useSeguridad.getState().avisarError(t('No se han podido leer tus datos guardados.'));
+      },
       // Versión del formato de los datos (sirve para adaptarlos cuando cambia).
       version: VERSION_DATOS,
       // Si los datos guardados son de una versión anterior, los adaptamos al formato actual.
@@ -349,6 +384,7 @@ export const useAlmacen = create<EstadoApp>()(
         baseReparto: estado.baseReparto, // Base del reparto.
         moneda: estado.moneda, // Moneda.
         apariencia: estado.apariencia, // Modo claro, oscuro o automático.
+        idioma: estado.idioma, // Idioma.
         categoriasPropias: estado.categoriasPropias, // Categorías propias.
       }),
     },
@@ -358,10 +394,19 @@ export const useAlmacen = create<EstadoApp>()(
 // Las categorías propias se "registran" en la lista de categorías al arrancar y cada vez que cambian,
 // así cualquier pantalla las encuentra con buscarCategoria o categoriasDeTipo.
 registrarCategoriasPropias(useAlmacen.getState().categoriasPropias);
+// Los textos de la app salen desde el principio en el idioma guardado.
+fijarIdioma(useAlmacen.getState().idioma);
 // Avisos de cambios del almacén.
 useAlmacen.subscribe((estado, anterior) => {
-  // Solo si ha cambiado la lista de categorías propias.
+  // Si ha cambiado el idioma, los textos pasan a salir en el nuevo (antes de que se redibujen las pantallas).
+  if (estado.idioma !== anterior.idioma) fijarIdioma(estado.idioma);
+  // Si ha cambiado la lista de categorías propias, la registramos.
   if (estado.categoriasPropias !== anterior.categoriasPropias) registrarCategoriasPropias(estado.categoriasPropias);
+  // Si han cambiado la apariencia o el idioma, guardamos su copia para la pantalla de bloqueo.
+  if (estado.apariencia !== anterior.apariencia || estado.idioma !== anterior.idioma) {
+    // Copia sin cifrar (no son datos sensibles).
+    guardarPreferencias({ apariencia: estado.apariencia, idioma: estado.idioma });
+  }
 });
 
 // -----------------------------------------------------------------------------

@@ -45,9 +45,15 @@ import { PrimerosPasos } from './PrimerosPasos';
 // Tarjetas del resumen.
 import { TarjetaCapacidad } from './TarjetaCapacidad';
 import { TarjetaReparto } from './TarjetasResumen';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
+// Idioma elegido (para volver a dibujar los textos al cambiarlo).
+import { useIdioma } from '@/compartido/idioma/useIdioma';
 
 // Componente de la pantalla.
 export default function PantallaResumen() {
+  // Se vuelve a dibujar al cambiar el idioma (sus textos usan t()).
+  useIdioma();
   // Datos del almacén.
   const mes = useAlmacen((estado) => estado.mesSeleccionado); // Mes elegido.
   const rango = useAlmacen((estado) => estado.rango); // Rango elegido (o null).
@@ -90,7 +96,7 @@ export default function PantallaResumen() {
   // Quesito elegido (si ya no existe al cambiar de periodo, se ignora).
   const quesitoElegido = quesitos.find((q) => q.id === categoria)?.id ?? null;
   // El periodo dentro de una frase ("este mes", "en noviembre", "de octubre a diciembre").
-  const frase = unMes && mes === mesActual() ? 'este mes' : periodoEnFrase(periodo);
+  const frase = unMes && mes === mesActual() ? t('este mes') : periodoEnFrase(periodo);
 
   // Cifras del balance: del mes (con previstos) o del periodo.
   const cifras: CifrasBalance = unMes
@@ -133,10 +139,10 @@ export default function PantallaResumen() {
         <Tarjeta>
           <EstadoVacio
             icono="calendar-outline"
-            titulo="Aún no hay datos en este periodo"
-            mensaje="Apunta tus movimientos o importa los extractos de tu banco en PDF para ver cómo te fue."
+            titulo={t('Aún no hay datos en este periodo')}
+            mensaje={t('Apunta tus movimientos o importa los extractos de tu banco en PDF para ver cómo te fue.')}
           >
-            <Boton titulo="Importar extracto" icono="document-text-outline" variante="secundario" onPress={() => router.push('/importar-extracto')} />
+            <Boton titulo={t('Importar extracto')} icono="document-text-outline" variante="secundario" onPress={() => router.push('/importar-extracto')} />
           </EstadoVacio>
         </Tarjeta>
       ) : (
@@ -157,12 +163,12 @@ export default function PantallaResumen() {
           {/* 4. Gastos por categoría (si hay gastos). */}
           {quesitos.length > 0 ? (
             <TarjetaGastosCategoria
-              titulo={`¿En qué se va tu dinero ${frase}?`}
+              titulo={t('¿En qué se va tu dinero {0}?', frase)}
               quesitos={quesitos}
               total={totalGastos}
               seleccionado={quesitoElegido}
               onSeleccionar={setCategoria}
-              pistas={{ normal: 'Toca un quesito para ver sus datos en el centro.', elegido: 'Toca otra vez para ver el total.' }}
+              pistas={{ normal: t('Toca un quesito para ver sus datos en el centro.'), elegido: t('Toca otra vez para ver el total.') }}
             />
           ) : null}
           {/* 5. Ahorro e inversión. */}

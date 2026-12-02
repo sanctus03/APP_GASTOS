@@ -9,6 +9,8 @@
 //   3. Los totales de ingresos y gastos del periodo.
 //   4. Filtros (todos / gastos / ingresos), "Ingreso extra" e "Importar extracto".
 //   5. El historial del periodo, agrupado por día.
+//   6. Al final, el desplegable "Tus categorías" para crear y editar
+//      categorías propias de gasto o de ingreso.
 // El botón "+" apunta un gasto nuevo.
 // =============================================================================
 
@@ -27,13 +29,15 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas legibles.
-import { fechaLegible } from '@/compartido/fechas';
+import { fechaLegible, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
+// Desplegable de las categorías propias.
+import { TarjetaCategorias } from '@/features/categorias/TarjetaCategorias';
 // Periodo elegido (un mes o varios) y su selector con ruedas.
 import { mesesDelPeriodo, movimientosDelPeriodo, periodoActual } from '@/features/periodo/periodo';
 import { SelectorPeriodo } from '@/features/periodo/SelectorPeriodo';
@@ -45,6 +49,8 @@ import { CalendarioMes } from './CalendarioMes';
 import { buscarCategoria } from './categorias';
 // Tipos.
 import type { Movimiento, TipoMovimiento } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Filtros posibles de la lista.
 type Filtro = 'todos' | TipoMovimiento;
@@ -54,6 +60,9 @@ function nuevoMovimiento(tipo: TipoMovimiento) {
   // Navegamos a /movimiento/nuevo pasando el tipo.
   router.push({ pathname: '/movimiento/[id]', params: { id: 'nuevo', tipo } });
 }
+
+// Días de movimientos que se dibujan en cada tanda de la lista.
+const DIAS_POR_TANDA = 31;
 
 // Componente de la pantalla.
 export default function PantallaMovimientos() {
@@ -96,6 +105,18 @@ export default function PantallaMovimientos() {
   const filtrados = diaElegido ? porTipo.filter((m) => m.fecha === diaElegido) : porTipo;
   // Agrupamos por día para la lista.
   const grupos = agruparPorDia(filtrados);
+  // Nombre de cada cuenta por su id (buscar en un mapa es instantáneo, aunque haya cientos de movimientos).
+  const nombresCuenta = useMemo(() => new Map(cuentas.map((c) => [c.id, c.nombre])), [cuentas]);
+  // Cuántos días de la lista se dibujan. Para que la pantalla vaya fluida aunque haya cientos de
+  // movimientos (por ejemplo, tras importar extractos), se dibujan por tandas: "Mostrar más" añade otra.
+  // Si cambia el periodo, el filtro o el día, se vuelve a empezar por la primera tanda.
+  const claveLista = `${periodo.desde}|${periodo.hasta}|${filtro}|${diaElegido ?? ''}`;
+  // Tanda guardada (con la clave de la lista a la que pertenece).
+  const [tanda, setTanda] = useState({ clave: claveLista, dias: DIAS_POR_TANDA });
+  // Días visibles: los guardados si son de esta misma lista; si no, la primera tanda.
+  const diasVisibles = tanda.clave === claveLista ? tanda.dias : DIAS_POR_TANDA;
+  // Días que se dibujan ahora.
+  const gruposVisibles = grupos.slice(0, diasVisibles);
   // Total de ingresos del periodo.
   const totalIngresos = sumarImportes(delPeriodo.filter((m) => m.tipo === 'ingreso'));
   // Total de gastos del periodo.
@@ -114,9 +135,9 @@ export default function PantallaMovimientos() {
     // Datos de la categoría.
     const categoria = buscarCategoria(movimiento.categoriaId);
     // Nombre de la cuenta (si tiene).
-    const cuenta = cuentas.find((c) => c.id === movimiento.cuentaId)?.nombre;
+    const cuenta = movimiento.cuentaId ? nombresCuenta.get(movimiento.cuentaId) : undefined;
     // Etiqueta para los cobros y pagos que vienen del plan mensual.
-    const origen = movimiento.recurrenteId ? (movimiento.tipo === 'ingreso' ? 'Ingreso mensual' : 'Gasto fijo') : null;
+    const origen = movimiento.recurrenteId ? (movimiento.tipo === 'ingreso' ? t('Ingreso mensual') : t('Gasto fijo')) : null;
     // Si la nota ocupa el título, mostramos la categoría aquí.
     const nombreCategoria = movimiento.nota ? categoria.nombre : null;
     // Unimos las partes que existan con " · ".
@@ -126,7 +147,7 @@ export default function PantallaMovimientos() {
   // Dibujamos la pantalla.
   return (
     // Pantalla con botón flotante para apuntar un gasto.
-    <Pantalla flotante={<BotonFlotante etiqueta="Apuntar gasto" onPress={() => nuevoMovimiento('gasto')} />}>
+    <Pantalla flotante={<BotonFlotante etiqueta={t('Apuntar gasto')} onPress={() => nuevoMovimiento('gasto')} />}>
       {/* Periodo que se ve (justo encima del calendario). */}
       <SelectorPeriodo />
       {/* Calendario del mes (con píldoras si el periodo tiene varios meses). */}
@@ -152,7 +173,7 @@ export default function PantallaMovimientos() {
             <View style={[estilos.circulo, { backgroundColor: colores.ingresoSuave }]}>
               <Icono nombre="arrow-down" tamano={14} color={colores.ingreso} />
             </View>
-            <Text style={texto.secundario}>Ingresos</Text>
+            <Text style={texto.secundario}>{t('Ingresos')}</Text>
           </View>
           {/* Cifra. */}
           <Text style={[estilos.cifra, { color: colores.ingreso }]} numberOfLines={1}>
@@ -166,7 +187,7 @@ export default function PantallaMovimientos() {
             <View style={[estilos.circulo, { backgroundColor: colores.gastoSuave }]}>
               <Icono nombre="arrow-up" tamano={14} color={colores.gasto} />
             </View>
-            <Text style={texto.secundario}>Gastos</Text>
+            <Text style={texto.secundario}>{t('Gastos')}</Text>
           </View>
           {/* Cifra. */}
           <Text style={[estilos.cifra, { color: colores.gasto }]} numberOfLines={1}>
@@ -179,9 +200,9 @@ export default function PantallaMovimientos() {
         {/* Selector del filtro. */}
         <SelectorOpciones<Filtro>
           opciones={[
-            { valor: 'todos', etiqueta: 'Todos' }, // Sin filtrar.
-            { valor: 'gasto', etiqueta: 'Gastos' }, // Solo gastos.
-            { valor: 'ingreso', etiqueta: 'Ingresos' }, // Solo ingresos.
+            { valor: 'todos', etiqueta: t('Todos') }, // Sin filtrar.
+            { valor: 'gasto', etiqueta: t('Gastos') }, // Solo gastos.
+            { valor: 'ingreso', etiqueta: t('Ingresos') }, // Solo ingresos.
           ]}
           valor={filtro}
           onCambiar={setFiltro}
@@ -189,8 +210,8 @@ export default function PantallaMovimientos() {
       </View>
       {/* Acciones: apuntar un ingreso suelto o importar el extracto del banco. */}
       <View style={estilos.acciones}>
-        <Boton titulo="Ingreso extra" icono="add-circle-outline" variante="texto" compacto onPress={() => nuevoMovimiento('ingreso')} />
-        <Boton titulo="Importar extracto" icono="document-attach-outline" variante="texto" compacto onPress={() => router.push('/importar-extracto')} />
+        <Boton titulo={t('Ingreso extra')} icono="add-circle-outline" variante="texto" compacto onPress={() => nuevoMovimiento('ingreso')} />
+        <Boton titulo={t('Importar extracto')} icono="document-attach-outline" variante="texto" compacto onPress={() => router.push('/importar-extracto')} />
       </View>
 
       {/* Aviso de que la lista está filtrada por un día del calendario. */}
@@ -200,10 +221,10 @@ export default function PantallaMovimientos() {
           <Icono nombre="calendar-outline" tamano={16} color={colores.primario} />
           {/* Qué día se está viendo. */}
           <Text style={[texto.normal, estilos.avisoTexto]} numberOfLines={1}>
-            Solo el {fechaLegible(diaElegido).toLowerCase()} · {filtrados.length === 1 ? '1 movimiento' : `${filtrados.length} movimientos`}
+            {t('Solo el')}{' '}{mesEnFrase(fechaLegible(diaElegido))} · {filtrados.length === 1 ? t('1 movimiento') : t('{0} movimientos', filtrados.length)}
           </Text>
           {/* Botón para volver a ver todo el periodo. */}
-          <Boton titulo="Ver todos" variante="texto" compacto onPress={verTodo} />
+          <Boton titulo={t('Ver todos')} variante="texto" compacto onPress={verTodo} />
         </View>
       ) : null}
 
@@ -213,13 +234,13 @@ export default function PantallaMovimientos() {
         <Tarjeta>
           <EstadoVacio
             icono="receipt-outline"
-            titulo="Sin movimientos"
-            mensaje="No hay movimientos en este periodo. Pulsa el botón + para apuntar un gasto. El cobro del sueldo y el pago de los gastos fijos se marcan desde la pestaña Plan."
+            titulo={t('Sin movimientos')}
+            mensaje={t('No hay movimientos en este periodo. Pulsa el botón + para apuntar un gasto. El cobro del sueldo y el pago de los gastos fijos se marcan desde la pestaña Plan.')}
           />
         </Tarjeta>
       ) : (
-        // Recorremos los días.
-        grupos.map((grupo) => (
+        // Recorremos los días de las tandas visibles.
+        gruposVisibles.map((grupo) => (
           // Tarjeta del día con su balance a la derecha.
           <Tarjeta
             key={grupo.fecha} // Clave única: la fecha.
@@ -249,6 +270,19 @@ export default function PantallaMovimientos() {
           </Tarjeta>
         ))
       )}
+
+      {/* Si quedan días sin dibujar, botón para ver la siguiente tanda. */}
+      {grupos.length > diasVisibles ? (
+        <Boton
+          titulo={t('Mostrar más ({0} días)', grupos.length - diasVisibles)}
+          icono="chevron-down"
+          variante="secundario"
+          onPress={() => setTanda({ clave: claveLista, dias: diasVisibles + DIAS_POR_TANDA })}
+        />
+      ) : null}
+
+      {/* Categorías propias (crear, editar y borrar). */}
+      <TarjetaCategorias />
     </Pantalla>
   );
 }
