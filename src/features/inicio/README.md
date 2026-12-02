@@ -13,7 +13,9 @@ Arriba del todo, en la cabecera, el **logo** de la app centrado (`LogoCabecera.t
    - La **fila deslizable de cuentas**, ordenadas solas de más a menos dinero. Cada ficha tiene su saldo, su TAE o rentabilidad esperada (y si descuenta IRPF) y una barra con su parte del total. Al tocar una ficha se abre la **pantalla de la cuenta** (ver [`src/features/cuentas`](../cuentas/README.md)). La última ficha, **Añadir cuenta**, crea una nueva.
 3. **Tu capacidad este mes** (solo cifras, sin porcentajes): lo que te queda para el día a día en grande y una **barra que se va llenando** con lo gastado hasta el límite del mes. La barra cambia de color según te acercas al límite (verde hasta la mitad, luego amarillo, naranja y rojo al llegar o pasarte) y una rayita marca lo que llevarías gastado a un ritmo constante. Debajo, dos baldosas con lo que deberías **ahorrar** e **invertir** este mes (con sus secciones propias si las hay). Arriba a la derecha se mantiene la valoración: **vas bien**, **vas justo** o **te has pasado**.
 
-Si todavía no hay cuentas, la página invita a crear la primera o a probar la app con datos de ejemplo.
+4. Los accesos a **Inversión y mercados** y al **Asistente**, el chat de dudas (ver [`src/features/asistente`](../asistente/README.md)). Inicio es el único sitio desde el que se abre el asistente.
+
+Si todavía no hay cuentas, la página invita a crear la primera o a probar la app con datos de ejemplo, y debajo ofrece el asistente para ayudar a empezar.
 
 ## Archivos
 
@@ -30,6 +32,7 @@ Si todavía no hay cuentas, la página invita a crear la primera o a probar la a
 | `GraficoCuentas.tsx` | El gráfico de anillo y su leyenda. |
 | `TarjetaCapacidades.tsx` | La tarjeta "Tu capacidad este mes" (barra de gasto con color, ahorro e inversión). Usa el cálculo de [`src/features/resumen/capacidad.ts`](../resumen/capacidad.ts). |
 | (de `src/features/inversion`) `TarjetaAccesoInversion.tsx` | Debajo de la capacidad: la fila **Inversión y mercados** con el dinero invertido, que abre la pantalla de inversión. |
+| (de `src/features/asistente`) `TarjetaAccesoAsistente.tsx` | Debajo: la fila **Asistente**, que abre el chat de dudas. |
 
 El gráfico de anillo en sí es un componente reutilizable que vive en [`src/compartido/componentes/GraficoAnillo.tsx`](../../compartido/componentes/GraficoAnillo.tsx).
 

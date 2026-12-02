@@ -15,7 +15,7 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 
 - **Todo se guarda cifrado** (AES-256-GCM) en la base de datos del navegador (IndexedDB). Al actualizar desde la 1.5, los datos antiguos sin cifrar se cifran y la copia sin cifrar se borra.
 - **Bloqueo con código** (PIN de 6 cifras o contraseña) en *Ajustes → Seguridad*. Con código, la llave de los datos solo se obtiene con él: nadie que copie los archivos del navegador puede leer tus datos sin el código.
-- **Face ID o huella** (iOS 18 o superior) con llaves de acceso: el código no se guarda en ningún sitio.
+- **Face ID o huella** (iOS 18 o superior) con llaves de acceso: el código no se guarda en ningún sitio. Si está activado, se pide solo al abrir la app.
 - **Esperas tras 5 códigos incorrectos** (30 s, 1 min, 5 min y luego 15 min por intento).
 - **Bloqueo automático** al salir de la app (al momento o tras 1, 5 o 15 minutos) y **cortina** que tapa los saldos en el selector de apps.
 - Mientras la app está bloqueada, todo lo que hay detrás queda oculto del todo: no se ve y tampoco lo pueden leer VoiceOver ni otros lectores de pantalla.

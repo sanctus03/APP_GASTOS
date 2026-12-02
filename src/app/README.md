@@ -17,6 +17,7 @@ Expo Router convierte cada archivo de esta carpeta en una pantalla. Para que el 
 | `categoria/[id].tsx` | `/categoria/nueva` (opcional `?tipo=gasto` o `?tipo=ingreso`), `/categoria/<id>` | Formulario de categoría propia (nombre, icono de la galería y color). |
 | `importar-extracto.tsx` | `/importar-extracto` (opcional `?cuenta=<id>`) | Importar el extracto del banco en PDF. |
 | `inversion.tsx` | `/inversion` | Inversión y mercados: tus cuentas de inversión y los mercados nacionales e internacionales. |
+| `asistente.tsx` | `/asistente` | Asistente: chat de dudas sin internet (se abre solo desde Inicio). |
 | `recurrente/[id].tsx` | `/recurrente/nuevo`, `/recurrente/<id>` | Formulario de ingreso mensual o gasto fijo. |
 
 Los paréntesis de `(pestanas)` indican un **grupo**: agrupa pantallas sin añadir nada a la dirección.

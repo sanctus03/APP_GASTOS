@@ -12,6 +12,8 @@
 //      cuenta; la ficha "Añadir cuenta" del final crea una nueva.
 //   3. Debajo, la capacidad del mes: cuánto puedes gastar (con una barra que
 //      cambia de color al acercarte al límite), ahorrar e invertir.
+//   4. Los accesos a "Inversión y mercados" y al "Asistente" (el chat de dudas,
+//      que solo se abre desde aquí).
 // Si todavía no hay cuentas, invita a crear la primera o a probar la app con
 // datos de ejemplo.
 // =============================================================================
@@ -54,6 +56,8 @@ import { TarjetaTotal } from './TarjetaTotal';
 import { t } from '@/compartido/idioma/traducir';
 // Acceso a la pantalla de inversión y mercados.
 import { TarjetaAccesoInversion } from '@/features/inversion/TarjetaAccesoInversion';
+// Acceso al chat del asistente (solo está aquí, en Inicio).
+import { TarjetaAccesoAsistente } from '@/features/asistente/TarjetaAccesoAsistente';
 
 // Abre la pantalla de una cuenta (saldo, previsión y movimientos).
 function abrirCuenta(id: string) {
@@ -112,20 +116,25 @@ export default function PantallaInicio() {
 
       {/* Sin cuentas: mensaje de bienvenida. Con cuentas: gráfico y fichas. */}
       {cuentas.length === 0 ? (
-        // Tarjeta con el mensaje de "aún no hay cuentas".
-        <Tarjeta>
-          {/* Mensaje vacío con botones. */}
-          <EstadoVacio
-            icono="card-outline"
-            titulo={t('Añade tus cuentas')}
-            mensaje={t('Apunta tus cuentas bancarias, de ahorro, de inversión o tu efectivo y verás aquí todo tu dinero de un vistazo.')}
-          >
-            {/* Botón para crear la primera cuenta. */}
-            <Boton titulo={t('Añadir mi primera cuenta')} icono="add" onPress={nuevaCuenta} />
-            {/* Botón para ver la app con datos de ejemplo. */}
-            <Boton titulo={t('Probar con datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
-          </EstadoVacio>
-        </Tarjeta>
+        <>
+          {/* Tarjeta con el mensaje de "aún no hay cuentas". */}
+          <Tarjeta>
+            {/* Mensaje vacío con botones. */}
+            <EstadoVacio
+              icono="card-outline"
+              titulo={t('Añade tus cuentas')}
+              mensaje={t('Apunta tus cuentas bancarias, de ahorro, de inversión o tu efectivo y verás aquí todo tu dinero de un vistazo.')}
+            >
+              {/* Botón para crear la primera cuenta. */}
+              <Boton titulo={t('Añadir mi primera cuenta')} icono="add" onPress={nuevaCuenta} />
+              {/* Botón para ver la app con datos de ejemplo. */}
+              <Boton titulo={t('Probar con datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
+            </EstadoVacio>
+          </Tarjeta>
+
+          {/* Acceso al asistente: también sin cuentas, para ayudar a empezar. */}
+          <TarjetaAccesoAsistente />
+        </>
       ) : (
         <>
           {/* Tus cuentas: gráfico de anillo y fichas en un solo bloque. */}
@@ -136,6 +145,9 @@ export default function PantallaInicio() {
 
           {/* Acceso a la pantalla de inversión y mercados. */}
           <TarjetaAccesoInversion />
+
+          {/* Acceso al chat del asistente. */}
+          <TarjetaAccesoAsistente />
 
           {/* Explicación de cómo se actualizan los saldos. */}
           <Text style={texto.secundario}>
