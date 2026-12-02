@@ -1,6 +1,6 @@
 # Extractos del banco (importar el PDF)
 
-Permite cargar el **extracto del banco en PDF** y añadir solos sus gastos e ingresos a la **cuenta del extracto**, cada uno en su mes y con su categoría. Con eso se actualizan el **saldo de la cuenta**, el **resumen de cada mes**, el **gráfico por categorías** y el **análisis anual**.
+Permite cargar el **extracto del banco en PDF** y añadir solos sus gastos e ingresos a la **cuenta del extracto**, cada uno en su mes y con su categoría. Con eso se actualizan el **saldo de la cuenta**, el **resumen de cada mes**, el **gráfico por categorías** y el **resumen de cualquier periodo**.
 
 Se abre desde **Movimientos → Importar extracto** o desde la pantalla de una cuenta (**Importar extracto (PDF)**, que ya elige esa cuenta).
 

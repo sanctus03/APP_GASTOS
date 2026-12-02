@@ -1,23 +1,27 @@
 // =============================================================================
 // PANTALLA "INICIO" (PÁGINA PRINCIPAL)
 // -----------------------------------------------------------------------------
-// Es lo primero que se ve al abrir la app. De un vistazo muestra:
+// Es lo primero que se ve al abrir la app (con el logo centrado arriba). De un
+// vistazo muestra:
 //   1. El dinero total entre todas las cuentas (bloque grande con degradado).
-//   2. Una fila deslizable con una ficha por cuenta, ordenadas solas de más a
-//      menos dinero. Tocar una abre la pantalla de la cuenta (con su
-//      previsión); la ficha "Añadir cuenta" del final crea una nueva.
-//   3. Un gráfico de anillo con cómo se reparte el dinero entre las cuentas.
-//   4. Debajo, la capacidad del mes: cuánto puedes gastar, ahorrar e invertir.
+//      Al tocarlo se abre debajo su evolución prevista con la previsión de las
+//      cuentas remuneradas y de inversión.
+//   2. "Tus cuentas", en un solo bloque: el gráfico de anillo con cómo se
+//      reparte el dinero y la fila deslizable con una ficha por cuenta,
+//      ordenadas solas de más a menos dinero. Tocar una abre la pantalla de la
+//      cuenta; la ficha "Añadir cuenta" del final crea una nueva.
+//   3. Debajo, la capacidad del mes: cuánto puedes gastar (con una barra que
+//      cambia de color al acercarte al límite), ahorrar e invertir.
 // Si todavía no hay cuentas, invita a crear la primera o a probar la app con
 // datos de ejemplo.
 // =============================================================================
 
 // router permite navegar entre pantallas.
 import { router } from 'expo-router';
-// useMemo evita repetir cálculos si los datos no han cambiado.
-import { useMemo } from 'react';
+// useMemo evita repetir cálculos si los datos no han cambiado; useState guarda si se ve la evolución.
+import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -25,7 +29,7 @@ import { EstadoVacio } from '@/compartido/componentes/Listas';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, useTema } from '@/compartido/tema';
+import { useTema } from '@/compartido/tema';
 // Pedir confirmación antes de sustituir datos.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -38,17 +42,14 @@ import { interesesDelMes } from '@/features/cuentas/intereses';
 import { calcularResumenMes } from '@/features/resumen/capacidad';
 // Cálculos de esta página.
 import { dineroPositivo, repartoPorCuenta } from './calculos';
-// Fichas de cuenta.
-import { ANCHO_FICHA, FichaCuenta, FichaNuevaCuenta } from './FichaCuenta';
-// Gráfico de anillo con el reparto.
-import { GraficoCuentas } from './GraficoCuentas';
 // Tarjeta con la capacidad de gasto, ahorro e inversión del mes.
 import { TarjetaCapacidades } from './TarjetaCapacidades';
+// Bloque "Tus cuentas" (anillo + fichas).
+import { TarjetaCuentas } from './TarjetaCuentas';
+// Evolución prevista del dinero total.
+import { TarjetaEvolucion } from './TarjetaEvolucion';
 // Bloque con el total.
 import { TarjetaTotal } from './TarjetaTotal';
-
-// Separación entre fichas de la fila deslizable.
-const SEPARACION_FICHAS = espacio.m;
 
 // Abre la pantalla de una cuenta (saldo, previsión y movimientos).
 function abrirCuenta(id: string) {
@@ -66,8 +67,8 @@ function nuevaCuenta() {
 export default function PantallaInicio() {
   // Textos del modo actual.
   const { texto } = useTema();
-  // Estilos del modo actual.
-  const estilos = useEstilos();
+  // ¿Se ve la evolución del dinero total?
+  const [verEvolucion, setVerEvolucion] = useState(false);
   // Datos del almacén.
   const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
   const movimientos = useAlmacen((estado) => estado.movimientos); // Gastos e ingresos.
@@ -100,8 +101,10 @@ export default function PantallaInicio() {
   // Dibujamos la pantalla.
   return (
     <Pantalla>
-      {/* Bloque con el dinero total. */}
-      <TarjetaTotal cuentas={cuentas} interesesMes={interesesMes} />
+      {/* Bloque con el dinero total: al tocarlo se abre o cierra su evolución. */}
+      <TarjetaTotal cuentas={cuentas} interesesMes={interesesMes} abierta={verEvolucion} onPress={() => setVerEvolucion((v) => !v)} />
+      {/* Evolución prevista del dinero total (si se ha abierto y hay cuentas). */}
+      {verEvolucion && cuentas.length > 0 ? <TarjetaEvolucion cuentas={cuentas} /> : null}
 
       {/* Sin cuentas: mensaje de bienvenida. Con cuentas: gráfico y fichas. */}
       {cuentas.length === 0 ? (
@@ -121,34 +124,8 @@ export default function PantallaInicio() {
         </Tarjeta>
       ) : (
         <>
-          {/* Título de la sección de fichas. */}
-          <View style={estilos.cabeceraSeccion}>
-            {/* Título con el número de cuentas. */}
-            <Text style={texto.subtitulo}>Tus cuentas · {cuentas.length}</Text>
-            {/* Ayuda. */}
-            <Text style={texto.secundario}>{cuentas.length > 1 ? 'Desliza para ver más' : 'Toca para ver más'}</Text>
-          </View>
-
-          {/* Fila deslizable de fichas, de más a menos dinero. */}
-          <ScrollView
-            horizontal // Se desliza de lado.
-            showsHorizontalScrollIndicator={Platform.OS === 'web'} // Barra solo en web (para usarla con el ratón).
-            snapToInterval={ANCHO_FICHA + SEPARACION_FICHAS} // Al soltar, encaja en la ficha más cercana.
-            decelerationRate="fast" // Frena rápido para que el encaje se note.
-            style={estilos.fila} // Sale hasta los bordes de la pantalla.
-            contentContainerStyle={estilos.contenidoFila} // Relleno y separación entre fichas.
-          >
-            {/* Una ficha por cuenta, de más a menos dinero. */}
-            {porciones.map((porcion) => (
-              // Ficha de la cuenta; al tocarla se abre su pantalla.
-              <FichaCuenta key={porcion.cuenta.id} porcion={porcion} onPress={() => abrirCuenta(porcion.cuenta.id)} />
-            ))}
-            {/* Ficha final para añadir otra cuenta. */}
-            <FichaNuevaCuenta onPress={nuevaCuenta} />
-          </ScrollView>
-
-          {/* Gráfico de anillo, solo si hay dinero que repartir. */}
-          {hayDinero ? <GraficoCuentas porciones={porciones} /> : null}
+          {/* Tus cuentas: gráfico de anillo y fichas en un solo bloque. */}
+          <TarjetaCuentas porciones={porciones} hayDinero={hayDinero} onAbrir={abrirCuenta} onNueva={nuevaCuenta} />
 
           {/* Capacidad de gasto, ahorro e inversión del mes. */}
           <TarjetaCapacidades resumen={resumen} reparto={reparto} />
@@ -163,13 +140,3 @@ export default function PantallaInicio() {
     </Pantalla>
   );
 }
-
-// Estilos de la pantalla (cambian con el modo claro u oscuro).
-const useEstilos = crearEstilos(() => ({
-  // Fila del título de sección con la ayuda a la derecha.
-  cabeceraSeccion: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: espacio.xs, marginBottom: -espacio.s },
-  // Fila deslizable: se estira hasta los bordes de la pantalla (anula el margen de la página).
-  fila: { marginHorizontal: -espacio.l, flexGrow: 0 },
-  // Contenido de la fila: mismo margen que la página, separación entre fichas y sitio para la sombra.
-  contenidoFila: { paddingHorizontal: espacio.l, paddingVertical: espacio.xs, gap: SEPARACION_FICHAS, alignItems: 'stretch' },
-}));

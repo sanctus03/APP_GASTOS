@@ -1,11 +1,15 @@
 // =============================================================================
-// PANTALLA "CONFIGURACIÓN"
+// PANTALLA "CONFIGURACIÓN" (PESTAÑA AJUSTES)
 // -----------------------------------------------------------------------------
-// Reúne todo lo que se puede ajustar en la app, en tres bloques:
-//   1. Apariencia: modo claro, oscuro o automático.
-//   2. Reparto de ingresos: plantillas rápidas, porcentajes (en % o en euros),
-//      secciones propias, base del reparto y vista previa.
-//   3. General: moneda, copia de seguridad y datos (ejemplo y borrado).
+// Reúne todo lo que se puede ajustar en la app, por apartados:
+//   1. Accesibilidad: modo claro, oscuro o automático.
+//   2. Plantillas: reparto de ingresos en una tarjeta desplegable (plantillas
+//      rápidas, "Personalizada" con sus porcentajes y, más abajo, sobre qué se
+//      aplican los porcentajes).
+//   3. Configuración de cuentas: lista de cuentas para abrirlas o añadir otra.
+//   4. Unidad monetaria: la moneda con la que se muestran los importes.
+//   5. Categorías: categorías propias de gasto o de ingreso.
+//   6. Sistema: copia de seguridad, datos de ejemplo y borrar los datos.
 // =============================================================================
 
 // Constants da acceso a la configuración de la app (por ejemplo, la versión).
@@ -27,15 +31,35 @@ import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Tarjeta de las categorías propias.
+import { TarjetaCategorias } from '@/features/categorias/TarjetaCategorias';
 // Tarjeta para guardar y recuperar copias de seguridad.
 import { TarjetaCopiaSeguridad } from '@/features/copia-seguridad/TarjetaCopiaSeguridad';
+// Lista de cuentas.
+import { TarjetaConfigCuentas } from '@/features/cuentas/TarjetaConfigCuentas';
 // Bloque del reparto de ingresos.
 import { ConfiguracionReparto } from '@/features/reparto/ConfiguracionReparto';
 // Tarjeta del modo claro u oscuro.
 import { TarjetaApariencia } from './TarjetaApariencia';
 
+// Título de un apartado con su explicación opcional debajo.
+function Apartado({ titulo, explicacion }: { titulo: string; explicacion?: string }) {
+  // Textos del modo actual.
+  const { texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Título y explicación.
+  return (
+    <View style={estilos.cabeceraSeccion}>
+      {/* Título del apartado. */}
+      <Text style={texto.seccion}>{titulo}</Text>
+      {/* Explicación (si hay). */}
+      {explicacion ? <Text style={texto.secundario}>{explicacion}</Text> : null}
+    </View>
+  );
+}
 
-// Versión de la app para mostrar: la de app.json sin el ".0" final ('1.4.0' → '1.4').
+// Versión de la app para mostrar: la de app.json sin el ".0" final ('1.5.0' → '1.5').
 // Se sube con cada entrega: 1.0, 1.1, 1.2... (ver "Versiones" en el README principal).
 function versionCorta(version: string | undefined): string {
   // Si no se conoce, la primera; si acaba en ".0", se quita.
@@ -81,25 +105,23 @@ export default function PantallaConfiguracion() {
   // Dibujamos la pantalla.
   return (
     <Pantalla>
-      {/* ---------- 1. Apariencia ---------- */}
-      <Text style={texto.seccion}>Apariencia</Text>
+      {/* ---------- 1. Accesibilidad ---------- */}
+      <Apartado titulo="Accesibilidad" />
       <TarjetaApariencia />
 
-      {/* ---------- 2. Reparto de ingresos ---------- */}
-      <View style={estilos.cabeceraSeccion}>
-        {/* Título del bloque. */}
-        <Text style={texto.seccion}>Reparto de ingresos</Text>
-        {/* Explicación. */}
-        <Text style={texto.secundario}>
-          Decide qué parte de tus ingresos va a gastar, ahorrar e invertir. La app usa este reparto para calcular cuánto
-          puedes gastar cada mes.
-        </Text>
-      </View>
+      {/* ---------- 2. Plantillas ---------- */}
+      <Apartado
+        titulo="Plantillas"
+        explicacion="Decide qué parte de tus ingresos va a gastar, ahorrar e invertir. La app usa este reparto para calcular cuánto puedes gastar cada mes."
+      />
       <ConfiguracionReparto />
 
-      {/* ---------- 3. General ---------- */}
-      <Text style={texto.seccion}>General</Text>
-      {/* Moneda. */}
+      {/* ---------- 3. Configuración de cuentas ---------- */}
+      <Apartado titulo="Configuración de cuentas" explicacion="Toca una cuenta para ver sus datos, editarla o borrarla." />
+      <TarjetaConfigCuentas />
+
+      {/* ---------- 4. Unidad monetaria ---------- */}
+      <Apartado titulo="Unidad monetaria" />
       <Tarjeta titulo="Moneda" icono="cash-outline">
         {/* Selector de moneda. */}
         <SelectorOpciones<CodigoMoneda>
@@ -111,6 +133,12 @@ export default function PantallaConfiguracion() {
         <Text style={texto.secundario}>Cambiar la moneda solo cambia cómo se muestran los importes; no los convierte.</Text>
       </Tarjeta>
 
+      {/* ---------- 5. Categorías ---------- */}
+      <Apartado titulo="Categorías" />
+      <TarjetaCategorias />
+
+      {/* ---------- 6. Sistema ---------- */}
+      <Apartado titulo="Sistema" />
       {/* Copia de seguridad: guardar y recuperar todos los datos. */}
       <TarjetaCopiaSeguridad />
 
@@ -139,7 +167,7 @@ export default function PantallaConfiguracion() {
 
 // Estilos de la pantalla.
 const useEstilos = crearEstilos(() => ({
-  // Título del bloque con su explicación.
+  // Título del apartado con su explicación.
   cabeceraSeccion: { gap: espacio.xs, marginTop: espacio.s },
   // Fila con icono y texto.
   fila: { flexDirection: 'row', gap: espacio.s, alignItems: 'flex-start' },

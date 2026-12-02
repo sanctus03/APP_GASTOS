@@ -3,9 +3,9 @@
 // Secciones básicas del reparto.
 import { seccionesBasicas } from '@/features/reparto/tipos';
 // Funciones a probar.
-import { leerApariencia, migrarDatos } from './migraciones';
+import { leerApariencia, migrarDatos, VERSION_DATOS } from './migraciones';
 
-// Pruebas de la migración de la versión 1 a la 2.
+// Pruebas de la migración de los datos guardados.
 describe('migrarDatos', () => {
   // El reparto antiguo se convierte en secciones y se añade la apariencia.
   it('convierte los datos de la versión 1', () => {
@@ -25,12 +25,19 @@ describe('migrarDatos', () => {
     // Reparto inicial (70/20/10).
     expect(migrados.reparto).toEqual(seccionesBasicas(70, 20, 10));
   });
-  // Los datos que ya están en la versión actual no se tocan.
-  it('no cambia los datos de la versión actual', () => {
+  // De la versión 2 a la 3 se añade la lista vacía de categorías propias.
+  it('añade las categorías propias a los datos de la versión 2', () => {
     // Datos de la versión 2.
     const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro' };
+    // Se conserva todo y se añade la lista vacía.
+    expect(migrarDatos(datos, 2)).toEqual({ ...datos, categoriasPropias: [] });
+  });
+  // Los datos que ya están en la versión actual no se tocan.
+  it('no cambia los datos de la versión actual', () => {
+    // Datos de la versión actual.
+    const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro', categoriasPropias: [] };
     // Se devuelven iguales.
-    expect(migrarDatos(datos, 2)).toEqual(datos);
+    expect(migrarDatos(datos, VERSION_DATOS)).toEqual(datos);
   });
 });
 

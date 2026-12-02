@@ -1,8 +1,12 @@
 // =============================================================================
 // CATEGORÍAS DE GASTOS E INGRESOS
 // -----------------------------------------------------------------------------
-// Lista fija de categorías para clasificar el dinero. Cada una tiene un icono y
-// un color para que las listas y los resúmenes se entiendan de un vistazo.
+// Lista de categorías para clasificar el dinero. Cada una tiene un icono y un
+// color para que las listas y los resúmenes se entiendan de un vistazo.
+//   - CATEGORIAS: las que trae la app (no se pueden borrar).
+//   - Categorías propias: las que crea el usuario (por ejemplo, "Fiestas" con el
+//     icono +18). Se guardan en el almacén y el almacén las "registra" aquí con
+//     registrarCategoriasPropias, así todas las pantallas las encuentran igual.
 // =============================================================================
 
 // Importamos el tipo de nombre de icono para comprobar que los iconos existen.
@@ -12,11 +16,12 @@ import type { TipoMovimiento } from './tipos';
 
 // Información de una categoría.
 export interface Categoria {
-  id: string; // Identificador interno (no cambia nunca).
+  id: string; // Identificador interno (no cambia nunca). Las propias empiezan por "propia-".
   nombre: string; // Nombre que ve el usuario.
   icono: NombreIcono; // Icono que la representa.
   color: string; // Color del icono.
   tipo: TipoMovimiento; // Si es una categoría de gastos o de ingresos.
+  propia?: boolean; // true si la creó el usuario (se puede cambiar y borrar).
 }
 
 // Todas las categorías disponibles. Cada línea es una categoría con sus datos en
@@ -49,10 +54,25 @@ export const CATEGORIAS: Categoria[] = [
   { id: 'otros-ingresos', nombre: 'Otros ingresos', icono: 'cash', color: '#6B7280', tipo: 'ingreso' },
 ];
 
-// Devuelve solo las categorías de un tipo (las de gasto o las de ingreso).
+// Categorías creadas por el usuario (las pone el almacén al arrancar y cada vez que cambian).
+let categoriasPropias: Categoria[] = [];
+
+// Guarda la lista de categorías propias del usuario (la llama el almacén).
+export function registrarCategoriasPropias(lista: Categoria[]) {
+  // Sustituimos la lista anterior por la nueva.
+  categoriasPropias = lista;
+}
+
+// Todas las categorías: las de la app y, detrás, las propias del usuario.
+export function todasLasCategorias(): Categoria[] {
+  // Unimos las dos listas.
+  return [...CATEGORIAS, ...categoriasPropias];
+}
+
+// Devuelve solo las categorías de un tipo (las de gasto o las de ingreso), incluidas las propias.
 export function categoriasDeTipo(tipo: TipoMovimiento): Categoria[] {
   // filter se queda con los elementos que cumplen la condición.
-  return CATEGORIAS.filter((categoria) => categoria.tipo === tipo);
+  return todasLasCategorias().filter((categoria) => categoria.tipo === tipo);
 }
 
 // Categoría por defecto para cada tipo (la que se elige si el usuario no elige otra).
@@ -63,8 +83,8 @@ export function categoriaPorDefecto(tipo: TipoMovimiento): string {
 
 // Busca una categoría por su id. Si no la encuentra, devuelve "Otros" del mismo estilo.
 export function buscarCategoria(id: string): Categoria {
-  // Buscamos la categoría exacta.
-  const encontrada = CATEGORIAS.find((categoria) => categoria.id === id);
+  // Buscamos la categoría exacta (de la app o propia).
+  const encontrada = todasLasCategorias().find((categoria) => categoria.id === id);
   // Si existe, la devolvemos.
   if (encontrada) return encontrada;
   // Si no existe (por ejemplo, datos antiguos), devolvemos "Otros gastos".

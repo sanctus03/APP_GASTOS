@@ -10,9 +10,9 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 | `categorias.ts` | Lista de categorías de gasto e ingreso con su icono y color. Para añadir una, copia una línea. |
 | `calculos.ts` | Filtrar por mes, agrupar por día, sumar importes, totales por categoría, los quesitos del gráfico y los totales de cada día del calendario. |
 | `calculos.test.ts` | Pruebas automáticas de los totales por categoría, de los quesitos y del calendario. |
-| `PantallaMovimientos.tsx` | Pestaña **Movimientos**: totales, vista **Por categorías** o **Calendario**, filtros, botones de ingreso extra e **Importar extracto**, y la lista del mes agrupada por días. |
-| `TarjetaGastosCategoria.tsx` | Tarjeta **¿En qué se va tu dinero?**: gráfico de quesitos con los gastos por categoría y su leyenda. También la usa el análisis anual (con otro título y otras pistas). |
-| `CalendarioMes.tsx` | Tarjeta **Calendario del mes**: cada día con lo que entró (verde) y salió (rojo); cuanto más gasto, más rojo. |
+| `PantallaMovimientos.tsx` | Pestaña **Movimientos**: arriba el periodo (ruedas estilo iPhone), justo debajo el calendario, los totales del periodo, filtros, botones de ingreso extra e **Importar extracto**, y el historial del periodo agrupado por días. |
+| `TarjetaGastosCategoria.tsx` | Tarjeta **¿En qué se va tu dinero?**: gráfico de quesitos con los gastos por categoría y su leyenda. La usa la pestaña Resumen para el periodo elegido. |
+| `CalendarioMes.tsx` | Tarjeta **Calendario**: cada día con lo que entró (verde) y salió (rojo); cuanto más gasto, más rojo. Si el periodo tiene varios meses, unas píldoras eligen cuál se ve. |
 | `FormularioMovimiento.tsx` | Apuntar, editar o eliminar un gasto o ingreso. |
 
 ## Gastos "del día a día" y gastos fijos
@@ -22,16 +22,16 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 
 ## Gráfico de quesitos
 
-Reparte **todos los gastos del mes** (fijos y del día a día) entre sus categorías. Cada quesito tiene el color de su categoría y la leyenda indica el dinero y el porcentaje.
+Está en la pestaña **Resumen**. Reparte **todos los gastos del periodo** (fijos y del día a día) entre sus categorías. Cada quesito tiene el color de su categoría y la leyenda indica el dinero y el porcentaje.
 
 - Para que se lea bien, como mucho hay **6 quesitos**: si hay más categorías, las más pequeñas se juntan en **«Otras categorías»** (`quesitosPorCategoria` en `calculos.ts`).
-- Al **tocar un quesito** (o su fila de la leyenda), el centro muestra sus datos y la lista de abajo enseña **solo los gastos de esa categoría**. Tocarlo otra vez, o pulsar **Ver todos**, quita el filtro.
+- Al **tocar un quesito** (o su fila de la leyenda), el centro muestra sus datos. Tocarlo otra vez vuelve al total.
 
 ## Calendario
 
-En la pestaña Movimientos, **Calendario** muestra el mes con la semana empezando en lunes. Cada día indica lo que entró (`+`, en verde) y lo que salió (`−`, en rojo), en cifras cortas (1,2k = 1.200). El fondo es más rojo cuanto más se gastó ese día, y verde suave si solo hubo ingresos. Debajo aparecen el día de más gasto y cuántos días hubo algún gasto.
+En la pestaña Movimientos, justo debajo del periodo elegido arriba, el **calendario** muestra el mes con la semana empezando en lunes. Si el periodo tiene varios meses, se elige cuál se ve con las píldoras de arriba de la tarjeta. Cada día indica lo que entró (`+`, en verde) y lo que salió (`−`, en rojo), en cifras cortas (1,2k = 1.200). El fondo es más rojo cuanto más se gastó ese día, y verde suave si solo hubo ingresos. Debajo aparecen el día de más gasto y cuántos días hubo algún gasto.
 
-**Tocar un día** hace que la lista de abajo muestre solo ese día; tocarlo otra vez quita el filtro.
+**Tocar un día** hace que la lista de abajo muestre solo ese día; tocarlo otra vez (o **Ver todos**) vuelve a todo el periodo.
 
 ## Movimientos importados de un extracto
 

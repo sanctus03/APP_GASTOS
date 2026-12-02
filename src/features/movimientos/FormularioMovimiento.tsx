@@ -33,6 +33,8 @@ import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 import { confirmar, crearId } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Botón "Nueva categoría" que deja elegida la categoría creada.
+import { useNuevaCategoria } from '@/features/categorias/useNuevaCategoria';
 // Categorías.
 import { categoriaPorDefecto, categoriasDeTipo } from './categorias';
 // Tipos.
@@ -76,6 +78,8 @@ export default function FormularioMovimiento() {
   const [fecha, setFecha] = useState(existente?.fecha ?? fechaPropuesta); // Fecha.
   const [nota, setNota] = useState(existente?.nota ?? ''); // Nota.
   const [intentado, setIntentado] = useState(false); // ¿Se intentó guardar?
+  // Botón "Nueva categoría": al crearla, queda elegida.
+  const nuevaCategoria = useNuevaCategoria(tipo, setCategoriaId);
 
   // Si el movimiento viene de un ingreso mensual o gasto fijo, buscamos cuál.
   const recurrente = existente?.recurrenteId ? recurrentes.find((r) => r.id === existente.recurrenteId) : undefined;
@@ -197,6 +201,8 @@ export default function FormularioMovimiento() {
           valor={categoriaId}
           onCambiar={setCategoriaId}
         />
+        {/* Crear una categoría propia (se elige sola al volver). */}
+        <Boton titulo="Nueva categoría" icono="add" variante="texto" compacto onPress={nuevaCategoria} />
         {/* Selector de cuenta: "Ninguna" más una opción por cuenta. */}
         <SelectorOpciones<string | null>
           etiqueta={tipo === 'gasto' ? '¿Con qué cuenta pagaste?' : '¿En qué cuenta lo recibiste?'}

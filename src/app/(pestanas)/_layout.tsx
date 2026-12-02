@@ -3,9 +3,10 @@
 // -----------------------------------------------------------------------------
 // Define las 5 pestañas de la app, su orden, su icono y su título:
 //   Inicio · Resumen · Movimientos · Plan · Configuración
-// Las cuentas se ven y se editan desde Inicio, la página principal. En
-// Configuración están el reparto (plantillas y porcentajes), el modo claro u
-// oscuro, la moneda, la copia de seguridad y los datos.
+// Las cuentas se ven y se editan desde Inicio, la página principal (con el logo
+// centrado en la cabecera). En Configuración están la accesibilidad (modo claro
+// u oscuro), las plantillas del reparto, las cuentas, la moneda, las
+// categorías y el sistema (copia de seguridad y datos).
 // =============================================================================
 
 // Tabs es el navegador de pestañas inferiores (versión JavaScript, igual en iOS, Android y web).
@@ -15,6 +16,8 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 // Tema (modo claro u oscuro).
 import { useTema } from '@/compartido/tema';
+// Logo de la cabecera de Inicio.
+import { LogoCabecera } from '@/features/inicio/LogoCabecera';
 
 // Crea la función que dibuja el icono de una pestaña: relleno si está activa y de contorno si no.
 function iconoPestana(activo: NombreIcono, inactivo: NombreIcono) {
@@ -46,9 +49,18 @@ export default function LayoutPestanas() {
         sceneStyle: { backgroundColor: colores.fondo }, // Fondo de cada pestaña.
       }}
     >
-      {/* Pestaña Inicio (página principal): dinero total y cuentas. */}
-      <Tabs.Screen name="index" options={{ title: 'Cuentas Claras', tabBarLabel: 'Inicio', tabBarIcon: iconoPestana('home', 'home-outline') }} />
-      {/* Pestaña Resumen (del mes o del año). */}
+      {/* Pestaña Inicio (página principal): dinero total y cuentas. En la cabecera, el logo centrado en lugar del título. */}
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Cuentas Claras', // Título de la pestaña del navegador.
+          headerTitle: () => <LogoCabecera />, // Logo en la cabecera.
+          headerTitleAlign: 'center', // Centrado.
+          tabBarLabel: 'Inicio', // Texto de la barra de pestañas.
+          tabBarIcon: iconoPestana('home', 'home-outline'), // Icono.
+        }}
+      />
+      {/* Pestaña Resumen (del periodo elegido arriba). */}
       <Tabs.Screen
         name="resumen"
         options={{ title: 'Resumen', tabBarLabel: 'Resumen', tabBarIcon: iconoPestana('pie-chart', 'pie-chart-outline') }}

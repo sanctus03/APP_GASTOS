@@ -1,0 +1,460 @@
+// =============================================================================
+// TARJETAS DEL ANÁLISIS DEL PERIODO (PESTAÑA RESUMEN)
+// -----------------------------------------------------------------------------
+//   - TarjetaBalancePeriodo:  lo que entró, lo que salió y lo que sobró en el
+//                             periodo elegido arriba, con un gráfico:
+//                               · Un mes: ingresos y gastos acumulados día a día.
+//                               · Varios meses: ingresos y gastos de cada mes y
+//                                 una tabla; al tocar un mes se abre ese mes.
+//   - TarjetaAhorroInversion: lo que ganan tus cuentas de ahorro e inversión en
+//                             el periodo (cobrado y previsto) en un gráfico y
+//                             por cuenta, y tu objetivo de ahorro + inversión
+//                             frente a lo que te sobró.
+// =============================================================================
+
+// Componentes básicos de React Native.
+import { Pressable, Text, View } from 'react-native';
+
+// Componentes compartidos.
+import { BarraProgreso } from '@/compartido/componentes/Barras';
+import { GraficoLineas } from '@/compartido/componentes/GraficoLineas';
+import { Icono } from '@/compartido/componentes/Icono';
+import { FilaDato, Separador } from '@/compartido/componentes/Listas';
+import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// Fechas legibles y nombres de meses.
+import { fechaLegible, nombreMes } from '@/compartido/fechas';
+// Formatos de porcentaje y cifras abreviadas.
+import { formatearCompacto, formatearPorcentaje } from '@/compartido/formato';
+// Tema visual.
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+// Datos de la app (moneda).
+import { useAlmacen } from '@/datos/almacen';
+// Formato de dinero.
+import { useMoneda } from '@/datos/useMoneda';
+// Funciones del periodo.
+import { esUnMes, nombreMesSolo, nombrePeriodo, type RangoMeses } from '@/features/periodo/periodo';
+// Cálculos del análisis.
+import type { AcumuladoDiario, GananciasPeriodo, MesAnalizado } from './calculos';
+
+// Abreviatura del mes: '2026-11' → 'nov'.
+function mesCorto(mes: string): string {
+  // Tres primeras letras en minúscula.
+  return nombreMesSolo(mes).slice(0, 3).toLowerCase();
+}
+
+// Cifras principales del balance (vienen del resumen de un mes o del periodo).
+export interface CifrasBalance {
+  ingresos: number; // Todo lo que entró.
+  gastosFijos: number; // Gastos fijos.
+  gastosDiaADia: number; // Gastos del día a día.
+  ahorro: number; // Lo que sobró (negativo si faltó).
+  tasaAhorro: number | null; // Parte de lo ganado que sobró (0 a 1), o null sin ingresos.
+  hayPrevistos: boolean; // Si se usan importes previstos de fijos sin marcar.
+}
+
+// -----------------------------------------------------------------------------
+// TarjetaBalancePeriodo
+// -----------------------------------------------------------------------------
+// Propiedades de la tarjeta.
+interface PropsBalance {
+  periodo: RangoMeses; // Periodo elegido.
+  cifras: CifrasBalance; // Cifras principales.
+  meses: MesAnalizado[]; // Meses del periodo (para el gráfico y la tabla de varios meses).
+  mesesConDatos: MesAnalizado[]; // Meses que se cuentan.
+  diario: AcumuladoDiario | null; // Acumulado día a día (solo con un mes).
+  onVerMes: (mes: string) => void; // Abre un mes concreto.
+}
+
+// Componente TarjetaBalancePeriodo.
+export function TarjetaBalancePeriodo({ periodo, cifras, meses, mesesConDatos, diario, onVerMes }: PropsBalance) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Función para mostrar importes.
+  const dinero = useMoneda();
+  // Moneda elegida (para las cifras abreviadas del eje).
+  const moneda = useAlmacen((estado) => estado.moneda);
+  // ¿Es un solo mes?
+  const unMes = esUnMes(periodo);
+  // ¿Sobró dinero?
+  const sobra = cifras.ahorro >= 0;
+  // Gastos totales.
+  const gastos = cifras.gastosFijos + cifras.gastosDiaADia;
+  // Dibujamos la tarjeta.
+  return (
+    <Tarjeta titulo={unMes ? `Balance de ${nombreMesSolo(periodo.desde).toLowerCase()}` : 'Balance del periodo'} icono="swap-vertical-outline">
+      {/* Cifra grande: lo que sobra o falta. */}
+      <View>
+        <Text style={texto.secundario}>{sobra ? 'Te sobra' : 'Te falta'}</Text>
+        <Text style={[estilos.cifraGrande, { color: sobra ? colores.ingreso : colores.gasto }]}>{dinero(Math.abs(cifras.ahorro))}</Text>
+      </View>
+      {/* Dos cajas: lo que entró y lo que salió. */}
+      <View style={estilos.cajas}>
+        <CajaCifra icono="arrow-down" titulo="Ingresos" valor={dinero(cifras.ingresos)} color={colores.ingreso} fondo={colores.ingresoSuave} />
+        <CajaCifra icono="arrow-up" titulo="Gastos" valor={dinero(gastos)} color={colores.gasto} fondo={colores.gastoSuave} />
+      </View>
+      {/* Desglose de los gastos. */}
+      <FilaDato etiqueta="Gastos fijos" valor={`−${dinero(cifras.gastosFijos)}`} />
+      <FilaDato etiqueta="Gastos del día a día" valor={`−${dinero(cifras.gastosDiaADia)}`} />
+      {/* Tasa de ahorro con su barra (si sobró algo). */}
+      {cifras.tasaAhorro !== null && sobra && cifras.ahorro > 0 ? (
+        <>
+          <Text style={texto.secundario}>Te ha sobrado el {formatearPorcentaje(cifras.tasaAhorro)} de lo que ha entrado.</Text>
+          <BarraProgreso proporcion={cifras.tasaAhorro} color={colores.ingreso} />
+        </>
+      ) : null}
+
+      {/* Gráfico de un mes: ingresos y gastos acumulados día a día. */}
+      {unMes && diario && diario.dias.length >= 2 && (diario.ingresos[diario.ingresos.length - 1] > 0 || diario.gastos[diario.gastos.length - 1] > 0) ? (
+        <>
+          <Separador />
+          <Leyenda />
+          <GraficoLineas
+            series={[
+              { nombre: 'Ingresos', valores: diario.ingresos, color: colores.ingreso }, // Ingresos acumulados.
+              { nombre: 'Gastos', valores: diario.gastos, color: colores.gasto }, // Gastos acumulados.
+            ]}
+            etiquetasEje={diario.dias.map((d, i) => {
+              // Número del día.
+              const dia = Number(d.slice(8, 10));
+              // Solo algunos días para que no se amontonen (1, 5, 10, 15, 20, 25 y el último).
+              return dia === 1 || dia % 5 === 0 || i === diario.dias.length - 1 ? String(dia) : '';
+            })}
+            titulosPunto={diario.dias.map((d) => fechaLegible(d))}
+            formatearValor={dinero}
+            formatearEje={(valor) => formatearCompacto(valor, moneda)}
+            filasExtra={(indice) => {
+              // Balance hasta ese día.
+              const balance = diario.ingresos[indice] - diario.gastos[indice];
+              // Fila del panel.
+              return [{ etiqueta: balance >= 0 ? 'Sobra' : 'Falta', valor: dinero(Math.abs(balance)) }];
+            }}
+          />
+          <Text style={texto.secundario}>Acumulado día a día con lo que has apuntado. Toca o arrastra para ver cada día.</Text>
+        </>
+      ) : null}
+
+      {/* Varios meses: gráfico y tabla mes a mes. */}
+      {!unMes ? <MesAMes meses={meses} mesesConDatos={mesesConDatos} onVerMes={onVerMes} /> : null}
+
+      {/* Nota sobre los importes previstos. */}
+      {cifras.hayPrevistos ? (
+        <Text style={texto.secundario}>
+          Incluye importes previstos de ingresos o gastos fijos que aún no has marcado como cobrados o pagados.
+        </Text>
+      ) : null}
+    </Tarjeta>
+  );
+}
+
+// Leyenda de las dos líneas (ingresos y gastos).
+function Leyenda() {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Fila con las dos marcas.
+  return (
+    <View style={estilos.leyenda}>
+      <View style={[estilos.marca, { backgroundColor: colores.ingreso }]} />
+      <Text style={texto.secundario}>Ingresos</Text>
+      <View style={[estilos.marca, { backgroundColor: colores.gasto }]} />
+      <Text style={texto.secundario}>Gastos</Text>
+    </View>
+  );
+}
+
+// Caja pequeña con un icono, un título y una cifra.
+function CajaCifra({ icono, titulo, valor, color, fondo }: { icono: 'arrow-down' | 'arrow-up'; titulo: string; valor: string; color: string; fondo: string }) {
+  // Textos del modo actual.
+  const { texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Caja.
+  return (
+    <View style={estilos.caja}>
+      {/* Icono y título. */}
+      <View style={estilos.filaIcono}>
+        <View style={[estilos.circulo, { backgroundColor: fondo }]}>
+          <Icono nombre={icono} tamano={14} color={color} />
+        </View>
+        <Text style={texto.secundario}>{titulo}</Text>
+      </View>
+      {/* Cifra. */}
+      <Text style={[estilos.cifraCaja, { color }]} numberOfLines={1}>
+        {valor}
+      </Text>
+    </View>
+  );
+}
+
+// Gráfico y tabla mes a mes (periodos de varios meses).
+function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; mesesConDatos: MesAnalizado[]; onVerMes: (mes: string) => void }) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Función para mostrar importes.
+  const dinero = useMoneda();
+  // Moneda elegida (para las cifras abreviadas).
+  const moneda = useAlmacen((estado) => estado.moneda);
+  // Importe sin céntimos para que la tabla quepa: 2340,00 € → 2340 €.
+  const redondo = (importe: number) => dinero(Math.round(importe)).replace(',00', '');
+  // Meses del gráfico: desde el primero con datos hasta el último que ha empezado.
+  const desde = meses.findIndex((m) => m.conDatos);
+  const delGrafico = desde >= 0 ? meses.slice(desde) : [];
+  // ¿Se etiquetan todos los meses en el eje o uno sí y otro no?
+  const saltar = delGrafico.length > 6;
+  // Sin meses con datos: nada que mostrar.
+  if (mesesConDatos.length === 0) return null;
+  // Mes con más gasto y con más ahorro.
+  const masGasto = mesesConDatos.reduce((mejor, m) => (m.gastos > mejor.gastos ? m : mejor));
+  const masAhorro = mesesConDatos.reduce((mejor, m) => (m.ahorro > mejor.ahorro ? m : mejor));
+  // Gasto medio al mes.
+  const media = mesesConDatos.reduce((suma, m) => suma + m.gastos, 0) / mesesConDatos.length;
+  // Dibujamos el bloque.
+  return (
+    <>
+      <Separador />
+      {/* Meses que se cuentan. */}
+      <Text style={texto.secundario}>
+        {mesesConDatos.length === 1
+          ? `Con los datos de ${nombreMes(mesesConDatos[0].mes).toLowerCase()}.`
+          : `Con los datos de ${mesesConDatos.length} meses: ${nombrePeriodo({ desde: mesesConDatos[0].mes, hasta: mesesConDatos[mesesConDatos.length - 1].mes })}.`}
+      </Text>
+      {/* Gráfico (con dos meses o más). */}
+      {delGrafico.length >= 2 ? (
+        <>
+          <Leyenda />
+          <GraficoLineas
+            series={[
+              { nombre: 'Ingresos', valores: delGrafico.map((m) => m.ingresos), color: colores.ingreso }, // Ingresos.
+              { nombre: 'Gastos', valores: delGrafico.map((m) => m.gastos), color: colores.gasto }, // Gastos.
+            ]}
+            etiquetasEje={delGrafico.map((m, i) => (!saltar || i % 2 === 0 ? mesCorto(m.mes) : ''))}
+            titulosPunto={delGrafico.map((m) => nombreMes(m.mes))}
+            formatearValor={dinero}
+            formatearEje={(valor) => formatearCompacto(valor, moneda)}
+            filasExtra={(indice) =>
+              delGrafico[indice].conDatos
+                ? [{ etiqueta: delGrafico[indice].ahorro >= 0 ? 'Sobró' : 'Faltó', valor: dinero(Math.abs(delGrafico[indice].ahorro)) }]
+                : [{ etiqueta: 'Sin datos', valor: 'no cuenta' }]
+            }
+          />
+        </>
+      ) : null}
+      {/* Datos destacados. */}
+      <FilaDato etiqueta="Gasto medio al mes" valor={dinero(media)} />
+      {mesesConDatos.length > 1 ? <FilaDato etiqueta="Mes con más gasto" valor={`${nombreMesSolo(masGasto.mes)} · ${dinero(masGasto.gastos)}`} /> : null}
+      {mesesConDatos.length > 1 && masAhorro.ahorro > 0 ? (
+        <FilaDato etiqueta="Mes con más ahorro" valor={`${nombreMesSolo(masAhorro.mes)} · ${dinero(masAhorro.ahorro)}`} />
+      ) : null}
+      {/* Cabecera de la tabla. */}
+      <View style={estilos.filaTabla}>
+        <Text style={[estilos.celdaMes, estilos.cabecera]}>Mes</Text>
+        <Text style={[estilos.celda, estilos.cabecera]}>Ingresos</Text>
+        <Text style={[estilos.celda, estilos.cabecera]}>Gastos</Text>
+        <Text style={[estilos.celda, estilos.cabecera]}>Sobró</Text>
+      </View>
+      {/* Una fila por mes con datos (el más reciente arriba). */}
+      {[...mesesConDatos].reverse().map((m) => (
+        <Pressable
+          key={m.mes} // Clave única.
+          onPress={() => onVerMes(m.mes)} // Abre ese mes.
+          accessibilityRole="button" // Es un botón.
+          accessibilityLabel={`${nombreMes(m.mes)}: ingresos ${dinero(m.ingresos)}, gastos ${dinero(m.gastos)}. Ver el mes`} // Lectura.
+          style={({ pressed }) => [estilos.filaTabla, estilos.filaPulsable, pressed && estilos.pulsada]}
+        >
+          {/* Mes ("nov 26"). */}
+          <Text style={[estilos.celdaMes, estilos.textoMes]} numberOfLines={1}>
+            {mesCorto(m.mes)} {m.mes.slice(2, 4)}
+          </Text>
+          {/* Ingresos. */}
+          <Text style={[estilos.celda, { color: colores.ingreso }]} numberOfLines={1}>
+            {redondo(m.ingresos)}
+          </Text>
+          {/* Gastos. */}
+          <Text style={[estilos.celda, { color: colores.gasto }]} numberOfLines={1}>
+            {redondo(m.gastos)}
+          </Text>
+          {/* Lo que sobró (rojo si faltó). */}
+          <Text style={[estilos.celda, estilos.negrita, { color: m.ahorro >= 0 ? colores.ingreso : colores.gasto }]} numberOfLines={1}>
+            {m.ahorro < 0 ? '−' : ''}
+            {redondo(Math.abs(m.ahorro))}
+          </Text>
+        </Pressable>
+      ))}
+      {/* Pista de uso. */}
+      <Text style={[texto.secundario, estilos.pista]}>Toca un mes para verlo solo.</Text>
+    </>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// TarjetaAhorroInversion
+// -----------------------------------------------------------------------------
+// Propiedades de la tarjeta.
+interface PropsAhorro {
+  ganancias: GananciasPeriodo; // Lo que ganan las cuentas en el periodo.
+  objetivo: number; // Objetivo de ahorro + inversión del reparto en el periodo.
+  sobrante: number; // Lo que sobró en el periodo (negativo si faltó).
+  saldoHoy: number; // Dinero de hoy en cuentas de ahorro e inversión.
+  frase: string; // El periodo dentro de una frase ("este mes", "de octubre a diciembre").
+}
+
+// Componente TarjetaAhorroInversion.
+export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy, frase }: PropsAhorro) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Función para mostrar importes.
+  const dinero = useMoneda();
+  // Moneda elegida (para las cifras abreviadas).
+  const moneda = useAlmacen((estado) => estado.moneda);
+  // Lo que sobró (sin bajar de 0).
+  const ahorrado = Math.max(0, sobrante);
+  // Parte del objetivo cumplida.
+  const proporcion = objetivo > 0 ? ahorrado / objetivo : 0;
+  // ¿Se ha cumplido el objetivo?
+  const cumplido = objetivo > 0 && ahorrado >= objetivo;
+  // Ganancia acumulada mes a mes (para el gráfico).
+  const acumulado = ganancias.meses.reduce<number[]>((lista, m) => [...lista, (lista[lista.length - 1] ?? 0) + m.importe], []);
+  // Mayor ganancia de una cuenta (para las barras).
+  const mayor = Math.max(0, ...ganancias.cuentas.map((c) => c.total));
+  // ¿Hay algo que enseñar de ganancias?
+  const hayGanancias = ganancias.total > 0;
+  // Texto de lo cobrado y lo previsto.
+  const partes = [
+    ganancias.cobrado > 0 ? `${dinero(ganancias.cobrado)} cobrado` : null,
+    ganancias.previsto > 0 ? `${dinero(ganancias.previsto)} previsto` : null,
+  ].filter(Boolean);
+  // Dibujamos la tarjeta.
+  return (
+    <Tarjeta titulo="Ahorro e inversión" icono="trending-up">
+      {/* Cifra grande: lo que se gana en el periodo. */}
+      <View>
+        <Text style={texto.secundario}>Lo que ganan tus ahorros e inversiones {frase}</Text>
+        <Text style={[estilos.cifraGrande, { color: hayGanancias ? colores.ingreso : colores.texto }]}>
+          {hayGanancias ? '+' : ''}
+          {dinero(ganancias.total)}
+        </Text>
+        {partes.length > 0 ? <Text style={texto.secundario}>{partes.join(' · ')}</Text> : null}
+      </View>
+
+      {/* Gráfico de la ganancia acumulada (con dos meses o más). */}
+      {hayGanancias && ganancias.meses.length >= 2 ? (
+        <GraficoLineas
+          series={[{ nombre: 'Ganancia acumulada', valores: acumulado, color: colores.ingreso }]}
+          etiquetasEje={ganancias.meses.map((m, i) => (ganancias.meses.length <= 6 || i % 2 === 0 ? mesCorto(m.mes) : ''))}
+          titulosPunto={ganancias.meses.map((m) => nombreMes(m.mes))}
+          formatearValor={dinero}
+          formatearEje={(valor) => formatearCompacto(valor, moneda)}
+          filasExtra={(indice) => [
+            { etiqueta: ganancias.meses[indice].tipo === 'cobrado' ? 'Cobrado ese mes' : 'Previsto ese mes', valor: `+${dinero(ganancias.meses[indice].importe)}` },
+          ]}
+          alto={170}
+        />
+      ) : null}
+
+      {/* Barras por cuenta. */}
+      {ganancias.cuentas.map((c) => (
+        <View key={c.cuentaId || 'otros'} style={estilos.cuenta}>
+          {/* Punto de color, nombre y ganancia. */}
+          <View style={estilos.filaCuenta}>
+            <View style={[estilos.punto, { backgroundColor: c.color ?? colores.inversion }]} />
+            <Text style={[texto.normal, estilos.flexible]} numberOfLines={1}>
+              {c.nombre}
+            </Text>
+            <Text style={[texto.normal, estilos.negrita, { color: colores.ingreso }]}>+{dinero(c.total)}</Text>
+          </View>
+          {/* Barra proporcional. */}
+          <BarraProgreso proporcion={mayor > 0 ? c.total / mayor : 0} color={c.color ?? colores.inversion} alto={6} />
+        </View>
+      ))}
+
+      {/* Explicación o invitación a configurar la previsión. */}
+      <Text style={texto.secundario}>
+        {ganancias.cuentasConPrevision > 0
+          ? 'En los meses pasados cuenta lo cobrado (intereses y dividendos); en este mes y los siguientes, lo que se prevé con la TAE o la rentabilidad de cada cuenta (tras el IRPF si lo activaste). Es una estimación.'
+          : 'Añade la TAE de tus cuentas remuneradas o la rentabilidad esperada de tus inversiones (en Inicio, dentro de cada cuenta) para ver lo que se prevé ganar.'}
+      </Text>
+
+      {/* Objetivo del reparto frente a lo que sobró. */}
+      {objetivo > 0 ? (
+        <>
+          <Separador />
+          <FilaDato etiqueta="Tu objetivo (ahorro + inversión)" valor={dinero(objetivo)} />
+          <FilaDato etiqueta="Lo que te ha sobrado" valor={dinero(ahorrado)} color={cumplido ? colores.ingreso : colores.aviso} />
+          <BarraProgreso proporcion={Math.min(1, proporcion)} color={cumplido ? colores.ingreso : colores.aviso} />
+          {/* Mensaje según se haya cumplido o no. */}
+          <View style={[estilos.aviso, { backgroundColor: cumplido ? colores.ingresoSuave : colores.avisoSuave }]}>
+            <Icono nombre={cumplido ? 'checkmark-circle' : 'alert-circle-outline'} tamano={18} color={cumplido ? colores.ingreso : colores.aviso} />
+            <Text style={[texto.normal, estilos.flexible]}>
+              {cumplido
+                ? `Has cumplido tu objetivo y te han sobrado ${dinero(ahorrado - objetivo)} más.`
+                : `Te faltan ${dinero(objetivo - ahorrado)} para cumplir tu objetivo.`}
+            </Text>
+          </View>
+        </>
+      ) : null}
+
+      {/* Dinero de hoy en ahorro e inversión. */}
+      {saldoHoy > 0 ? (
+        <>
+          <Separador />
+          <FilaDato etiqueta="Hoy en ahorro e inversión" valor={dinero(saldoHoy)} />
+        </>
+      ) : null}
+    </Tarjeta>
+  );
+}
+
+// Estilos de las tarjetas (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
+  // Cifra grande de la tarjeta.
+  cifraGrande: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
+  // Fila de las dos cajas.
+  cajas: { flexDirection: 'row', gap: espacio.s },
+  // Caja de una cifra.
+  caja: { flex: 1, gap: espacio.xs, backgroundColor: c.tarjetaSuave, borderRadius: radio.m, padding: espacio.m },
+  // Icono y título de la caja.
+  filaIcono: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  // Circulito del icono.
+  circulo: { width: 22, height: 22, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Cifra de la caja.
+  cifraCaja: { fontSize: 19, fontWeight: '800', letterSpacing: -0.3 },
+  // Leyenda del gráfico.
+  leyenda: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  // Marca de color de la leyenda.
+  marca: { width: 12, height: 3, borderRadius: 2 },
+  // Fila de la tabla.
+  filaTabla: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs, paddingHorizontal: espacio.xs },
+  // Fila pulsable con algo de relleno.
+  filaPulsable: { paddingVertical: espacio.s, borderRadius: radio.s, backgroundColor: c.tarjetaSuave },
+  // Fila mientras se pulsa.
+  pulsada: { opacity: 0.6 },
+  // Columna del mes.
+  celdaMes: { width: 52, fontSize: tipografia.pequeno, color: c.texto },
+  // Texto del mes.
+  textoMes: { fontWeight: '700' },
+  // Columnas de importes.
+  celda: { flex: 1, textAlign: 'right', fontSize: tipografia.pequeno, color: c.texto },
+  // Cabecera de la tabla.
+  cabecera: { color: c.textoSecundario, fontSize: tipografia.diminuto, fontWeight: '700', textTransform: 'uppercase' },
+  // Texto en negrita.
+  negrita: { fontWeight: '700' },
+  // Pista bajo la tabla.
+  pista: { fontSize: tipografia.pequeno },
+  // Bloque de una cuenta.
+  cuenta: { gap: espacio.xs },
+  // Fila de una cuenta.
+  filaCuenta: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  // Punto de color de la cuenta.
+  punto: { width: 10, height: 10, borderRadius: 5 },
+  // Ocupa el espacio sobrante.
+  flexible: { flex: 1 },
+  // Caja de aviso del objetivo.
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, padding: espacio.m, borderRadius: radio.m },
+}));

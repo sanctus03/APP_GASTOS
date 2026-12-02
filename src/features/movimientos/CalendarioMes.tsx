@@ -5,16 +5,18 @@
 // que entró (en verde) y lo que salió (en rojo). Cuanto más se gastó un día,
 // más intenso es el rojo de su casilla, así que de un vistazo se ven los días
 // de más gasto. Al tocar un día, la lista de abajo muestra solo ese día.
+// Si el periodo elegido arriba tiene varios meses, encima del calendario hay
+// unas píldoras para elegir cuál de esos meses se ve.
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { FilaDato } from '@/compartido/componentes/Listas';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas: hoy y fecha legible.
-import { fechaLegible, hoyTexto } from '@/compartido/fechas';
+import { fechaLegible, hoyTexto, nombreMes } from '@/compartido/fechas';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
@@ -30,6 +32,8 @@ interface Props {
   movimientos: Movimiento[]; // Movimientos de ese mes.
   seleccionado: string | null; // Día elegido ('AAAA-MM-DD') o null.
   onSeleccionar: (fecha: string | null) => void; // Cambia el día elegido.
+  mesesElegibles?: string[]; // Meses del periodo (si hay más de uno, se puede elegir cuál ver).
+  onCambiarMes?: (mes: string) => void; // Cambia el mes que se ve (dentro del periodo).
 }
 
 // Iniciales de los días de la semana, empezando en lunes (X = miércoles).
@@ -54,7 +58,7 @@ function conTransparencia(color: string, alfa: number): string {
 }
 
 // Componente del calendario.
-export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar }: Props) {
+export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, mesesElegibles = [], onCambiarMes }: Props) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos del modo actual.
@@ -76,7 +80,31 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar }:
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Calendario del mes" icono="calendar-outline">
+    <Tarjeta titulo={`Calendario · ${nombreMes(mes)}`} icono="calendar-outline">
+      {/* Si el periodo tiene varios meses, píldoras para elegir cuál se ve. */}
+      {mesesElegibles.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.meses}>
+          {mesesElegibles.map((opcion) => {
+            // ¿Es el mes que se ve?
+            const activo = opcion === mes;
+            // Píldora del mes ("Oct 2026").
+            return (
+              <Pressable
+                key={opcion} // Clave única.
+                onPress={() => onCambiarMes?.(opcion)} // Ver ese mes.
+                accessibilityRole="button" // Botón.
+                accessibilityLabel={`Ver ${nombreMes(opcion)}`} // Texto leído.
+                accessibilityState={{ selected: activo }} // ¿Es el que se ve?
+                style={[estilos.pildoraMes, activo && { borderColor: colores.primario, backgroundColor: colores.primarioSuave }]} // Estilo.
+              >
+                <Text style={[estilos.textoPildora, activo && { color: colores.primario, fontWeight: '700' }]}>
+                  {nombreMes(opcion).slice(0, 3)} {opcion.slice(0, 4)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
       {/* Cabecera con los días de la semana. */}
       <View style={estilos.semana}>
         {DIAS_SEMANA.map((dia) => (
@@ -157,7 +185,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar }:
       ) : null}
       {/* Pista de uso. */}
       <Text style={[texto.secundario, estilos.textoLeyenda]}>
-        {seleccionado ? 'Abajo ves solo ese día. Tócalo otra vez para ver todo el mes.' : 'Toca un día para ver sus movimientos.'}
+        {seleccionado ? 'Abajo ves solo ese día. Tócalo otra vez para ver todo el periodo.' : 'Toca un día para ver sus movimientos.'}
       </Text>
     </Tarjeta>
   );
@@ -165,6 +193,12 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar }:
 
 // Estilos del calendario (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
+  // Fila de píldoras de meses (cuando el periodo tiene varios).
+  meses: { gap: espacio.s, paddingBottom: espacio.xs },
+  // Píldora de un mes.
+  pildoraMes: { borderRadius: radio.total, borderWidth: 1, borderColor: c.borde, paddingHorizontal: espacio.m, paddingVertical: 5 },
+  // Texto de la píldora.
+  textoPildora: { fontSize: tipografia.pequeno, color: c.texto },
   // Fila de los días de la semana.
   semana: { flexDirection: 'row' },
   // Cada inicial ocupa una séptima parte.

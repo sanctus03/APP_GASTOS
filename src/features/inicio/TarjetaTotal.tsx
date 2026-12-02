@@ -9,12 +9,14 @@
 //   - En cuántas cuentas está repartido (y si alguna está en negativo).
 //   - Los intereses ganados este mes por las cuentas remuneradas.
 //   - Unos recuadros ("pastillas") con el dinero por tipo de cuenta (corriente, ahorro...).
+// Se puede tocar: abre (o cierra) debajo la evolución prevista del dinero total
+// con la previsión de las cuentas remuneradas y de inversión.
 // =============================================================================
 
 // useId genera un identificador único y estable para este componente.
 import { useId } from 'react';
 // Componentes básicos de React Native.
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 // Piezas de dibujo vectorial para el degradado.
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -35,10 +37,12 @@ import { dineroNegativo } from './calculos';
 interface Props {
   cuentas: Cuenta[]; // Cuentas a sumar.
   interesesMes: number; // Intereses de las cuentas remuneradas cobrados este mes.
+  abierta: boolean; // ¿Se está viendo la evolución debajo?
+  onPress: () => void; // Se ejecuta al tocar el bloque (abre o cierra la evolución).
 }
 
 // Componente TarjetaTotal.
-export function TarjetaTotal({ cuentas, interesesMes }: Props) {
+export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.
@@ -62,9 +66,16 @@ export function TarjetaTotal({ cuentas, interesesMes }: Props) {
         ? 'En 1 cuenta' // Una sola cuenta.
         : `Repartido en ${cuentas.length} cuentas`; // Varias cuentas.
 
-  // Dibujamos la tarjeta.
+  // Dibujamos la tarjeta (pulsable si hay cuentas).
   return (
-    <View style={estilos.tarjeta}>
+    <Pressable
+      onPress={onPress} // Abre o cierra la evolución.
+      disabled={cuentas.length === 0} // Sin cuentas no hay evolución que ver.
+      accessibilityRole="button" // Es un botón.
+      accessibilityLabel={`Dinero total: ${dinero(total)}. ${abierta ? 'Ocultar' : 'Ver'} su evolución`} // Texto leído.
+      accessibilityState={{ expanded: abierta }} // ¿Abierta?
+      style={({ pressed }) => [estilos.tarjeta, pressed && estilos.pulsada]} // Estilo.
+    >
       {/* Fondo degradado: de arriba a la izquierda a abajo a la derecha. */}
       <Svg style={estilos.fondo} width="100%" height="100%" preserveAspectRatio="none">
         {/* Definición del degradado. */}
@@ -92,6 +103,14 @@ export function TarjetaTotal({ cuentas, interesesMes }: Props) {
         </View>
         {/* Etiqueta. */}
         <Text style={estilos.etiqueta}>Dinero total</Text>
+        {/* Pista: tocar para ver la evolución (solo si hay cuentas). */}
+        {cuentas.length > 0 ? (
+          <View style={estilos.pista}>
+            <Icono nombre="trending-up" color={BLANCO} tamano={13} />
+            <Text style={estilos.textoPista}>{abierta ? 'Ocultar' : 'Evolución'}</Text>
+            <Icono nombre={abierta ? 'chevron-up' : 'chevron-down'} color={BLANCO} tamano={13} />
+          </View>
+        ) : null}
       </View>
 
       {/* Cifra grande del total. numberOfLines evita que salte de línea. */}
@@ -147,7 +166,7 @@ export function TarjetaTotal({ cuentas, interesesMes }: Props) {
           ))}
         </View>
       ) : null}
-    </View>
+    </Pressable>
   );
 }
 
@@ -171,6 +190,21 @@ const useEstilos = crearEstilos((c) => ({
     gap: r(espacio.s), // Separación entre elementos.
     overflow: 'hidden', // Recorta los círculos decorativos.
   },
+  // Mientras se pulsa: un poco más pequeña.
+  pulsada: { transform: [{ scale: 0.985 }], opacity: 0.95 },
+  // Pista "Evolución" arriba a la derecha (pastilla blanca transparente).
+  pista: {
+    marginLeft: 'auto', // Empujada a la derecha.
+    flexDirection: 'row', // Icono, texto y flecha en fila.
+    alignItems: 'center', // Centrados.
+    gap: 4, // Separación.
+    backgroundColor: BLANCO_FONDO, // Fondo blanco transparente.
+    borderRadius: radio.total, // Forma de píldora.
+    paddingVertical: 4, // Relleno vertical.
+    paddingHorizontal: r(espacio.m), // Relleno lateral.
+  },
+  // Texto de la pista.
+  textoPista: { color: BLANCO, fontSize: r(tipografia.pequeno), fontWeight: '700' },
   // Lienzo del degradado: ocupa toda la tarjeta, por detrás del contenido.
   fondo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   // Base de los círculos decorativos: redondos, blancos transparentes y colocados a mano.

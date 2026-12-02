@@ -1,16 +1,21 @@
 # Configuración
 
-Página **Configuración**, en la pestaña **Ajustes** de la barra inferior (el nombre corto cabe mejor en móviles estrechos). Sustituye a la antigua pestaña «Reparto» y a la ventana de «Ajustes». Reúne todo lo que se puede ajustar:
+Página **Configuración**, en la pestaña **Ajustes** de la barra inferior (el nombre corto cabe mejor en móviles estrechos). Reúne todo lo que se puede ajustar, por apartados:
 
-1. **Apariencia**: modo claro, oscuro o automático (sigue al móvil).
-2. **Reparto de ingresos**: plantillas rápidas, porcentajes en % o en euros, secciones propias, base del reparto y vista previa del mes (ver `src/features/reparto`).
-3. **General**: moneda, copia de seguridad y datos (cargar ejemplo o borrar todo).
+1. **Accesibilidad**: modo claro, oscuro o automático (sigue al móvil).
+2. **Plantillas**: el reparto de ingresos en una tarjeta desplegable. Dentro están las plantillas rápidas y la **Personalizada** (que despliega los porcentajes en % o en euros y las secciones propias) y, más abajo, sobre qué se aplican los porcentajes (ver `src/features/reparto`).
+3. **Configuración de cuentas**: la lista de cuentas con su saldo; al tocar una se abre (para verla, editarla o borrarla) y hay un botón para añadir otra (`src/features/cuentas/TarjetaConfigCuentas.tsx`).
+4. **Unidad monetaria**: la moneda con la que se muestran los importes.
+5. **Categorías**: categorías propias de gasto o de ingreso (ver `src/features/categorias`).
+6. **Sistema**: copia de seguridad, cargar datos de ejemplo y borrar todos los datos.
+
+Al final aparece la versión de la app.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
-| `PantallaConfiguracion.tsx` | La pantalla completa con los tres bloques. |
+| `PantallaConfiguracion.tsx` | La pantalla completa con sus seis apartados. |
 | `TarjetaApariencia.tsx` | Las tres opciones de apariencia, cada una con una muestra en miniatura. |
 
 ## Cómo funciona el modo oscuro

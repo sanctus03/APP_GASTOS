@@ -3,7 +3,7 @@
 // Tipo Cuenta para crear cuentas de prueba.
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Importamos las funciones a probar.
-import { dineroNegativo, dineroPositivo, repartoPorCuenta } from './calculos';
+import { dineroNegativo, dineroPositivo, evolucionDinero, repartoPorCuenta } from './calculos';
 
 // Crea una cuenta de prueba con el id y el saldo indicados.
 function cuenta(id: string, saldo: number): Cuenta {
@@ -57,5 +57,28 @@ describe('repartoPorCuenta', () => {
     repartoPorCuenta(original);
     // La original sigue en el mismo orden.
     expect(original.map((c) => c.id)).toEqual(['a', 'b']);
+  });
+});
+
+// Evolución del dinero total con la previsión de las cuentas.
+describe('evolucionDinero', () => {
+  // Una cuenta corriente sin rentabilidad y una remunerada al 2 % TAE.
+  const cuentas: Cuenta[] = [cuenta('nomina', 1000), { ...cuenta('ahorro', 10000), tipo: 'ahorro', tae: 2 }];
+  // Evolución a 12 meses.
+  const e = evolucionDinero(cuentas, 12);
+  // Empieza en el total de hoy.
+  it('empieza con el dinero de hoy', () => {
+    // Hoy: 11.000.
+    expect(e.total[0]).toBe(11000);
+    // Trece puntos (hoy y doce meses).
+    expect(e.meses).toHaveLength(13);
+  });
+  // Crece con los intereses de la cuenta remunerada.
+  it('suma los intereses previstos', () => {
+    // A los 12 meses, unos 200 € más (2 % de 10.000).
+    expect(e.ganancia[12]).toBeCloseTo(200, 0);
+    expect(e.total[12]).toBeCloseTo(11200, 0);
+    // Sin rentabilidad seguiría igual.
+    expect(e.sinRendimiento[12]).toBe(11000);
   });
 });

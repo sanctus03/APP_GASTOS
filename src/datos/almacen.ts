@@ -33,8 +33,12 @@ import { aplicarMovimientoACuentas } from '@/features/cuentas/calculos';
 import { buscarMovimientoIntereses, calcularIntereses, crearMovimientoIntereses } from '@/features/cuentas/intereses';
 // Tipo Cuenta.
 import type { Cuenta } from '@/features/cuentas/tipos';
+// Categorías propias: tipo y registro para que todas las pantallas las encuentren.
+import { registrarCategoriasPropias, type Categoria } from '@/features/movimientos/categorias';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
+// Periodo elegido: rango de meses.
+import { ordenarRango, type RangoMeses } from '@/features/periodo/periodo';
 // Funciones para marcar ingresos mensuales y gastos fijos.
 import { crearMovimientoDeRecurrente, movimientosDeRecurrente } from '@/features/plan-mensual/calculos';
 // Tipo Recurrente.
@@ -59,6 +63,7 @@ export interface DatosGuardados {
   baseReparto: BaseReparto; // Sobre qué se aplican los porcentajes.
   moneda: CodigoMoneda; // Moneda con la que se muestran los importes.
   apariencia: Apariencia; // Modo claro, oscuro o automático (sigue al móvil).
+  categoriasPropias: Categoria[]; // Categorías de gasto o ingreso creadas por el usuario.
 }
 
 // -----------------------------------------------------------------------------
@@ -89,14 +94,18 @@ interface Acciones {
   cambiarBaseReparto: (base: BaseReparto) => void; // Cambia la base de los porcentajes.
   cambiarMoneda: (moneda: CodigoMoneda) => void; // Cambia la moneda.
   cambiarApariencia: (apariencia: Apariencia) => void; // Cambia entre modo claro, oscuro o automático.
-  cambiarMes: (mes: string) => void; // Cambia el mes que se está viendo.
+  cambiarMes: (mes: string) => void; // Cambia el mes que se está viendo (y quita el rango).
+  cambiarRango: (desde: string, hasta: string) => void; // Elige varios meses seguidos (de "desde" a "hasta").
+  guardarCategoria: (categoria: Categoria) => void; // Crea o actualiza una categoría propia.
+  eliminarCategoria: (id: string) => void; // Borra una categoría propia (sus movimientos pasan a "Otros").
   cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
   restaurarDatos: (datos: DatosGuardados) => void; // Sustituye todo por los datos de una copia de seguridad.
   borrarTodo: () => void; // Elimina todos los datos.
 }
 
-// El estado completo: datos guardados + mes que se está viendo + acciones.
-export type EstadoApp = DatosGuardados & { mesSeleccionado: string } & Acciones;
+// El estado completo: datos guardados + periodo que se está viendo + acciones.
+// mesSeleccionado es el mes elegido; rango, si se eligieron varios meses (null = un solo mes).
+export type EstadoApp = DatosGuardados & { mesSeleccionado: string; rango: RangoMeses | null } & Acciones;
 
 // Datos con los que arranca la app la primera vez (todo vacío).
 export const DATOS_INICIALES: DatosGuardados = {
@@ -107,6 +116,7 @@ export const DATOS_INICIALES: DatosGuardados = {
   baseReparto: 'ingresos', // Los porcentajes se aplican sobre todos los ingresos.
   moneda: 'EUR', // Euros por defecto.
   apariencia: 'sistema', // Automático: sigue el modo claro u oscuro del móvil.
+  categoriasPropias: [], // Sin categorías propias.
 };
 
 // Función auxiliar: sustituye un elemento con el mismo id o lo añade si es nuevo.
@@ -130,6 +140,8 @@ export const useAlmacen = create<EstadoApp>()(
       ...DATOS_INICIALES,
       // Al abrir la app se muestra el mes actual.
       mesSeleccionado: mesActual(),
+      // Sin rango: se ve un solo mes.
+      rango: null,
 
       // ----- CUENTAS -----
       // Guarda una cuenta nueva o los cambios de una existente.
@@ -280,16 +292,44 @@ export const useAlmacen = create<EstadoApp>()(
       cambiarMoneda: (moneda) => set({ moneda }),
       // Cambia la apariencia (claro, oscuro o automático).
       cambiarApariencia: (apariencia) => set({ apariencia }),
-      // Cambia el mes que se está consultando.
-      cambiarMes: (mesSeleccionado) => set({ mesSeleccionado }),
+      // Cambia el mes que se está consultando (se ve un solo mes: sin rango).
+      cambiarMes: (mesSeleccionado) => set({ mesSeleccionado, rango: null }),
+      // Elige varios meses seguidos. Si es el mismo mes, es como elegir ese mes.
+      cambiarRango: (desde, hasta) => {
+        // Ordenamos los extremos por si vienen al revés.
+        const rango = ordenarRango(desde, hasta);
+        // El mes elegido pasa a ser el último del rango; si es un solo mes, sin rango.
+        set({ mesSeleccionado: rango.hasta, rango: rango.desde === rango.hasta ? null : rango });
+      },
+
+      // ----- CATEGORÍAS PROPIAS -----
+      // Guarda una categoría propia nueva o los cambios de una existente.
+      guardarCategoria: (categoria) =>
+        set((estado) => ({ categoriasPropias: reemplazarOAnadir(estado.categoriasPropias, { ...categoria, propia: true }) })),
+      // Borra una categoría propia: sus movimientos e ingresos/gastos fijos pasan a "Otros gastos" u "Otros ingresos".
+      eliminarCategoria: (id) =>
+        set((estado) => {
+          // Categoría a borrar.
+          const categoria = estado.categoriasPropias.find((c) => c.id === id);
+          // Si no existe, no hacemos nada.
+          if (!categoria) return {};
+          // Categoría que la sustituye.
+          const sustituta = categoria.tipo === 'gasto' ? 'otros-gastos' : 'otros-ingresos';
+          // Quitamos la categoría y cambiamos la de lo que la usaba.
+          return {
+            categoriasPropias: estado.categoriasPropias.filter((c) => c.id !== id), // Lista sin ella.
+            movimientos: estado.movimientos.map((m) => (m.categoriaId === id ? { ...m, categoriaId: sustituta } : m)), // Movimientos.
+            recurrentes: estado.recurrentes.map((r) => (r.categoriaId === id ? { ...r, categoriaId: sustituta } : r)), // Fijos.
+          };
+        }),
 
       // Sustituye todos los datos por un ejemplo realista para explorar la app (se mantiene la apariencia).
       cargarDatosEjemplo: () =>
-        set((estado) => ({ ...crearDatosEjemplo(new Date()), apariencia: estado.apariencia, mesSeleccionado: mesActual() })),
+        set((estado) => ({ ...crearDatosEjemplo(new Date()), apariencia: estado.apariencia, mesSeleccionado: mesActual(), rango: null })),
       // Sustituye todos los datos por los de una copia de seguridad y vuelve al mes actual.
-      restaurarDatos: (datos) => set({ ...datos, mesSeleccionado: mesActual() }),
+      restaurarDatos: (datos) => set({ ...datos, mesSeleccionado: mesActual(), rango: null }),
       // Vuelve a dejar la app vacía, como recién instalada (se mantiene la apariencia elegida).
-      borrarTodo: () => set((estado) => ({ ...DATOS_INICIALES, apariencia: estado.apariencia, mesSeleccionado: mesActual() })),
+      borrarTodo: () => set((estado) => ({ ...DATOS_INICIALES, apariencia: estado.apariencia, mesSeleccionado: mesActual(), rango: null })),
     }),
     {
       // Nombre con el que se guardan los datos en el dispositivo.
@@ -309,10 +349,20 @@ export const useAlmacen = create<EstadoApp>()(
         baseReparto: estado.baseReparto, // Base del reparto.
         moneda: estado.moneda, // Moneda.
         apariencia: estado.apariencia, // Modo claro, oscuro o automático.
+        categoriasPropias: estado.categoriasPropias, // Categorías propias.
       }),
     },
   ),
 );
+
+// Las categorías propias se "registran" en la lista de categorías al arrancar y cada vez que cambian,
+// así cualquier pantalla las encuentra con buscarCategoria o categoriasDeTipo.
+registrarCategoriasPropias(useAlmacen.getState().categoriasPropias);
+// Avisos de cambios del almacén.
+useAlmacen.subscribe((estado, anterior) => {
+  // Solo si ha cambiado la lista de categorías propias.
+  if (estado.categoriasPropias !== anterior.categoriasPropias) registrarCategoriasPropias(estado.categoriasPropias);
+});
 
 // -----------------------------------------------------------------------------
 // Hook que indica si ya se han cargado los datos guardados en el dispositivo

@@ -9,7 +9,7 @@
 // =============================================================================
 
 // Nombres de los meses en español; la posición 0 es enero y la 11 diciembre.
-const NOMBRES_MES = [
+export const NOMBRES_MES = [
   'enero', // Mes 1.
   'febrero', // Mes 2.
   'marzo', // Mes 3.

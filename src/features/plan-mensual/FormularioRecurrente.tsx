@@ -28,6 +28,8 @@ import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/
 import { confirmar, crearId, limitar } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Botón "Nueva categoría" que deja elegida la categoría creada.
+import { useNuevaCategoria } from '@/features/categorias/useNuevaCategoria';
 // Categorías.
 import { categoriaPorDefecto, categoriasDeTipo } from '@/features/movimientos/categorias';
 // Tipos de movimiento.
@@ -67,6 +69,8 @@ export default function FormularioRecurrente() {
   );
   const [dia, setDia] = useState(existente?.diaDelMes ?? 1); // Día del mes.
   const [intentado, setIntentado] = useState(false); // ¿Se intentó guardar?
+  // Botón "Nueva categoría": al crearla, queda elegida.
+  const nuevaCategoria = useNuevaCategoria(tipo, setCategoriaId);
 
   // Validaciones.
   const errorNombre = nombre.trim() === '' ? 'Escribe un nombre' : null; // El nombre es obligatorio.
@@ -152,6 +156,8 @@ export default function FormularioRecurrente() {
           valor={categoriaId}
           onCambiar={setCategoriaId}
         />
+        {/* Crear una categoría propia (se elige sola al volver). */}
+        <Boton titulo="Nueva categoría" icono="add" variante="texto" compacto onPress={nuevaCategoria} />
         {/* Cuenta. */}
         <SelectorOpciones<string | null>
           etiqueta={esIngreso ? '¿En qué cuenta lo cobras?' : '¿Desde qué cuenta lo pagas?'}

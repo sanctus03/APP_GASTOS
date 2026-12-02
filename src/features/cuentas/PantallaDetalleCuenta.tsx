@@ -2,7 +2,8 @@
 // PANTALLA DE UNA CUENTA (DETALLE)
 // -----------------------------------------------------------------------------
 // Se abre al tocar una cuenta en la página de Inicio. Muestra:
-//   1. Una cabecera con el color de la cuenta: saldo, tipo, banco y, si es
+//   1. Una cabecera con el color de la cuenta: saldo, tipo, banco, el IBAN
+//      (solo sus últimas cifras; al tocarlo se ve completo) y, si es
 //      remunerada, su TAE y los intereses ganados este mes.
 //   2. En cuentas de inversión y remuneradas: la previsión a 3, 6 y 12 meses
 //      con su gráfico interactivo y, si se ha activado, el IRPF a pagar.
@@ -13,6 +14,8 @@
 
 // Navegación.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+// useState guarda si se ve el IBAN completo.
+import { useState } from 'react';
 // Componentes básicos de React Native.
 import { Pressable, Text, View } from 'react-native';
 
@@ -45,7 +48,7 @@ import { esRemunerada, interesesDelMes, interesesMensualesEstimados, proximoAbon
 // Información de los tipos de cuenta.
 import { infoFrecuencia, infoTipoCuenta } from './tipos';
 // Últimas cifras del IBAN.
-import { finalIban } from './iban';
+import { finalIban, formatearIban } from './iban';
 
 // Número de movimientos recientes que se muestran.
 const MOVIMIENTOS_RECIENTES = 5;
@@ -70,6 +73,8 @@ export default function PantallaDetalleCuenta() {
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // ¿Se ve el IBAN completo? (al principio solo sus últimas cifras).
+  const [ibanCompleto, setIbanCompleto] = useState(false);
 
   // Si la cuenta no existe (por ejemplo, se acaba de borrar), lo indicamos.
   if (!cuenta) {
@@ -143,8 +148,16 @@ export default function PantallaDetalleCuenta() {
         {/* Pastillas con la TAE o la rentabilidad esperada. */}
         <View style={estilos.pastillas}>
           {/* TAE de las cuentas remuneradas. */}
-          {/* IBAN (solo las últimas cifras). */}
-          {cuenta.iban ? <Pastilla icono="card" texto={`IBAN ···${finalIban(cuenta.iban)}`} /> : null}
+          {/* IBAN: las últimas cifras; al tocarlo, completo (y otra vez, se vuelve a ocultar). */}
+          {cuenta.iban ? (
+            <Pastilla
+              icono="card" // Icono de tarjeta.
+              texto={ibanCompleto ? formatearIban(cuenta.iban) : `IBAN ···${finalIban(cuenta.iban)}`} // Texto.
+              accion={ibanCompleto ? 'eye-off' : 'eye'} // Ojo: ver u ocultar.
+              etiqueta={ibanCompleto ? 'Ocultar el IBAN' : 'Ver el IBAN completo'} // Texto para lectores de pantalla.
+              onPress={() => setIbanCompleto((visto) => !visto)} // Cambia entre completo y corto.
+            />
+          ) : null}
           {remunerada ? <Pastilla icono="sparkles" texto={`TAE ${importeATexto(cuenta.tae as number)} %`} /> : null}
           {/* Cada cuánto se abonan los intereses. */}
           {remunerada ? <Pastilla icono="time" texto={`Abono ${infoFrecuencia(cuenta.abonoIntereses).texto}`} /> : null}
@@ -241,19 +254,47 @@ export default function PantallaDetalleCuenta() {
 }
 
 // Pastilla blanca transparente con icono y texto (dentro de la cabecera de color).
-function Pastilla({ icono, texto }: { icono: 'sparkles' | 'trending-up' | 'add-circle' | 'receipt' | 'time' | 'card'; texto: string }) {
+// Propiedades de una pastilla.
+interface PropsPastilla {
+  icono: 'sparkles' | 'trending-up' | 'add-circle' | 'receipt' | 'time' | 'card'; // Icono de la izquierda.
+  texto: string; // Texto.
+  onPress?: () => void; // Si se indica, la pastilla se puede tocar.
+  accion?: 'eye' | 'eye-off'; // Icono pequeño a la derecha que indica qué hace al tocarla.
+  etiqueta?: string; // Texto para lectores de pantalla al tocarla.
+}
+
+// Pastilla blanca transparente con un icono y un texto (pulsable si tiene onPress).
+function Pastilla({ icono, texto, onPress, accion, etiqueta }: PropsPastilla) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Dibujamos la pastilla.
-  return (
-    <View style={estilos.pastilla}>
+  // Contenido: icono, texto (se puede seleccionar para copiarlo) e icono de acción.
+  const contenido = (
+    <>
       {/* Icono. */}
       <Icono nombre={icono} color={colores.blanco} tamano={14} />
       {/* Texto. */}
-      <Text style={estilos.textoPastilla}>{texto}</Text>
-    </View>
+      <Text style={estilos.textoPastilla} selectable>
+        {texto}
+      </Text>
+      {/* Icono de la acción (ver u ocultar). */}
+      {accion ? <Icono nombre={accion} color={colores.blanco} tamano={14} /> : null}
+    </>
+  );
+  // Sin acción: caja normal.
+  if (!onPress) return <View style={estilos.pastilla}>{contenido}</View>;
+  // Con acción: pastilla pulsable.
+  return (
+    <Pressable
+      onPress={onPress} // Acción al tocarla.
+      accessibilityRole="button" // Botón.
+      accessibilityLabel={etiqueta} // Texto leído.
+      hitSlop={6} // Zona táctil algo mayor.
+      style={({ pressed }) => [estilos.pastilla, pressed && estilos.pastillaPulsada]} // Estilo.
+    >
+      {contenido}
+    </Pressable>
   );
 }
 
@@ -297,6 +338,8 @@ const useEstilos = crearEstilos((c) => ({
     paddingVertical: espacio.xs + 2, // Relleno vertical.
     paddingHorizontal: espacio.m, // Relleno horizontal.
   },
+  // Pastilla mientras se pulsa.
+  pastillaPulsada: { opacity: 0.7 },
   // Texto de la pastilla.
   textoPastilla: { color: c.blanco, fontSize: tipografia.pequeno, fontWeight: '600' },
 }));
