@@ -1,0 +1,228 @@
+// =============================================================================
+// FORMULARIO DE CATEGORÍA PROPIA (CREAR, EDITAR O BORRAR)
+// -----------------------------------------------------------------------------
+// Se abre como ventana desde Ajustes (apartado Categorías) o desde el
+// formulario de un gasto o ingreso ("Nueva categoría"). Pide:
+//   - Si es de gasto o de ingreso (solo al crearla).
+//   - El nombre (por ejemplo, "Fiestas").
+//   - Un icono de la galería: solo salen los que no usa otra categoría
+//     (por ejemplo, el +18).
+//   - Un color.
+// Arriba se ve cómo quedará. Al guardar se vuelve a la pantalla anterior.
+// Dirección: /categoria/nueva?tipo=gasto o /categoria/<id>.
+// =============================================================================
+
+// Navegación.
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+// useState guarda lo que se va escribiendo.
+import { useState } from 'react';
+// Componentes básicos de React Native.
+import { Pressable, Text, View } from 'react-native';
+
+// Componentes compartidos.
+import { Boton } from '@/compartido/componentes/Boton';
+import { CampoTexto } from '@/compartido/componentes/CampoTexto';
+import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
+import { Pantalla } from '@/compartido/componentes/Pantalla';
+import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
+import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// Tema visual.
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
+// Confirmación antes de borrar.
+import { confirmar } from '@/compartido/utilidades';
+// Datos de la app.
+import { useAlmacen } from '@/datos/almacen';
+// Categorías de la app (para saber qué iconos y nombres están en uso).
+import { CATEGORIAS } from '@/features/movimientos/categorias';
+// Tipo de movimiento.
+import type { TipoMovimiento } from '@/features/movimientos/tipos';
+// Galería de iconos y colores.
+import { COLORES_CATEGORIA, crearIdCategoria, iconosLibres, limpiarNombre, nombreRepetido } from './galeria';
+
+// Componente de la pantalla.
+export default function FormularioCategoria() {
+  // Id de la categoría ('nueva' para crear) y tipo propuesto.
+  const { id, tipo: tipoInicial } = useLocalSearchParams<{ id: string; tipo?: string }>();
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
+  // Estilos del modo actual.
+  const estilos = useEstilos();
+  // Categorías propias guardadas.
+  const propias = useAlmacen((estado) => estado.categoriasPropias);
+  // Acciones del almacén.
+  const guardarCategoria = useAlmacen((estado) => estado.guardarCategoria);
+  const eliminarCategoria = useAlmacen((estado) => estado.eliminarCategoria);
+  // Categoría que se edita (si existe).
+  const existente = propias.find((c) => c.id === id) ?? null;
+  // Todas las categorías (de la app y propias).
+  const todas = [...CATEGORIAS, ...propias];
+  // Iconos que se pueden elegir (los que no usa otra categoría).
+  const libres = iconosLibres(todas, existente);
+
+  // Datos del formulario (empiezan con los de la categoría o con valores por defecto).
+  const [tipo, setTipo] = useState<TipoMovimiento>(existente?.tipo ?? (tipoInicial === 'ingreso' ? 'ingreso' : 'gasto')); // Tipo.
+  const [nombre, setNombre] = useState(existente?.nombre ?? ''); // Nombre.
+  const [icono, setIcono] = useState<NombreIcono | null>(existente?.icono ?? libres[0] ?? null); // Icono.
+  const [color, setColor] = useState(existente?.color ?? COLORES_CATEGORIA[0]); // Color.
+
+  // Nombre limpio.
+  const limpio = limpiarNombre(nombre);
+  // ¿Ya existe otra categoría del mismo tipo con ese nombre?
+  const repetido = limpio !== '' && nombreRepetido(todas, limpio, tipo, existente?.id);
+  // ¿Se puede guardar?
+  const valido = limpio !== '' && !repetido && icono !== null;
+
+  // Guarda la categoría y vuelve atrás.
+  function guardar() {
+    // Sin datos válidos no se guarda.
+    if (!valido || !icono) return;
+    // Guardamos (nueva o editada).
+    guardarCategoria({ id: existente?.id ?? crearIdCategoria(), nombre: limpio, icono, color, tipo, propia: true });
+    // Volvemos a la pantalla anterior.
+    router.back();
+  }
+
+  // Borra la categoría tras confirmar.
+  async function borrar() {
+    // Solo si existe.
+    if (!existente) return;
+    // Pedimos confirmación.
+    const aceptado = await confirmar(
+      'Borrar categoría', // Título.
+      `Los movimientos de «${existente.nombre}» pasarán a «${existente.tipo === 'gasto' ? 'Otros gastos' : 'Otros ingresos'}».`, // Mensaje.
+      'Borrar', // Botón.
+    );
+    // Si acepta, la borramos y volvemos.
+    if (aceptado) {
+      // Borrado.
+      eliminarCategoria(existente.id);
+      // Volvemos.
+      router.back();
+    }
+  }
+
+  // Dibujamos el formulario.
+  return (
+    <Pantalla>
+      {/* Título de la ventana. */}
+      <Stack.Screen options={{ title: existente ? 'Editar categoría' : 'Nueva categoría' }} />
+
+      {/* Vista previa: icono con su color y el nombre. */}
+      <View style={estilos.vista}>
+        <View style={[estilos.circuloGrande, { backgroundColor: color + '22' }]}>
+          {icono ? <Icono nombre={icono} tamano={34} color={color} /> : null}
+        </View>
+        <Text style={[texto.subtitulo, estilos.centrado]} numberOfLines={1}>
+          {limpio || 'Nombre de la categoría'}
+        </Text>
+        <Text style={texto.secundario}>{tipo === 'gasto' ? 'Categoría de gasto' : 'Categoría de ingreso'}</Text>
+      </View>
+
+      {/* Tipo y nombre. */}
+      <Tarjeta>
+        {/* Gasto o ingreso (solo al crearla). */}
+        {!existente ? (
+          <SelectorOpciones<TipoMovimiento>
+            etiqueta="Tipo"
+            opciones={[
+              { valor: 'gasto', etiqueta: 'Gasto', icono: 'arrow-up' }, // Gasto.
+              { valor: 'ingreso', etiqueta: 'Ingreso', icono: 'arrow-down' }, // Ingreso.
+            ]}
+            valor={tipo}
+            onCambiar={setTipo}
+          />
+        ) : null}
+        {/* Nombre. */}
+        <CampoTexto
+          etiqueta="Nombre"
+          valor={nombre}
+          onCambiar={setNombre}
+          placeholder="Por ejemplo: Fiestas"
+          error={repetido ? 'Ya tienes una categoría con ese nombre' : null}
+        />
+      </Tarjeta>
+
+      {/* Galería de iconos libres. */}
+      <Tarjeta titulo="Icono" icono="apps-outline">
+        <Text style={texto.secundario}>Solo aparecen los iconos que no usa ninguna otra categoría.</Text>
+        <View style={estilos.rejilla}>
+          {libres.map((opcion) => {
+            // ¿Es el elegido?
+            const elegido = opcion === icono;
+            // Botón del icono.
+            return (
+              <Pressable
+                key={opcion} // Clave única.
+                onPress={() => setIcono(opcion)} // Elegirlo.
+                accessibilityRole="button" // Botón.
+                accessibilityLabel={`Icono ${opcion.replace('mi:', '')}`} // Texto leído.
+                accessibilityState={{ selected: elegido }} // ¿Elegido?
+                style={({ pressed }) => [
+                  estilos.opcionIcono, // Base.
+                  elegido && { borderColor: color, backgroundColor: color + '1F' }, // Resaltado con el color elegido.
+                  pressed && estilos.pulsado, // Al pulsar.
+                ]}
+              >
+                <Icono nombre={opcion} tamano={22} color={elegido ? color : colores.textoSecundario} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </Tarjeta>
+
+      {/* Colores. */}
+      <Tarjeta titulo="Color" icono="color-palette-outline">
+        <View style={estilos.rejilla}>
+          {COLORES_CATEGORIA.map((opcion) => {
+            // ¿Es el elegido?
+            const elegido = opcion === color;
+            // Círculo de color.
+            return (
+              <Pressable
+                key={opcion} // Clave única.
+                onPress={() => setColor(opcion)} // Elegirlo.
+                accessibilityRole="button" // Botón.
+                accessibilityLabel={`Color ${opcion}`} // Texto leído.
+                accessibilityState={{ selected: elegido }} // ¿Elegido?
+                style={[estilos.opcionColor, { backgroundColor: opcion }, elegido && { borderColor: colores.texto }]} // Estilo.
+              >
+                {elegido ? <Icono nombre="checkmark" tamano={18} color={colores.blanco} /> : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      </Tarjeta>
+
+      {/* Guardar y borrar. */}
+      <Boton titulo={existente ? 'Guardar cambios' : 'Crear categoría'} icono="checkmark" deshabilitado={!valido} onPress={guardar} />
+      {existente ? <Boton titulo="Borrar categoría" icono="trash-outline" variante="peligro" onPress={borrar} /> : null}
+    </Pantalla>
+  );
+}
+
+// Estilos del formulario (cambian con el modo claro u oscuro).
+const useEstilos = crearEstilos((c) => ({
+  // Vista previa centrada.
+  vista: { alignItems: 'center', gap: espacio.xs, paddingVertical: espacio.s },
+  // Círculo grande del icono.
+  circuloGrande: { width: 72, height: 72, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Texto centrado.
+  centrado: { textAlign: 'center' },
+  // Rejilla que salta de línea.
+  rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
+  // Botón de un icono.
+  opcionIcono: {
+    width: 46, // Ancho.
+    height: 46, // Alto.
+    borderRadius: radio.m, // Esquinas.
+    borderWidth: 1.5, // Borde.
+    borderColor: c.borde, // Color del borde.
+    backgroundColor: c.tarjetaSuave, // Fondo suave.
+    alignItems: 'center', // Centrado.
+    justifyContent: 'center', // Centrado.
+  },
+  // Al pulsar.
+  pulsado: { opacity: 0.7 },
+  // Círculo de un color.
+  opcionColor: { width: 36, height: 36, borderRadius: radio.total, borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+}));

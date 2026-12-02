@@ -7,7 +7,7 @@ El usuario decide qué parte de sus ingresos va a cada destino. El reparto está
 
 Cada sección se puede ajustar **en porcentaje o en euros**: al escribir una cantidad en euros, la app calcula qué porcentaje supone sobre la base del reparto del mes actual. Los porcentajes de todas las secciones deben sumar **100 %** (se admiten decimales).
 
-El reparto se edita en la pestaña **Configuración**.
+El reparto se edita en **Ajustes → Plantillas**, en una sola tarjeta desplegable: cerrada muestra el reparto actual; abierta ofrece las plantillas rápidas y la **Personalizada** (que despliega el editor de porcentajes) y, más abajo, la base del reparto y la vista previa del mes.
 
 ## Archivos
 
@@ -17,9 +17,9 @@ El reparto se edita en la pestaña **Configuración**.
 | `calculos.ts` | Comprobar que suma 100, pasar de euros a porcentaje, repartir el dinero por secciones y grupos, completar con el gasto, aplicar plantillas, crear secciones y leer repartos guardados con el formato antiguo. |
 | `calculos.test.ts` | Pruebas automáticas de los cálculos. |
 | `aspecto.ts` | Color con el que se dibuja cada sección (se adapta al modo claro u oscuro). |
-| `TarjetaPlantillas.tsx` | Plantillas rápidas que se aplican con un toque. |
+| `RejillaPlantillas.tsx` | Rejilla de plantillas: las rápidas (se aplican y guardan con un toque) y la «Personalizada», que despliega el editor. |
 | `FilaSeccion.tsx` | Una sección: nombre, grupo, porcentaje (con botones − y +) y cantidad en euros. |
-| `ConfiguracionReparto.tsx` | El bloque completo que se ve en Configuración: plantillas, personalización, base del reparto y vista previa del mes. |
+| `ConfiguracionReparto.tsx` | La tarjeta desplegable de Ajustes → Plantillas: plantillas, personalización, base del reparto y vista previa del mes. |
 
 ## Base del reparto
 

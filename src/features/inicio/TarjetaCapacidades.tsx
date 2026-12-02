@@ -1,13 +1,18 @@
 // =============================================================================
 // TARJETA "TU CAPACIDAD ESTE MES" (INICIO)
 // -----------------------------------------------------------------------------
-// Va debajo del gráfico "Cómo se reparte tu dinero". Con el sueldo y el reparto
-// elegido en Configuración, resume las tres capacidades del mes en curso:
-//   - Gasto:     lo que te queda para el día a día (y cuánto llevas gastado).
-//   - Ahorro:    lo que deberías apartar este mes para ahorrar.
+// Va debajo de la tarjeta "Tus cuentas". Con el sueldo y el reparto elegido en
+// Configuración, resume las tres capacidades del mes en curso (solo cifras,
+// sin porcentajes):
+//   - Gasto: lo que te queda para el día a día, con una barra que se va
+//     llenando con lo gastado hasta el límite del mes. La barra cambia de color
+//     según te acercas al límite (verde, amarillo, naranja y rojo) y una
+//     rayita marca lo que "tocaría" llevar gastado a día de hoy.
+//   - Ahorro: lo que deberías apartar este mes.
 //   - Inversión: lo que deberías destinar este mes a invertir.
-// Si has creado secciones propias (por ejemplo, "Viajes" dentro de ahorro),
-// aparecen debajo de su grupo con su parte.
+// Arriba a la derecha se mantiene la valoración: vas bien, vas justo o te has
+// pasado. Si has creado secciones propias (por ejemplo, "Viajes" dentro de
+// ahorro), aparecen debajo de su grupo con su dinero.
 // =============================================================================
 
 // Navegación entre pantallas.
@@ -16,29 +21,42 @@ import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
 // Componentes compartidos.
-import { BarraProgreso } from '@/compartido/componentes/Barras';
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Separador } from '@/compartido/componentes/Listas';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
-// Nombre del mes.
-import { nombreMes } from '@/compartido/fechas';
-// Formato de porcentajes.
-import { porcentajeATexto } from '@/compartido/formato';
+// Nombre del mes y días del mes.
+import { diasDelMes, nombreMes } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '@/compartido/tema';
+// Mezcla de colores (para el color de la barra).
+import { mezclarColores } from '@/compartido/utilidades';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Colores del reparto.
 import { colorGrupo, colorSeccion } from '@/features/reparto/aspecto';
-// Porcentaje de cada grupo.
-import { porcentajesPorGrupo } from '@/features/reparto/calculos';
 // Información de los grupos y tipos del reparto.
 import { infoGrupo, type GrupoReparto, type Reparto } from '@/features/reparto/tipos';
 // Resultado del cálculo del mes.
 import type { ResumenMes } from '@/features/resumen/capacidad';
 // Aspecto del estado del mes (vas bien, justo...).
 import { aspectoEstado } from '@/features/resumen/TarjetaCapacidad';
+
+// Color de la barra según la parte del límite ya gastada:
+//   - Hasta el 50 %: verde.
+//   - Del 50 % al 80 %: de verde a amarillo.
+//   - Del 80 % al 100 %: de amarillo a rojo.
+//   - Por encima del 100 %: rojo.
+export function colorDelGasto(proporcion: number, c: Colores): string {
+  // Verde mientras vas holgado.
+  if (proporcion <= 0.5) return c.ingreso;
+  // De verde a amarillo.
+  if (proporcion <= 0.8) return mezclarColores(c.ingreso, c.presupuestoGasto, (proporcion - 0.5) / 0.3);
+  // De amarillo a rojo.
+  if (proporcion < 1) return mezclarColores(c.presupuestoGasto, c.gasto, (proporcion - 0.8) / 0.2);
+  // Pasado del límite: rojo.
+  return c.gasto;
+}
 
 // Propiedades de la tarjeta.
 interface Props {
@@ -56,8 +74,6 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
   const dinero = useMoneda();
   // Aspecto del estado del mes.
   const estado = aspectoEstado(resumen.estado, colores);
-  // Porcentaje total de cada grupo.
-  const porcentajes = porcentajesPorGrupo(reparto);
   // Nombre del mes sin el año ("Diciembre 2026" → "diciembre").
   const mes = nombreMes(resumen.mes).split(' ')[0].toLowerCase();
 
@@ -90,9 +106,9 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
           <View key={s.id} style={estilos.filaDetalle}>
             {/* Punto con el color de la sección. */}
             <View style={[estilos.punto, { backgroundColor: colorSeccion(s, colores) }]} />
-            {/* Nombre y porcentaje. */}
+            {/* Nombre de la sección. */}
             <Text style={[texto.secundario, estilos.flexible]} numberOfLines={1}>
-              {s.nombre} · {porcentajeATexto(s.porcentaje)}
+              {s.nombre}
             </Text>
             {/* Dinero de la sección. */}
             <Text style={texto.secundario}>{dinero(resumen.objetivosPorSeccion.find((o) => o.id === s.id)?.importe ?? 0)}</Text>
@@ -102,38 +118,48 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
     );
   }
 
-  // Una fila de grupo: icono, nombre, explicación y cifra.
-  function filaGrupo(grupo: GrupoReparto, cifra: number, explicacion: string, colorCifra?: string) {
+  // Una baldosa de grupo (ahorro o inversión): icono, nombre, cifra, explicación y desglose.
+  function baldosaGrupo(grupo: GrupoReparto, cifra: number, explicacion: string) {
     // Información del grupo (nombre e icono).
     const info = infoGrupo(grupo);
     // Color del grupo.
     const color = colorGrupo(grupo, colores);
-    // Devolvemos la fila.
+    // Devolvemos la baldosa.
     return (
-      <View style={estilos.fila}>
-        {/* Circulito con el icono del grupo. */}
-        <View style={[estilos.circulo, { backgroundColor: color + '22' }]}>
-          <Icono nombre={info.icono} tamano={18} color={color} />
+      <View style={[estilos.baldosa, { backgroundColor: color + '14', borderColor: color + '33' }]}>
+        {/* Icono y nombre. */}
+        <View style={estilos.cabeceraBaldosa}>
+          <View style={[estilos.circuloPequeno, { backgroundColor: color + '26' }]}>
+            <Icono nombre={info.icono} tamano={15} color={color} />
+          </View>
+          <Text style={[texto.normal, estilos.nombre]}>{info.etiqueta}</Text>
         </View>
-        {/* Nombre y explicación. */}
-        <View style={estilos.flexible}>
-          {/* Nombre del grupo con su porcentaje. */}
-          <Text style={[texto.normal, estilos.nombre]}>
-            {info.etiqueta} · {porcentajeATexto(porcentajes[grupo])}
-          </Text>
-          {/* Explicación. */}
-          <Text style={texto.secundario}>{explicacion}</Text>
-        </View>
-        {/* Cifra a la derecha. */}
-        <Text style={[estilos.cifra, colorCifra ? { color: colorCifra } : null]} numberOfLines={1}>
+        {/* Cifra. */}
+        <Text style={[estilos.cifra, { color }]} numberOfLines={1} adjustsFontSizeToFit>
           {dinero(cifra)}
         </Text>
+        {/* Explicación. */}
+        <Text style={texto.secundario}>{explicacion}</Text>
+        {/* Desglose de sus secciones (si tiene más de una). */}
+        {detalleGrupo(grupo)}
       </View>
     );
   }
 
   // ¿Queda dinero para el día a día?
   const quedaDinero = resumen.disponible >= 0;
+  // Límite del mes para el día a día.
+  const limite = Math.max(0, resumen.capacidadGastoVariable);
+  // Parte del límite ya gastada (si no hay límite y has gastado algo, la barra está llena).
+  const proporcion = limite > 0 ? resumen.gastosVariables / limite : resumen.gastosVariables > 0 ? 1 : 0;
+  // Color de la barra.
+  const colorBarra = colorDelGasto(proporcion, colores);
+  // Días del mes.
+  const totalDias = diasDelMes(resumen.mes);
+  // Lo que "tocaría" llevar gastado hoy a un ritmo constante (parte del mes ya pasada, contando hoy); solo en el mes en curso.
+  const ritmoIdeal = resumen.esMesActual && limite > 0 ? (totalDias - resumen.diasRestantes + 1) / totalDias : null;
+  // Ese ritmo en dinero.
+  const gastoIdeal = ritmoIdeal !== null ? limite * ritmoIdeal : 0;
 
   // Dibujamos la tarjeta.
   return (
@@ -148,42 +174,49 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
         </View>
       }
     >
-      {/* Gasto: lo que queda para el día a día. */}
-      {filaGrupo(
-        'gasto',
-        Math.abs(resumen.disponible),
-        quedaDinero
-          ? `Te queda para el día a día de ${dinero(Math.max(0, resumen.capacidadGastoVariable))}`
-          : 'Te has pasado del presupuesto del día a día',
-        quedaDinero ? undefined : colores.gasto,
-      )}
-      {/* Barra con lo ya gastado del día a día. */}
+      {/* Gasto: cifra grande de lo que queda (o de lo que te has pasado). */}
+      <View style={estilos.gasto}>
+        {/* Icono del grupo de gasto. */}
+        <View style={[estilos.circulo, { backgroundColor: colorGrupo('gasto', colores) + '22' }]}>
+          <Icono nombre={infoGrupo('gasto').icono} tamano={18} color={colorGrupo('gasto', colores)} />
+        </View>
+        {/* Texto y cifra. */}
+        <View style={estilos.flexible}>
+          <Text style={texto.secundario}>{quedaDinero ? 'Te queda para el día a día' : 'Te has pasado del día a día'}</Text>
+          <Text style={[estilos.cifraGrande, { color: quedaDinero ? colores.texto : colores.gasto }]} numberOfLines={1}>
+            {dinero(Math.abs(resumen.disponible))}
+          </Text>
+        </View>
+      </View>
+      {/* Barra del gasto hacia el límite del mes. */}
       <View style={estilos.barra}>
-        <BarraProgreso
-          proporcion={Math.min(1, resumen.proporcionConsumida)} // Parte gastada (máximo la barra llena).
-          color={estado.color} // Color según el estado.
-          alto={6} // Alto de la barra.
-        />
-        {/* Texto bajo la barra: gastado y, si aplica, cuánto al día. */}
+        {/* Carril de la barra. */}
+        <View style={estilos.carril}>
+          {/* Parte gastada, con el color según lo cerca que estés del límite. */}
+          <View style={[estilos.relleno, { width: `${Math.min(1, proporcion) * 100}%`, backgroundColor: colorBarra }]} />
+          {/* Rayita de lo que "tocaría" llevar gastado hoy (solo en el mes en curso). */}
+          {ritmoIdeal !== null ? <View style={[estilos.marcaHoy, { left: `${ritmoIdeal * 100}%` }]} /> : null}
+        </View>
+        {/* Debajo: lo gastado a la izquierda y el límite a la derecha. */}
+        <View style={estilos.extremos}>
+          <Text style={[estilos.textoExtremo, { color: colorBarra }]}>Gastado {dinero(resumen.gastosVariables)}</Text>
+          <Text style={estilos.textoExtremo}>Límite {dinero(Math.max(0, resumen.capacidadGastoVariable))}</Text>
+        </View>
+        {/* Cuánto puedes gastar al día y explicación de la rayita. */}
         <Text style={[texto.secundario, estilos.textoBarra]}>
-          Llevas {dinero(resumen.gastosVariables)} gastados
-          {resumen.disponiblePorDia !== null && quedaDinero ? ` · ${dinero(resumen.disponiblePorDia)} al día` : ''}
+          {resumen.disponiblePorDia !== null && quedaDinero ? `Puedes gastar ${dinero(resumen.disponiblePorDia)} al día. ` : ''}
+          {ritmoIdeal !== null ? `La rayita marca lo que llevarías a un ritmo constante (${dinero(gastoIdeal)}).` : ''}
         </Text>
       </View>
       {/* Desglose de las secciones de gasto (si hay más de una). */}
       {detalleGrupo('gasto')}
       {/* Separador. */}
       <Separador />
-      {/* Ahorro: objetivo del mes. */}
-      {filaGrupo('ahorro', resumen.objetivoAhorro, `Para apartar en ${mes}`)}
-      {/* Desglose del ahorro (por ejemplo, "Viajes"). */}
-      {detalleGrupo('ahorro')}
-      {/* Separador. */}
-      <Separador />
-      {/* Inversión: objetivo del mes. */}
-      {filaGrupo('inversion', resumen.objetivoInversion, `Para invertir en ${mes}`)}
-      {/* Desglose de la inversión. */}
-      {detalleGrupo('inversion')}
+      {/* Ahorro e inversión del mes, una baldosa al lado de la otra. */}
+      <View style={estilos.baldosas}>
+        {baldosaGrupo('ahorro', resumen.objetivoAhorro, `Para apartar en ${mes}`)}
+        {baldosaGrupo('inversion', resumen.objetivoInversion, `Para invertir en ${mes}`)}
+      </View>
       {/* Enlaces: ver el resumen completo o cambiar el reparto. */}
       <View style={estilos.enlaces}>
         <Boton titulo="Ver resumen" icono="pie-chart-outline" variante="texto" compacto onPress={() => router.navigate('/resumen')} />
@@ -206,8 +239,6 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Texto de la etiqueta.
   textoEtiqueta: { fontSize: tipografia.pequeno, fontWeight: '700' },
-  // Fila de un grupo.
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   // Circulito del icono.
   circulo: { width: 38, height: 38, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
   // Elemento que ocupa el espacio libre.
@@ -216,12 +247,34 @@ const useEstilos = crearEstilos((c) => ({
   nombre: { fontWeight: '700' },
   // Cifra del grupo.
   cifra: { fontSize: tipografia.subtitulo + 1, fontWeight: '800', color: c.texto, letterSpacing: -0.2 },
-  // Barra de lo gastado (alineada con el texto, no con el icono).
-  barra: { marginLeft: 38 + espacio.m, gap: espacio.xs },
+  // Fila del gasto (icono y cifra grande).
+  gasto: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
+  // Cifra grande de lo que queda.
+  cifraGrande: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+  // Bloque de la barra.
+  barra: { gap: espacio.xs },
+  // Carril gris de la barra.
+  carril: { height: 14, borderRadius: radio.total, backgroundColor: c.tarjetaSuave, borderWidth: 1, borderColor: c.borde, overflow: 'hidden', justifyContent: 'center' },
+  // Parte gastada de la barra.
+  relleno: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radio.total },
+  // Rayita del ritmo de hoy.
+  marcaHoy: { position: 'absolute', top: 0, bottom: 0, width: 2, marginLeft: -1, backgroundColor: c.texto, opacity: 0.55 },
+  // Fila de lo gastado y el límite.
+  extremos: { flexDirection: 'row', justifyContent: 'space-between', gap: espacio.s },
+  // Texto de los extremos.
+  textoExtremo: { fontSize: tipografia.pequeno, fontWeight: '700', color: c.textoSecundario },
   // Texto bajo la barra.
   textoBarra: { fontSize: tipografia.pequeno },
-  // Desglose de secciones (alineado con el texto).
-  detalle: { marginLeft: 38 + espacio.m, gap: 2 },
+  // Desglose de secciones.
+  detalle: { gap: 2 },
+  // Fila de las dos baldosas (bajan una debajo de otra si no caben).
+  baldosas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
+  // Baldosa de ahorro o inversión.
+  baldosa: { flexGrow: 1, flexBasis: 140, gap: espacio.xs, borderRadius: radio.m, borderWidth: 1, padding: espacio.m },
+  // Cabecera de la baldosa (icono y nombre).
+  cabeceraBaldosa: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  // Circulito pequeño del icono de la baldosa.
+  circuloPequeno: { width: 28, height: 28, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
   // Fila del desglose.
   filaDetalle: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Punto de color del desglose.

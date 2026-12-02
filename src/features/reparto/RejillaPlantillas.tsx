@@ -1,9 +1,10 @@
 // =============================================================================
-// TARJETA "PLANTILLAS RÁPIDAS"
+// REJILLA DE PLANTILLAS (RÁPIDAS + PERSONALIZADA)
 // -----------------------------------------------------------------------------
-// Repartos típicos que se aplican con un solo toque (por ejemplo, 70/20/10).
-// Al tocar uno se copia al reparto que se está editando; para que se guarde
-// hay que pulsar "Guardar reparto" en la tarjeta de personalización.
+// Va dentro del bloque "Plantillas" de Ajustes. Muestra los repartos típicos
+// que se aplican con un solo toque (por ejemplo, 70/20/10) y, al final, la
+// plantilla "Personalizada": al tocarla se despliega debajo el editor para
+// poner los porcentajes a mano.
 // =============================================================================
 
 // Componentes básicos de React Native.
@@ -12,42 +13,45 @@ import { Pressable, Text, View } from 'react-native';
 // Componentes compartidos.
 import { BarraSegmentada } from '@/compartido/componentes/Barras';
 import { Icono } from '@/compartido/componentes/Icono';
-import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
 import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 // Colores de cada grupo.
-import { colorGrupo } from './aspecto';
+import { colorGrupo, colorSeccion } from './aspecto';
 // Plantillas.
 import { PLANTILLAS_REPARTO, type PlantillaReparto, type Reparto } from './tipos';
 
 // Propiedades de la tarjeta.
 interface Props {
-  borrador: Reparto; // Reparto que se está editando (para marcar la plantilla que coincide).
-  onAplicar: (plantilla: PlantillaReparto) => void; // Se ejecuta al tocar una plantilla.
+  reparto: Reparto; // Reparto guardado (para marcar la plantilla que coincide).
+  personalizando: boolean; // ¿Está abierto el editor de la plantilla personalizada?
+  onAplicar: (plantilla: PlantillaReparto) => void; // Se ejecuta al tocar una plantilla rápida.
+  onPersonalizar: () => void; // Se ejecuta al tocar "Personalizada" (abre o cierra el editor).
 }
 
 // ¿El reparto coincide exactamente con la plantilla? (y no usa secciones propias).
-function coincide(reparto: Reparto, plantilla: PlantillaReparto): boolean {
+export function coincide(reparto: Reparto, plantilla: PlantillaReparto): boolean {
   // Cada sección básica con el porcentaje de la plantilla y las propias a 0.
   return reparto.every((s) => (s.personalizada ? s.porcentaje === 0 : s.porcentaje === plantilla[s.grupo]));
 }
 
-// Componente TarjetaPlantillas.
-export function TarjetaPlantillas({ borrador, onAplicar }: Props) {
+// Componente RejillaPlantillas.
+export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPersonalizar }: Props) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Dibujamos la tarjeta.
+  // ¿El reparto guardado es una de las plantillas rápidas?
+  const esRapida = PLANTILLAS_REPARTO.some((p) => coincide(reparto, p));
+  // "Personalizada" está marcada si se está editando o si el reparto no es ninguna plantilla rápida.
+  const personalizadaElegida = personalizando || !esRapida;
+  // Dibujamos la rejilla.
   return (
-    <Tarjeta titulo="Plantillas rápidas" icono="flash-outline">
-      {/* Explicación. */}
-      <Text style={texto.secundario}>Toca una para usarla como punto de partida. Después puedes ajustarla a tu gusto.</Text>
+    <>
       {/* Cuadrícula de plantillas: dos por fila. */}
       <View style={estilos.rejilla}>
         {PLANTILLAS_REPARTO.map((plantilla) => {
-          // ¿Es la que está aplicada ahora?
-          const elegida = coincide(borrador, plantilla);
+          // ¿Es la que está aplicada ahora (y no se está personalizando)?
+          const elegida = !personalizando && coincide(reparto, plantilla);
           // Dibujamos la plantilla.
           return (
             <Pressable
@@ -83,10 +87,32 @@ export function TarjetaPlantillas({ borrador, onAplicar }: Props) {
             </Pressable>
           );
         })}
+        {/* Plantilla "Personalizada": abre o cierra el editor de porcentajes. */}
+        <Pressable
+          onPress={onPersonalizar} // Abre o cierra el editor.
+          accessibilityRole="button" // Es un botón.
+          accessibilityState={{ selected: personalizadaElegida, expanded: personalizando }} // ¿Elegida? ¿Abierta?
+          accessibilityLabel="Personalizada: elige tú los porcentajes" // Descripción.
+          style={({ pressed }) => [estilos.plantilla, estilos.personalizada, personalizadaElegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
+        >
+          {/* Fila del icono y la flecha de desplegar. */}
+          <View style={estilos.filaIcono}>
+            <Icono nombre="create-outline" color={colores.primario} tamano={20} />
+            <Icono nombre={personalizando ? 'chevron-up' : 'chevron-down'} color={colores.primario} tamano={18} />
+          </View>
+          {/* Nombre. */}
+          <Text style={[texto.normal, estilos.nombre]}>Personalizada</Text>
+          {/* Barra con las secciones del reparto guardado (si es personalizado). */}
+          {!esRapida ? (
+            <BarraSegmentada alto={6} segmentos={reparto.map((sec) => ({ valor: sec.porcentaje, color: colorSeccion(sec, colores) }))} />
+          ) : null}
+          {/* Explicación. */}
+          <Text style={texto.secundario}>{personalizando ? 'Ajusta los porcentajes debajo' : 'Elige tú los porcentajes y añade secciones propias'}</Text>
+        </Pressable>
       </View>
       {/* Leyenda de los colores. */}
       <Text style={texto.secundario}>Gasto / Ahorro / Inversión, en %.</Text>
-    </Tarjeta>
+    </>
   );
 }
 
@@ -105,6 +131,8 @@ const useEstilos = crearEstilos((c) => ({
     borderColor: c.borde, // Color del borde.
     backgroundColor: c.tarjetaSuave, // Fondo suave.
   },
+  // La plantilla personalizada ocupa toda la fila.
+  personalizada: { flexBasis: '100%' },
   // Plantilla elegida: borde del color principal.
   elegida: { borderColor: c.primario, backgroundColor: c.primarioSuave },
   // Opacidad al pulsar.

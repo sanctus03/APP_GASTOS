@@ -1,14 +1,15 @@
 // =============================================================================
 // PANTALLA "MOVIMIENTOS"
 // -----------------------------------------------------------------------------
-// Lista de todos los gastos e ingresos del mes elegido, agrupados por día.
-// Arriba se ven los totales del mes y dos formas de verlos (se elige arriba):
-//   - Categorías: gráfico de quesitos con el reparto de los gastos. Tocar un
-//     quesito filtra la lista para ver solo los gastos de esa categoría.
-//   - Calendario: cada día con lo que entró y salió. Tocar un día filtra la
-//     lista para ver solo ese día.
-// Debajo, unos filtros (todos / gastos / ingresos) y la lista. El botón "+"
-// apunta un gasto nuevo y "Importar extracto" carga el PDF del banco.
+// De arriba abajo:
+//   1. El periodo que se ve (un mes o varios), elegido con la rueda del iPhone.
+//   2. El calendario del mes: cada día con lo que entró y salió. Tocar un día
+//      filtra la lista para ver solo ese día. Si el periodo tiene varios meses,
+//      se elige cuál de ellos enseña el calendario.
+//   3. Los totales de ingresos y gastos del periodo.
+//   4. Filtros (todos / gastos / ingresos), "Ingreso extra" e "Importar extracto".
+//   5. El historial del periodo, agrupado por día.
+// El botón "+" apunta un gasto nuevo.
 // =============================================================================
 
 // Navegación entre pantallas.
@@ -23,7 +24,6 @@ import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { BotonFlotante, EstadoVacio, FilaLista } from '@/compartido/componentes/Listas';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
-import { SelectorMes } from '@/compartido/componentes/SelectorMes';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas legibles.
@@ -34,21 +34,20 @@ import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
+// Periodo elegido (un mes o varios) y su selector con ruedas.
+import { mesesDelPeriodo, movimientosDelPeriodo, periodoActual } from '@/features/periodo/periodo';
+import { SelectorPeriodo } from '@/features/periodo/SelectorPeriodo';
 // Cálculos de movimientos.
-import { agruparPorDia, movimientosDelMes, quesitosPorCategoria, sumarImportes } from './calculos';
+import { agruparPorDia, movimientosDelMes, sumarImportes } from './calculos';
 // Calendario del mes.
 import { CalendarioMes } from './CalendarioMes';
 // Categorías.
 import { buscarCategoria } from './categorias';
-// Tarjeta del gráfico de quesitos.
-import { aspectoQuesito, TarjetaGastosCategoria } from './TarjetaGastosCategoria';
 // Tipos.
 import type { Movimiento, TipoMovimiento } from './tipos';
 
 // Filtros posibles de la lista.
 type Filtro = 'todos' | TipoMovimiento;
-// Formas de ver el mes: por categorías (quesitos) o por días (calendario).
-type Vista = 'categorias' | 'calendario';
 
 // Abre el formulario para apuntar un movimiento nuevo del tipo indicado.
 function nuevoMovimiento(tipo: TipoMovimiento) {
@@ -62,8 +61,10 @@ export default function PantallaMovimientos() {
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Mes que se está viendo.
+  // Mes elegido arriba.
   const mes = useAlmacen((estado) => estado.mesSeleccionado);
+  // Rango elegido arriba (o null si es un solo mes).
+  const rango = useAlmacen((estado) => estado.rango);
   // Todos los movimientos guardados.
   const movimientos = useAlmacen((estado) => estado.movimientos);
   // Cuentas, para mostrar en qué cuenta se hizo cada movimiento.
@@ -72,58 +73,36 @@ export default function PantallaMovimientos() {
   const dinero = useMoneda();
   // Filtro elegido (empieza mostrando todos).
   const [filtro, setFiltro] = useState<Filtro>('todos');
-  // Quesito (categoría) elegido en el gráfico; null = ninguno.
-  const [categoria, setCategoria] = useState<string | null>(null);
-  // Forma de ver el mes (empieza por categorías).
-  const [vista, setVista] = useState<Vista>('categorias');
   // Día elegido en el calendario; null = ninguno.
   const [dia, setDia] = useState<string | null>(null);
+  // Mes que enseña el calendario cuando el periodo tiene varios meses (null = el último).
+  const [mesCalendario, setMesCalendario] = useState<string | null>(null);
 
-  // Movimientos del mes (solo se recalcula si cambian los movimientos o el mes).
-  const delMes = useMemo(() => movimientosDelMes(movimientos, mes), [movimientos, mes]);
-  // Gastos del mes.
-  const gastosMes = useMemo(() => delMes.filter((m) => m.tipo === 'gasto'), [delMes]);
-  // Quesitos del gráfico (gastos por categoría).
-  const quesitos = useMemo(() => quesitosPorCategoria(gastosMes), [gastosMes]);
-  // Quesito elegido (solo en la vista de categorías); si ya no existe (por ejemplo, al cambiar de mes) se ignora.
-  const quesitoElegido = vista === 'categorias' ? (quesitos.find((q) => q.id === categoria) ?? null) : null;
-  // Día elegido (solo en la vista de calendario y si es de este mes).
-  const diaElegido = vista === 'calendario' && dia !== null && dia.startsWith(mes) ? dia : null;
+  // Periodo que se ve (un mes o varios).
+  const periodo = useMemo(() => periodoActual(mes, rango), [mes, rango]);
+  // Meses del periodo.
+  const meses = useMemo(() => mesesDelPeriodo(periodo), [periodo]);
+  // Mes del calendario: el elegido si está dentro del periodo; si no, el último mes del periodo.
+  const mesVisible = mesCalendario && meses.includes(mesCalendario) ? mesCalendario : periodo.hasta;
+  // Movimientos del periodo (solo se recalcula si cambian los movimientos o el periodo).
+  const delPeriodo = useMemo(() => movimientosDelPeriodo(movimientos, periodo), [movimientos, periodo]);
+  // Movimientos del mes que enseña el calendario.
+  const delMesCalendario = useMemo(() => movimientosDelMes(delPeriodo, mesVisible), [delPeriodo, mesVisible]);
+  // Día elegido (solo si es del mes que enseña el calendario).
+  const diaElegido = dia !== null && dia.startsWith(mesVisible) ? dia : null;
   // Movimientos según el filtro de tipo.
-  const porTipo = filtro === 'todos' ? delMes : delMes.filter((m) => m.tipo === filtro);
-  // Aplicamos el filtro: la categoría o el día elegidos mandan; si no, el filtro de tipo.
-  const filtrados = quesitoElegido
-    ? gastosMes.filter((m) => quesitoElegido.categoriaIds.includes(m.categoriaId)) // Solo esa categoría.
-    : diaElegido
-      ? porTipo.filter((m) => m.fecha === diaElegido) // Solo ese día.
-      : porTipo; // Según el tipo.
+  const porTipo = filtro === 'todos' ? delPeriodo : delPeriodo.filter((m) => m.tipo === filtro);
+  // Si hay un día elegido, solo ese día; si no, todo el periodo.
+  const filtrados = diaElegido ? porTipo.filter((m) => m.fecha === diaElegido) : porTipo;
   // Agrupamos por día para la lista.
   const grupos = agruparPorDia(filtrados);
-  // Total de ingresos del mes.
-  const totalIngresos = sumarImportes(delMes.filter((m) => m.tipo === 'ingreso'));
-  // Total de gastos del mes.
-  const totalGastos = sumarImportes(gastosMes);
+  // Total de ingresos del periodo.
+  const totalIngresos = sumarImportes(delPeriodo.filter((m) => m.tipo === 'ingreso'));
+  // Total de gastos del periodo.
+  const totalGastos = sumarImportes(delPeriodo.filter((m) => m.tipo === 'gasto'));
 
-  // Al elegir un quesito: lo guardamos y la lista pasa a mostrar gastos.
-  function elegirCategoria(id: string | null) {
-    // Guardamos el quesito elegido (o null).
-    setCategoria(id);
-    // Si se ha elegido uno, el filtro de tipo pasa a "Gastos" para que cuadre.
-    if (id) setFiltro('gasto');
-  }
-
-  // Al cambiar el filtro de tipo: se quita la categoría elegida.
-  function cambiarFiltro(nuevo: Filtro) {
-    // Guardamos el filtro.
-    setFiltro(nuevo);
-    // Y quitamos la categoría para ver todo lo de ese tipo.
-    setCategoria(null);
-  }
-
-  // Quita la categoría y el día elegidos (botón "Ver todos").
+  // Quita el día elegido y el filtro (botón "Ver todos").
   function verTodo() {
-    // Sin categoría.
-    setCategoria(null);
     // Sin día.
     setDia(null);
     // Todos los tipos.
@@ -148,9 +127,23 @@ export default function PantallaMovimientos() {
   return (
     // Pantalla con botón flotante para apuntar un gasto.
     <Pantalla flotante={<BotonFlotante etiqueta="Apuntar gasto" onPress={() => nuevoMovimiento('gasto')} />}>
-      {/* Selector de mes. */}
-      <SelectorMes />
-      {/* Fila con los totales de ingresos y gastos. */}
+      {/* Periodo que se ve (justo encima del calendario). */}
+      <SelectorPeriodo />
+      {/* Calendario del mes (con píldoras si el periodo tiene varios meses). */}
+      <CalendarioMes
+        mes={mesVisible} // Mes que se ve.
+        movimientos={delMesCalendario} // Sus movimientos.
+        seleccionado={diaElegido} // Día elegido.
+        onSeleccionar={setDia} // Elegir o quitar un día.
+        mesesElegibles={meses} // Meses del periodo.
+        onCambiarMes={(m) => {
+          // Enseñamos ese mes...
+          setMesCalendario(m);
+          // ...y quitamos el día elegido.
+          setDia(null);
+        }}
+      />
+      {/* Fila con los totales de ingresos y gastos del periodo. */}
       <View style={estilos.totales}>
         {/* Total de ingresos. */}
         <Tarjeta estilo={estilos.total}>
@@ -181,22 +174,6 @@ export default function PantallaMovimientos() {
           </Text>
         </Tarjeta>
       </View>
-      {/* Gráfico de quesitos (solo si hay gastos este mes). */}
-      {/* Elegir cómo ver el mes: por categorías o en un calendario. */}
-      <SelectorOpciones<Vista>
-        opciones={[
-          { valor: 'categorias', etiqueta: 'Por categorías', icono: 'pie-chart-outline' }, // Quesitos.
-          { valor: 'calendario', etiqueta: 'Calendario', icono: 'calendar-outline' }, // Días.
-        ]}
-        valor={vista}
-        onCambiar={setVista}
-      />
-      {/* Vista por categorías: gráfico de quesitos (solo si hay gastos este mes). */}
-      {vista === 'categorias' && quesitos.length > 0 ? (
-        <TarjetaGastosCategoria quesitos={quesitos} total={totalGastos} seleccionado={quesitoElegido?.id ?? null} onSeleccionar={elegirCategoria} />
-      ) : null}
-      {/* Vista de calendario. */}
-      {vista === 'calendario' ? <CalendarioMes mes={mes} movimientos={delMes} seleccionado={diaElegido} onSeleccionar={setDia} /> : null}
       {/* Filtros y botón para apuntar un ingreso extra. */}
       <View style={estilos.filtros}>
         {/* Selector del filtro. */}
@@ -207,7 +184,7 @@ export default function PantallaMovimientos() {
             { valor: 'ingreso', etiqueta: 'Ingresos' }, // Solo ingresos.
           ]}
           valor={filtro}
-          onCambiar={cambiarFiltro}
+          onCambiar={setFiltro}
         />
       </View>
       {/* Acciones: apuntar un ingreso suelto o importar el extracto del banco. */}
@@ -216,20 +193,6 @@ export default function PantallaMovimientos() {
         <Boton titulo="Importar extracto" icono="document-attach-outline" variante="texto" compacto onPress={() => router.push('/importar-extracto')} />
       </View>
 
-      {/* Aviso de que la lista está filtrada por una categoría, con botón para quitarlo. */}
-      {quesitoElegido ? (
-        <View style={estilos.aviso}>
-          {/* Icono de la categoría. */}
-          <Icono nombre={aspectoQuesito(quesitoElegido.id, colores).icono} tamano={16} color={colores.primario} />
-          {/* Qué se está viendo. */}
-          <Text style={[texto.normal, estilos.avisoTexto]} numberOfLines={1}>
-            Solo {aspectoQuesito(quesitoElegido.id, colores).nombre.toLowerCase()} ·{' '}
-            {filtrados.length === 1 ? '1 gasto' : `${filtrados.length} gastos`}
-          </Text>
-          {/* Botón para volver a ver todo. */}
-          <Boton titulo="Ver todos" variante="texto" compacto onPress={verTodo} />
-        </View>
-      ) : null}
       {/* Aviso de que la lista está filtrada por un día del calendario. */}
       {diaElegido ? (
         <View style={estilos.aviso}>
@@ -239,7 +202,7 @@ export default function PantallaMovimientos() {
           <Text style={[texto.normal, estilos.avisoTexto]} numberOfLines={1}>
             Solo el {fechaLegible(diaElegido).toLowerCase()} · {filtrados.length === 1 ? '1 movimiento' : `${filtrados.length} movimientos`}
           </Text>
-          {/* Botón para volver a ver todo el mes. */}
+          {/* Botón para volver a ver todo el periodo. */}
           <Boton titulo="Ver todos" variante="texto" compacto onPress={verTodo} />
         </View>
       ) : null}
@@ -251,7 +214,7 @@ export default function PantallaMovimientos() {
           <EstadoVacio
             icono="receipt-outline"
             titulo="Sin movimientos"
-            mensaje="Pulsa el botón + para apuntar un gasto. El cobro del sueldo y el pago de los gastos fijos se marcan desde la pestaña Plan."
+            mensaje="No hay movimientos en este periodo. Pulsa el botón + para apuntar un gasto. El cobro del sueldo y el pago de los gastos fijos se marcan desde la pestaña Plan."
           />
         </Tarjeta>
       ) : (
@@ -302,7 +265,7 @@ const useEstilos = crearEstilos((c) => ({
   circulo: { width: 24, height: 24, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
   // Cifra de los totales.
   cifra: { fontSize: tipografia.titulo, fontWeight: '800', letterSpacing: -0.3 },
-  // Aviso de filtro por categoría.
+  // Aviso de filtro por día.
   aviso: {
     flexDirection: 'row', // En fila.
     alignItems: 'center', // Centrado en vertical.

@@ -1,9 +1,10 @@
 // =============================================================================
 // GRÁFICO "CÓMO SE REPARTE TU DINERO"
 // -----------------------------------------------------------------------------
-// Tarjeta con un gráfico de anillo: cada trozo es una cuenta, con su color y un
-// tamaño según el dinero que tiene. Al lado, una leyenda con el nombre, el
-// saldo y el porcentaje del total de cada cuenta.
+// Gráfico de anillo: cada trozo es una cuenta, con su color y un tamaño según
+// el dinero que tiene. Al lado, una leyenda con el nombre, el saldo y el
+// porcentaje del total de cada cuenta. Va dentro de la tarjeta "Tus cuentas"
+// (TarjetaCuentas), junto a la fila de fichas.
 // =============================================================================
 
 // Componentes básicos de React Native.
@@ -11,7 +12,6 @@ import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { GraficoAnillo } from '@/compartido/componentes/GraficoAnillo';
-import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
 import { formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
@@ -36,9 +36,9 @@ export function GraficoCuentas({ porciones }: Props) {
   const dinero = useMoneda();
   // Solo mostramos en la leyenda las cuentas que tienen dinero (las de 0 % no aportan nada).
   const conDinero = porciones.filter((porcion) => porcion.proporcion > 0);
-  // Dibujamos la tarjeta.
+  // Dibujamos el gráfico.
   return (
-    <Tarjeta titulo="Cómo se reparte tu dinero" icono="pie-chart-outline">
+    <>
       {/* Fila con el gráfico y la leyenda (si no caben, la leyenda baja). */}
       <View style={estilos.fila}>
         {/* Gráfico de anillo: un trozo por cuenta con su color. */}
@@ -72,7 +72,7 @@ export function GraficoCuentas({ porciones }: Props) {
           ))}
         </View>
       </View>
-    </Tarjeta>
+    </>
   );
 }
 

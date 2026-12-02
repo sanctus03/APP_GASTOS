@@ -1,21 +1,23 @@
 // =============================================================================
-// CONFIGURACIÓN DEL REPARTO (GASTO, AHORRO, INVERSIÓN Y SECCIONES PROPIAS)
+// APARTADO "PLANTILLAS" DE AJUSTES (REPARTO DE GASTO, AHORRO E INVERSIÓN)
 // -----------------------------------------------------------------------------
-// Bloque de la página de Configuración donde el usuario decide qué parte de
-// sus ingresos va a cada destino. Contiene:
-//   1. Plantillas rápidas (repartos típicos con un toque).
-//   2. Personalización: cada sección en % o en euros, añadir secciones propias
-//      (por ejemplo "Viajes") y borrarlas. La suma debe ser 100 %.
-//   3. Sobre qué se aplican los porcentajes (todos los ingresos o lo que queda
-//      tras los gastos fijos).
+// Una sola tarjeta desplegable. Cerrada muestra el reparto actual (barra y
+// porcentajes de cada sección). Al tocar su cabecera se despliega con:
+//   1. Plantillas rápidas (repartos típicos que se aplican y guardan con un
+//      toque) y la plantilla "Personalizada".
+//   2. Si se toca "Personalizada", se despliega el editor: cada sección en %
+//      o en euros, añadir secciones propias (por ejemplo "Viajes") y
+//      borrarlas. La suma debe ser 100 %. Los cambios se preparan en un
+//      "borrador" y se guardan con "Guardar reparto".
+//   3. Un poco más abajo, sobre qué se aplican los porcentajes (todos los
+//      ingresos o lo que queda tras los gastos fijos).
 //   4. Vista previa con los datos del mes actual.
-// Los cambios se preparan en un "borrador" y se guardan con "Guardar reparto".
 // =============================================================================
 
 // useState guarda el borrador del reparto mientras se edita.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { BarraSegmentada } from '@/compartido/componentes/Barras';
@@ -29,7 +31,7 @@ import { hoyTexto, mesActual, nombreMes } from '@/compartido/fechas';
 // Formato de porcentajes y símbolo de la moneda.
 import { porcentajeATexto, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Crear identificadores.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -44,10 +46,10 @@ import { colorSeccion } from './aspecto';
 import { aplicarPlantilla, completarConGasto, crearSeccion, esRepartoValido, repartosIguales, sumaReparto } from './calculos';
 // Fila de cada sección.
 import { FilaSeccion } from './FilaSeccion';
-// Plantillas rápidas.
-import { TarjetaPlantillas } from './TarjetaPlantillas';
+// Rejilla de plantillas (rápidas + personalizada).
+import { RejillaPlantillas } from './RejillaPlantillas';
 // Tipos.
-import type { BaseReparto, Reparto, SeccionReparto } from './tipos';
+import type { BaseReparto, PlantillaReparto, Reparto, SeccionReparto } from './tipos';
 
 // Componente ConfiguracionReparto.
 export function ConfiguracionReparto() {
@@ -65,6 +67,10 @@ export function ConfiguracionReparto() {
   const moneda = useAlmacen((estado) => estado.moneda); // Moneda elegida.
   // Función para mostrar importes.
   const dinero = useMoneda();
+  // ¿Está desplegada la tarjeta?
+  const [abierta, setAbierta] = useState(false);
+  // ¿Está abierto el editor de la plantilla personalizada?
+  const [personalizando, setPersonalizando] = useState(false);
   // Cambios sin guardar: null mientras el usuario no toque nada.
   const [cambios, setCambios] = useState<Reparto | null>(null);
   // Borrador: las secciones que se muestran (los cambios si los hay; si no, las guardadas).
@@ -96,6 +102,16 @@ export function ConfiguracionReparto() {
     // Quitamos la sección de la lista.
     setCambios(borrador.filter((s) => s.id !== id));
   }
+  // Aplica una plantilla rápida y la guarda al momento (cierra el editor y descarta cambios).
+  function aplicarRapida(plantilla: PlantillaReparto) {
+    // Guardamos el reparto con los porcentajes de la plantilla.
+    cambiarReparto(aplicarPlantilla(reparto, plantilla));
+    // Sin cambios pendientes.
+    setCambios(null);
+    // Cerramos el editor personalizado.
+    setPersonalizando(false);
+  }
+
   // Guarda el borrador como reparto definitivo.
   function guardar() {
     // Ponemos un nombre a las secciones que se quedaron sin él.
@@ -106,130 +122,185 @@ export function ConfiguracionReparto() {
     setCambios(null);
   }
 
-  // Dibujamos el bloque.
+  // Dibujamos el bloque: una sola tarjeta desplegable.
   return (
-    <>
-      {/* 1. Plantillas rápidas. */}
-      <TarjetaPlantillas borrador={borrador} onAplicar={(plantilla) => setCambios(aplicarPlantilla(borrador, plantilla))} />
-
-      {/* 2. Personalización de las secciones. */}
-      <Tarjeta titulo="Personaliza tu reparto" icono="options-outline">
-        {/* Explicación. */}
-        <Text style={texto.secundario}>
-          {base > 0
-            ? `Escribe cada parte en % o en ${simboloMoneda(moneda)}. Las cantidades se calculan sobre ${dinero(base)}, la base del reparto de este mes.`
-            : 'Escribe cada parte en %. Para escribirla en euros, añade antes tus ingresos en la pestaña Plan.'}
-        </Text>
-        {/* Barra con todas las secciones. */}
-        <BarraSegmentada segmentos={borrador.map((s) => ({ valor: s.porcentaje, color: colorSeccion(s, colores) }))} />
-        {/* Una fila por sección. */}
-        {borrador.map((seccion) => (
-          <FilaSeccion
-            key={seccion.id} // Clave única.
-            seccion={seccion} // Sección.
-            base={base} // Base para los euros.
-            onCambiar={cambiarSeccion} // Al cambiarla.
-            onEliminar={seccion.personalizada ? () => eliminarSeccion(seccion.id) : undefined} // Solo las propias se borran.
-          />
-        ))}
-        {/* Botón para añadir una sección propia. */}
-        <Boton titulo="Añadir sección" icono="add-circle-outline" variante="secundario" onPress={anadirSeccion} />
-        {/* Indicador de la suma: verde si es 100, naranja si no. */}
-        <View style={[estilos.suma, valido ? estilos.sumaValida : estilos.sumaInvalida]}>
-          {/* Icono según el estado. */}
-          <Icono nombre={valido ? 'checkmark-circle' : 'alert-circle'} color={valido ? colores.ingreso : colores.aviso} />
-          {/* Texto según el estado. */}
-          <Text style={[texto.normal, estilos.flexible]}>
-            {valido
-              ? 'Total: 100 %. ¡Perfecto!' // Suma correcta.
-              : suma > 100
-                ? `Total: ${porcentajeATexto(suma)}. Te sobran ${porcentajeATexto(suma - 100)}.` // Se pasa.
-                : `Total: ${porcentajeATexto(suma)}. Te falta asignar ${porcentajeATexto(100 - suma)}.`}
+    <Tarjeta>
+      {/* Cabecera pulsable: título, reparto actual y flecha. */}
+      <Pressable
+        onPress={() => setAbierta((a) => !a)} // Abre o cierra la tarjeta.
+        accessibilityRole="button" // Es un botón.
+        accessibilityState={{ expanded: abierta }} // ¿Abierta?
+        accessibilityLabel={`Plantillas del reparto. ${abierta ? 'Ocultar' : 'Ver'} opciones`} // Texto leído.
+        style={({ pressed }) => [estilos.cabecera, pressed && estilos.pulsada]} // Estilo.
+      >
+        {/* Icono en un círculo. */}
+        <View style={estilos.circulo}>
+          <Icono nombre="flash-outline" tamano={16} color={colores.primario} />
+        </View>
+        {/* Título y reparto actual. */}
+        <View style={estilos.flexible}>
+          <Text style={estilos.titulo}>Plantillas del reparto</Text>
+          <Text style={texto.secundario} numberOfLines={2}>
+            {reparto.filter((sec) => sec.porcentaje > 0).map((sec) => `${sec.nombre} ${porcentajeATexto(sec.porcentaje)}`).join(' · ')}
           </Text>
         </View>
-        {/* Si la suma no es 100, ofrecemos completarla automáticamente con el gasto. */}
-        {!valido ? (
-          <Boton
-            titulo="Ajustar el gasto para llegar a 100 %"
-            icono="color-wand-outline"
-            variante="secundario"
-            onPress={() => setCambios(completarConGasto(borrador))}
+        {/* Flecha de desplegar. */}
+        <Icono nombre={abierta ? 'chevron-up' : 'chevron-down'} tamano={20} color={colores.textoSecundario} />
+      </Pressable>
+      {/* Barra con el reparto guardado. */}
+      <BarraSegmentada segmentos={reparto.map((sec) => ({ valor: sec.porcentaje, color: colorSeccion(sec, colores) }))} />
+
+      {abierta ? (
+        <>
+          {/* 1. Plantillas rápidas y personalizada. */}
+          <Text style={texto.secundario}>Toca una plantilla rápida para usarla al momento, o «Personalizada» para elegir tú los porcentajes.</Text>
+          <RejillaPlantillas
+            reparto={reparto} // Reparto guardado.
+            personalizando={personalizando} // ¿Editor abierto?
+            onAplicar={aplicarRapida} // Plantilla rápida.
+            onPersonalizar={() => setPersonalizando((p) => !p)} // Abre o cierra el editor.
           />
-        ) : null}
-        {/* Botón de guardar: activo solo si es válido y hay cambios. */}
-        <Boton titulo={cambiado ? 'Guardar reparto' : 'Reparto guardado'} icono="save-outline" deshabilitado={!valido || !cambiado} onPress={guardar} />
-        {/* Si hay cambios, opción de descartarlos. */}
-        {cambiado ? <Boton titulo="Descartar cambios" variante="texto" onPress={() => setCambios(null)} /> : null}
-      </Tarjeta>
 
-      {/* 3. Elección de la base del reparto (se guarda al momento). */}
-      <Tarjeta titulo="¿Sobre qué se aplican los porcentajes?" icono="calculator-outline">
-        {/* Selector con las dos opciones. */}
-        <SelectorOpciones<BaseReparto>
-          opciones={[
-            { valor: 'ingresos', etiqueta: 'Todos mis ingresos' }, // Base = ingresos.
-            { valor: 'tras-fijos', etiqueta: 'Lo que queda tras los gastos fijos' }, // Base = ingresos − fijos.
-          ]}
-          valor={baseReparto}
-          onCambiar={cambiarBaseReparto}
-        />
-        {/* Explicación de la opción elegida. */}
-        <Text style={texto.secundario}>
-          {baseReparto === 'ingresos'
-            ? 'Los porcentajes se calculan sobre todo lo que ingresas. Tus gastos fijos se pagan con la parte de gasto y lo que sobra es para el día a día.'
-            : 'Primero se apartan los gastos fijos y los porcentajes se aplican a lo que queda. Toda la parte de gasto es para el día a día.'}
-        </Text>
-      </Tarjeta>
-
-      {/* 4. Vista previa con los datos del mes actual. */}
-      <Tarjeta titulo={`Así quedaría ${nombreMes(mesActual()).toLowerCase()}`} icono="eye-outline">
-        {/* Si no hay ingresos, lo indicamos. */}
-        {vistaPrevia.ingresosTotales <= 0 ? (
-          <Text style={texto.secundario}>Añade tus ingresos mensuales en la pestaña Plan para ver la vista previa.</Text>
-        ) : (
-          // Si hay ingresos, mostramos el desglose.
-          <>
-            {/* Ingresos. */}
-            <FilaDato etiqueta="Ingresos del mes" valor={dinero(vistaPrevia.ingresosTotales)} color={colores.ingreso} />
-            {/* Fijos. */}
-            <FilaDato etiqueta="Gastos fijos" valor={`−${dinero(vistaPrevia.gastosFijos)}`} color={colores.gasto} />
-            {/* Base. */}
-            <FilaDato etiqueta="Base del reparto" valor={dinero(vistaPrevia.baseReparto)} />
-            {/* Separador. */}
-            <Separador />
-            {/* Una fila por sección (salvo la de gasto, que se explica con el día a día). */}
-            {borrador
-              .filter((s) => s.id !== 'gasto')
-              .map((s) => (
-                <FilaDato
-                  key={s.id} // Clave única.
-                  punto={colorSeccion(s, colores)} // Puntito de color.
-                  etiqueta={`${s.nombre || 'Sin nombre'} (${porcentajeATexto(s.porcentaje)})`} // Nombre y porcentaje.
-                  valor={dinero(vistaPrevia.objetivosPorSeccion.find((o) => o.id === s.id)?.importe ?? 0)} // Dinero.
+          {/* 2. Editor de la plantilla personalizada (solo si está abierta). */}
+          {personalizando ? (
+            <View style={estilos.editor}>
+              {/* Título del editor. */}
+              <Text style={estilos.subtitulo}>Personaliza tu reparto</Text>
+              {/* Explicación. */}
+              <Text style={texto.secundario}>
+                {base > 0
+                  ? `Escribe cada parte en % o en ${simboloMoneda(moneda)}. Las cantidades se calculan sobre ${dinero(base)}, la base del reparto de este mes.`
+                  : 'Escribe cada parte en %. Para escribirla en euros, añade antes tus ingresos en la pestaña Plan.'}
+              </Text>
+              {/* Barra con todas las secciones del borrador. */}
+              <BarraSegmentada segmentos={borrador.map((sec) => ({ valor: sec.porcentaje, color: colorSeccion(sec, colores) }))} />
+              {/* Una fila por sección. */}
+              {borrador.map((seccion) => (
+                <FilaSeccion
+                  key={seccion.id} // Clave única.
+                  seccion={seccion} // Sección.
+                  base={base} // Base para los euros.
+                  onCambiar={cambiarSeccion} // Al cambiarla.
+                  onEliminar={seccion.personalizada ? () => eliminarSeccion(seccion.id) : undefined} // Solo las propias se borran.
                 />
               ))}
-            {/* Capacidad de gasto del día a día. */}
-            <FilaDato
-              etiqueta="Para el día a día"
-              valor={dinero(vistaPrevia.capacidadGastoVariable)}
-              color={vistaPrevia.capacidadGastoVariable < 0 ? colores.gasto : colores.texto}
-              destacado
+              {/* Botón para añadir una sección propia. */}
+              <Boton titulo="Añadir sección" icono="add-circle-outline" variante="secundario" onPress={anadirSeccion} />
+              {/* Indicador de la suma: verde si es 100, naranja si no. */}
+              <View style={[estilos.suma, valido ? estilos.sumaValida : estilos.sumaInvalida]}>
+                {/* Icono según el estado. */}
+                <Icono nombre={valido ? 'checkmark-circle' : 'alert-circle'} color={valido ? colores.ingreso : colores.aviso} />
+                {/* Texto según el estado. */}
+                <Text style={[texto.normal, estilos.flexible]}>
+                  {valido
+                    ? 'Total: 100 %. ¡Perfecto!' // Suma correcta.
+                    : suma > 100
+                      ? `Total: ${porcentajeATexto(suma)}. Te sobran ${porcentajeATexto(suma - 100)}.` // Se pasa.
+                      : `Total: ${porcentajeATexto(suma)}. Te falta asignar ${porcentajeATexto(100 - suma)}.`}
+                </Text>
+              </View>
+              {/* Si la suma no es 100, ofrecemos completarla automáticamente con el gasto. */}
+              {!valido ? (
+                <Boton
+                  titulo="Ajustar el gasto para llegar a 100 %"
+                  icono="color-wand-outline"
+                  variante="secundario"
+                  onPress={() => setCambios(completarConGasto(borrador))}
+                />
+              ) : null}
+              {/* Botón de guardar: activo solo si es válido y hay cambios. */}
+              <Boton titulo={cambiado ? 'Guardar reparto' : 'Reparto guardado'} icono="save-outline" deshabilitado={!valido || !cambiado} onPress={guardar} />
+              {/* Si hay cambios, opción de descartarlos. */}
+              {cambiado ? <Boton titulo="Descartar cambios" variante="texto" onPress={() => setCambios(null)} /> : null}
+            </View>
+          ) : null}
+
+          {/* 3. Elección de la base del reparto (se guarda al momento). */}
+          <Separador />
+          <View style={estilos.bloque}>
+            <Text style={estilos.subtitulo}>¿Sobre qué se aplican los porcentajes?</Text>
+            {/* Selector con las dos opciones. */}
+            <SelectorOpciones<BaseReparto>
+              opciones={[
+                { valor: 'ingresos', etiqueta: 'Todos mis ingresos' }, // Base = ingresos.
+                { valor: 'tras-fijos', etiqueta: 'Lo que queda tras los gastos fijos' }, // Base = ingresos − fijos.
+              ]}
+              valor={baseReparto}
+              onCambiar={cambiarBaseReparto}
             />
-            {/* Aviso si los fijos no caben en la parte de gasto. */}
-            {vistaPrevia.fijosSuperanPresupuesto ? (
-              <Text style={[texto.secundario, { color: colores.gasto }]}>
-                Tus gastos fijos superan la parte de gasto. Sube el porcentaje de gasto o revisa tus gastos fijos.
-              </Text>
-            ) : null}
-          </>
-        )}
-      </Tarjeta>
-    </>
+            {/* Explicación de la opción elegida. */}
+            <Text style={texto.secundario}>
+              {baseReparto === 'ingresos'
+                ? 'Los porcentajes se calculan sobre todo lo que ingresas. Tus gastos fijos se pagan con la parte de gasto y lo que sobra es para el día a día.'
+                : 'Primero se apartan los gastos fijos y los porcentajes se aplican a lo que queda. Toda la parte de gasto es para el día a día.'}
+            </Text>
+          </View>
+
+          {/* 4. Vista previa con los datos del mes actual. */}
+          <Separador />
+          <View style={estilos.bloque}>
+            <Text style={estilos.subtitulo}>Así quedaría {nombreMes(mesActual()).toLowerCase()}</Text>
+            {/* Si no hay ingresos, lo indicamos. */}
+            {vistaPrevia.ingresosTotales <= 0 ? (
+              <Text style={texto.secundario}>Añade tus ingresos mensuales en la pestaña Plan para ver la vista previa.</Text>
+            ) : (
+              // Si hay ingresos, mostramos el desglose.
+              <>
+                {/* Ingresos. */}
+                <FilaDato etiqueta="Ingresos del mes" valor={dinero(vistaPrevia.ingresosTotales)} color={colores.ingreso} />
+                {/* Fijos. */}
+                <FilaDato etiqueta="Gastos fijos" valor={`−${dinero(vistaPrevia.gastosFijos)}`} color={colores.gasto} />
+                {/* Base. */}
+                <FilaDato etiqueta="Base del reparto" valor={dinero(vistaPrevia.baseReparto)} />
+                {/* Una fila por sección (salvo la de gasto, que se explica con el día a día). */}
+                {borrador
+                  .filter((sec) => sec.id !== 'gasto')
+                  .map((sec) => (
+                    <FilaDato
+                      key={sec.id} // Clave única.
+                      punto={colorSeccion(sec, colores)} // Puntito de color.
+                      etiqueta={`${sec.nombre || 'Sin nombre'} (${porcentajeATexto(sec.porcentaje)})`} // Nombre y porcentaje.
+                      valor={dinero(vistaPrevia.objetivosPorSeccion.find((o) => o.id === sec.id)?.importe ?? 0)} // Dinero.
+                    />
+                  ))}
+                {/* Capacidad de gasto del día a día. */}
+                <FilaDato
+                  etiqueta="Para el día a día"
+                  valor={dinero(vistaPrevia.capacidadGastoVariable)}
+                  color={vistaPrevia.capacidadGastoVariable < 0 ? colores.gasto : colores.texto}
+                  destacado
+                />
+                {/* Aviso si los fijos no caben en la parte de gasto. */}
+                {vistaPrevia.fijosSuperanPresupuesto ? (
+                  <Text style={[texto.secundario, { color: colores.gasto }]}>
+                    Tus gastos fijos superan la parte de gasto. Sube el porcentaje de gasto o revisa tus gastos fijos.
+                  </Text>
+                ) : null}
+              </>
+            )}
+          </View>
+        </>
+      ) : null}
+    </Tarjeta>
   );
 }
 
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
+  // Cabecera pulsable de la tarjeta.
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  // Mientras se pulsa.
+  pulsada: { opacity: 0.7 },
+  // Círculo del icono.
+  circulo: { width: 30, height: 30, borderRadius: radio.total, backgroundColor: c.primarioSuave, alignItems: 'center', justifyContent: 'center' },
+  // Título de la tarjeta.
+  titulo: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto },
+  // Subtítulo de cada bloque dentro de la tarjeta.
+  subtitulo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
+  // Editor de la plantilla personalizada (caja con fondo suave).
+  editor: { gap: espacio.m, padding: espacio.m, borderRadius: radio.m, backgroundColor: c.tarjetaSuave, borderWidth: 1, borderColor: c.borde },
+  // Bloque con separación interna.
+  bloque: { gap: espacio.s },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
   // Caja del indicador de suma.

@@ -51,6 +51,7 @@ export function crearTextoCopia(datos: DatosGuardados, ahora: Date): string {
       baseReparto: datos.baseReparto, // Base del reparto.
       moneda: datos.moneda, // Moneda.
       apariencia: datos.apariencia, // Modo claro, oscuro o automático.
+      categoriasPropias: datos.categoriasPropias, // Categorías propias.
     },
   };
   // Lo convertimos en texto JSON con sangría para que se pueda leer si se abre el archivo.
@@ -83,6 +84,24 @@ function listaConIds(valor: unknown): valor is Record<string, unknown>[] {
 function esNumero(valor: unknown): valor is number {
   // Number.isFinite descarta NaN e infinito.
   return typeof valor === 'number' && Number.isFinite(valor);
+}
+
+// Lee las categorías propias de una copia: solo las que tienen todos sus datos (las copias antiguas no traen ninguna).
+function leerCategoriasPropias(valor: unknown): DatosGuardados['categoriasPropias'] {
+  // Si no es una lista, ninguna.
+  if (!Array.isArray(valor)) return [];
+  // Nos quedamos con las que tienen id, nombre, icono, color y tipo válidos.
+  return valor
+    .filter(
+      (c) =>
+        esObjeto(c) && // Es un objeto.
+        typeof c.id === 'string' && // Id.
+        typeof c.nombre === 'string' && // Nombre.
+        typeof c.icono === 'string' && // Icono.
+        typeof c.color === 'string' && // Color.
+        (c.tipo === 'gasto' || c.tipo === 'ingreso'), // Tipo.
+    )
+    .map((c) => ({ ...(c as unknown as DatosGuardados['categoriasPropias'][number]), propia: true })); // Marcadas como propias.
 }
 
 // Lee el texto de un archivo de copia y devuelve los datos. Si el archivo no es
@@ -136,6 +155,7 @@ export function leerCopia(texto: string): CopiaLeida {
       baseReparto: datos.baseReparto === 'tras-fijos' ? 'tras-fijos' : 'ingresos', // Base del reparto.
       moneda, // Moneda.
       apariencia: leerApariencia(datos.apariencia), // Apariencia (si no venía, automático).
+      categoriasPropias: leerCategoriasPropias(datos.categoriasPropias), // Categorías propias (si no venían, ninguna).
     },
     fecha: typeof contenido.fecha === 'string' ? contenido.fecha : '', // Fecha de la copia.
   };

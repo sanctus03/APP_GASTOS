@@ -1,6 +1,6 @@
 # Cuentas bancarias
 
-Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, efectivo u otras) con su saldo actual. Las cuentas se ven y se editan desde la página de **Inicio** ([`src/features/inicio`](../inicio/README.md)), que usa los cálculos de esta carpeta.
+Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, efectivo u otras) con su saldo actual. Las cuentas se ven y se editan desde la página de **Inicio** ([`src/features/inicio`](../inicio/README.md)), que usa los cálculos de esta carpeta, y también desde **Ajustes → Configuración de cuentas**.
 
 ## Archivos
 
@@ -14,6 +14,7 @@ Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, 
 | `intereses.test.ts` | Pruebas automáticas de los intereses. |
 | `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE y cada cuánto se abonan los intereses, previsión (en inversión y remuneradas), botón **Importar extracto (PDF)**, ingresos y gastos fijos y últimos movimientos. |
 | `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta. |
+| `TarjetaConfigCuentas.tsx` | Lista de cuentas de Ajustes (tipo, banco, final del IBAN y saldo) con el botón **Añadir cuenta**. |
 | `CamposRendimiento.tsx` | Parte del formulario para la TAE (cuentas remuneradas) o la rentabilidad esperada (inversión), la aportación mensual y el interruptor **Descontar IRPF**. |
 
 ## Cómo se actualizan los saldos
@@ -28,7 +29,7 @@ La app **no se conecta al banco**: el saldo inicial lo escribe el usuario. Despu
 
 ## IBAN (opcional)
 
-Cada cuenta puede llevar su **IBAN**. La app comprueba que esté bien escrito (dígitos de control) y lo guarda sin espacios. Solo se usa al **importar extractos**: para elegir sola la cuenta del extracto y para saber si una transferencia va a otra cuenta tuya (traspaso, no es gasto) o a otra persona (sí es gasto). En la pantalla de la cuenta solo se ven sus 4 últimas cifras.
+Cada cuenta puede llevar su **IBAN**. La app comprueba que esté bien escrito (dígitos de control) y lo guarda sin espacios. Solo se usa al **importar extractos**: para elegir sola la cuenta del extracto y para saber si una transferencia va a otra cuenta tuya (traspaso, no es gasto) o a otra persona (sí es gasto). En la pantalla de la cuenta se ven sus 4 últimas cifras; **al tocar esa pastilla se ve el IBAN completo** (en grupos de 4, y se puede seleccionar para copiarlo). Al tocarla otra vez se vuelve a ocultar.
 
 ## Colores
 

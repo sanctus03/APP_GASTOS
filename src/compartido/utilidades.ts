@@ -44,3 +44,19 @@ export function confirmar(titulo: string, mensaje: string, textoAceptar = 'Elimi
     );
   });
 }
+
+// Mezcla dos colores '#RRGGBB': t = 0 da el primero, t = 1 el segundo y 0,5 el punto medio.
+export function mezclarColores(desde: string, hasta: string, t: number): string {
+  // Proporción entre 0 y 1.
+  const p = limitar(t, 0, 1);
+  // Lee el componente (rojo, verde o azul) que empieza en la posición indicada.
+  const leer = (color: string, posicion: number) => parseInt(color.slice(posicion, posicion + 2), 16);
+  // Mezcla cada componente y lo pasa a dos cifras hexadecimales.
+  const mezcla = [1, 3, 5].map((posicion) =>
+    Math.round(leer(desde, posicion) + (leer(hasta, posicion) - leer(desde, posicion)) * p)
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  // Color resultante.
+  return `#${mezcla.join('')}`;
+}

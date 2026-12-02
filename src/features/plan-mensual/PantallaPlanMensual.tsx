@@ -18,7 +18,8 @@ import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { FilaDato, FilaLista } from '@/compartido/componentes/Listas';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
-import { SelectorMes } from '@/compartido/componentes/SelectorMes';
+// Selector del mes con las ruedas estilo iPhone.
+import { SelectorPeriodo } from '@/features/periodo/SelectorPeriodo';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
@@ -114,7 +115,7 @@ export default function PantallaPlanMensual() {
   return (
     <Pantalla>
       {/* Selector de mes. */}
-      <SelectorMes />
+      <SelectorPeriodo soloMes />
       {/* Explicación breve. */}
       <Text style={texto.secundario}>
         Configura lo que se repite cada mes. Marca la casilla cuando lo cobres o lo pagues: se apuntará como movimiento

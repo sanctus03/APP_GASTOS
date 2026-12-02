@@ -9,7 +9,7 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 1. Abre la dirección de la app en **Safari**: <https://sanctus03.github.io/APP_GASTOS/>
 2. Pulsa el botón **Compartir** (el cuadrado con una flecha hacia arriba).
 3. Elige **Añadir a pantalla de inicio** y pulsa **Añadir**.
-4. Abre la app siempre desde el nuevo icono **Cuentas Claras**.
+4. Abre la app siempre desde el nuevo icono **Auric finance**.
 
 > Importante: los datos de la app abierta desde el icono son **distintos** de los de Safari. Usa siempre el icono. Para pasar datos de un sitio a otro (o a otro móvil), usa **Ajustes → Copia de seguridad**.
 
@@ -20,7 +20,12 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 | `preparar-web-app.mjs` | Se ejecuta después de `expo export -p web`. Añade los iconos, el manifiesto, las etiquetas para el iPhone, el service worker, `404.html` y `.nojekyll` a la carpeta `dist/`. |
 | `sw-plantilla.js` | Plantilla del **service worker**: el programa que guarda una copia de la app en el móvil para que abra al instante y funcione sin conexión. |
 | `iconos/` | Iconos de la app para la pantalla de inicio (iPhone y Android). |
-| `generar-iconos.py` | Script que dibujó los iconos (solo hace falta si quieres cambiar su diseño). |
+| `logo-fuente.png` | Logo original (la "A" verde con un gráfico de barras sobre fondo oscuro). De él salen todos los iconos. |
+| `generar-iconos.py` | Script que crea, a partir del logo, los iconos de la web app, el favicon, el logo de la cabecera de Inicio (`assets/logo.png`) y los iconos de la app nativa. Solo hace falta si cambia el logo. |
+
+## Nombre al guardarla en la pantalla de inicio
+
+Al añadir la web a la pantalla de inicio, el icono se llama **Auric finance**. Ese nombre sale de `app.json` (`expo.web.name` y `expo.web.shortName`) y solo se usa ahí (manifiesto y etiqueta `apple-mobile-web-app-title`). Dentro de la app, la cabecera de Inicio muestra el logo.
 
 ## Cómo se genera la web app
 
