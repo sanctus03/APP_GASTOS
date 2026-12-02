@@ -8,7 +8,9 @@
 //   - PIN: seis puntos y teclado de números; al escribir la sexta cifra se
 //     comprueba sola.
 //   - Contraseña: un campo de texto oculto y el botón "Desbloquear".
-//   - Face ID / huella: botón (Safari solo deja usarlo tras un toque).
+//   - Face ID / huella: si está activado, se pide SOLO al abrir la app (y cada
+//     vez que vuelves a ella bloqueada). Si lo cancelas, queda el botón para
+//     reintentarlo y el código.
 //   - Tras 5 códigos incorrectos hay que esperar antes de volver a probar.
 //   - "¿Has olvidado el código?": la única salida es borrar los datos de este
 //     dispositivo y recuperar una copia de seguridad (nadie, ni siquiera la
@@ -17,8 +19,8 @@
 
 // Hooks de React.
 import { useEffect, useState } from 'react';
-// Componentes básicos de React Native.
-import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from 'react-native';
+// Componentes básicos de React Native y AppState (avisa cuando la app vuelve a primer plano).
+import { ActivityIndicator, AppState, Image, Pressable, Text, TextInput, View } from 'react-native';
 // Márgenes seguros (muesca y barra de inicio del iPhone).
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -89,6 +91,43 @@ export function PantallaBloqueo() {
     // Al terminar, paramos el reloj.
     return () => clearInterval(reloj);
   }, [esperaHasta]);
+
+  // Face ID automático: al aparecer esta pantalla con la app a la vista, se pide
+  // Face ID sin tener que tocar el botón. Solo una vez por cada vez que entras en
+  // la app: si lo cancelas, no se vuelve a abrir solo hasta que salgas y vuelvas.
+  useEffect(() => {
+    // Sin Face ID activado, no hay nada que pedir.
+    if (!biometriaActiva) return;
+    // ¿Ya se ha pedido en esta visita a la app?
+    let pedido = false;
+    // Temporizador del pequeño retraso antes de pedirlo.
+    let espera: ReturnType<typeof setTimeout> | null = null;
+    // Pide Face ID si la app está a la vista y aún no se ha pedido.
+    const pedir = () => {
+      // Si ya se pidió o la app no está a la vista (Safari no lo dejaría), nada.
+      if (pedido || AppState.currentState !== 'active') return;
+      // Apuntamos que ya se ha pedido.
+      pedido = true;
+      // Esperamos un instante a que la pantalla se dibuje y lo pedimos (si se cancela, queda el botón).
+      espera = setTimeout(() => void useSeguridad.getState().desbloquearConBiometria(), 350);
+    };
+    // Al aparecer la pantalla, lo pedimos.
+    pedir();
+    // Escuchamos cuándo se sale de la app y cuándo se vuelve.
+    const suscripcion = AppState.addEventListener('change', (estado) => {
+      // Al volver a la app, lo pedimos (si no se pidió ya en esta visita).
+      if (estado === 'active') pedir();
+      // Al salir, la próxima vuelta lo volverá a pedir.
+      else pedido = false;
+    });
+    // Al desbloquear (esta pantalla desaparece): dejamos de escuchar y anulamos lo pendiente.
+    return () => {
+      // Dejamos de escuchar.
+      suscripcion.remove();
+      // Anulamos el retraso pendiente.
+      if (espera) clearTimeout(espera);
+    };
+  }, [biometriaActiva]);
 
   // Prueba el código escrito.
   async function probar(codigo: string) {

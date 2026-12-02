@@ -63,9 +63,15 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 - Una pantalla con tus cuentas de inversión (total, ganancia esperada y rentabilidad media) y el estado de los **mercados españoles e internacionales**: IBEX 35 y sus grandes empresas, S&P 500, Nasdaq, Dow Jones, Euro Stoxx 50, DAX, FTSE, Nikkei, divisas, oro, petróleo y criptomonedas (datos de TradingView).
 
+### Asistente
+
+- Un **chat de dudas** en *Inicio* (tarjeta **Asistente**): pregúntale cuánto puedes gastar hoy, en qué gastas más, cómo se usa cualquier parte de la app o dudas de **ahorro, inversión, impuestos y seguridad**. Unas 220 respuestas con más de 1.200 formas de preguntarlas; entiende faltas de ortografía, sinónimos y preguntas encadenadas («¿y el mes pasado?»).
+- Responde con **tus propios números** y tiene **calculadoras**: IRPF del ahorro, interés compuesto, cuánto apartar para un objetivo, porcentajes y años para duplicar el dinero.
+- Funciona **sin internet y sin inteligencia artificial externa**: nada de lo que preguntas sale del móvil, y la conversación no se guarda.
+
 ### Seguridad y personalización
 
-- **Datos cifrados** (AES-256) y bloqueo con **código, contraseña o Face ID**. Se bloquea sola al salir y tapa los saldos en el selector de apps.
+- **Datos cifrados** (AES-256) y bloqueo con **código, contraseña o Face ID** (si lo activas, Face ID salta solo al abrir la app). Se bloquea sola al salir y tapa los saldos en el selector de apps.
 - **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada.
 - **Ajustes por apartados**: accesibilidad (modo claro, oscuro o automático e **idioma español o inglés**), seguridad, plantillas del reparto, **configuración de cuentas** (añadir o eliminar cuentas y la unidad monetaria) y sistema.
 
@@ -87,7 +93,7 @@ La versión se ve abajo del todo en **Ajustes**. Se guarda en `app.json` (`"vers
 
 | Versión | Qué trajo |
 | --- | --- |
-| 1.6 | **Seguridad y fluidez**: datos cifrados en el móvil, bloqueo con código, contraseña o Face ID, copias de seguridad cifradas con contraseña, protección de la web app (política de seguridad de contenido y contra ventanas incrustadas), protecciones del repositorio de GitHub (CodeQL, Dependabot, regla para la rama principal) y diseño de seguridad para futuras cuentas en un servidor; prueba de intrusión con sus arreglos. Pestañas que no se recalculan al estar ocultas y movimientos que se cargan por tandas. Idioma español o inglés. Gráficos de quesitos en 3D con animación al tocar. Nueva pantalla de inversión con mercados nacionales e internacionales. Ajustes con el desplegable «Configuración de cuentas» y categorías solo en Movimientos. Arreglo posterior: la app pasa a llamarse **Auren Finance**. |
+| 1.6 | **Seguridad y fluidez**: datos cifrados en el móvil, bloqueo con código, contraseña o Face ID, copias de seguridad cifradas con contraseña, protección de la web app (política de seguridad de contenido y contra ventanas incrustadas), protecciones del repositorio de GitHub (CodeQL, Dependabot, regla para la rama principal) y diseño de seguridad para futuras cuentas en un servidor; prueba de intrusión con sus arreglos. Pestañas que no se recalculan al estar ocultas y movimientos que se cargan por tandas. Idioma español o inglés. Gráficos de quesitos en 3D con animación al tocar. Nueva pantalla de inversión con mercados nacionales e internacionales. Ajustes con el desplegable «Configuración de cuentas» y categorías solo en Movimientos. Añadidos posteriores: la app pasa a llamarse **Auren Finance**; **asistente** de dudas sin internet en Inicio (con tus datos y calculadoras); Face ID salta solo al abrir la app. |
 | 1.5 | Ruedas tipo iPhone para elegir mes, rango de meses y fechas; Resumen y Movimientos de cualquier periodo; balance, gastos por categoría y apartado de ahorro e inversión en Resumen; calendario con el historial debajo en Movimientos; Inicio con el logo centrado, evolución del dinero total, cuentas en un bloque y barra de capacidad que cambia de color; IBAN completo al tocarlo; Ajustes por apartados con plantillas desplegables; categorías propias con galería de iconos; logo nuevo y nombre «Auric finance» al guardar la web en la pantalla de inicio. |
 | 1.4 | Calendario de gastos, importar extractos en PDF, análisis anual, IBAN y 36 colores en las cuentas, frecuencia de abono de los intereses, bloque «Dinero total» más pequeño y número de versión en Ajustes. Arreglo posterior: en el iPhone (app de la pantalla de inicio) la barra de pestañas ya no queda cortada por las esquinas ni por la barra de inicio. |
 | 1.3 | Modo oscuro, IRPF, gráficos interactivos, reparto por secciones y página de Configuración. |
@@ -97,7 +103,7 @@ La versión se ve abajo del todo en **Ajustes**. Se guarda en `app.json` (`"vers
 ## Seguridad y privacidad
 
 - Tus datos se guardan **solo en tu móvil, cifrados**. La app no se conecta a ningún banco ni envía tus datos a ningún servidor.
-- La única conexión externa es la de la pantalla de *Inversión*, que muestra los mercados de TradingView sin enviarle nada tuyo.
+- La única conexión externa es la de la pantalla de *Inversión*, que muestra los mercados de TradingView sin enviarle nada tuyo. El **asistente** funciona sin internet: tus preguntas no salen del móvil.
 - Este repositorio solo contiene el **código**: nunca datos de nadie.
 
 Más detalles, la prueba de intrusión y lo que puedes configurar en GitHub: [`docs/seguridad`](docs/seguridad/README.md). Para avisar de un fallo de seguridad en privado: [`SECURITY.md`](SECURITY.md).
@@ -200,6 +206,7 @@ src/
 │   ├── categoria/[id].tsx → Formulario de categoría propia.
 │   ├── importar-extracto.tsx → Importar el extracto del banco en PDF.
 │   ├── inversion.tsx     → Pantalla de inversión y mercados.
+│   ├── asistente.tsx     → Chat del asistente (se abre desde Inicio).
 │   ├── movimiento/[id].tsx → Formulario de gasto o ingreso.
 │   └── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │
@@ -209,6 +216,7 @@ src/
 │   ├── prevision/        → Previsión a 3, 6 y 12 meses con gráfico interactivo.
 │   ├── impuestos/        → IRPF del ahorro: tramos y cálculo del impuesto sobre lo ganado.
 │   ├── inversion/        → Mercados en directo y resumen de tus cuentas de inversión.
+│   ├── asistente/        → Chat de dudas sin internet: buscador, base de conocimiento, calculadoras y respuestas con tus datos.
 │   ├── movimientos/      → Gastos e ingresos del día a día, categorías, gráfico de quesitos y calendario.
 │   ├── categorias/       → Categorías propias con su galería de iconos y colores.
 │   ├── periodo/          → Mes o rango de meses que se ve, con su selector de ruedas.

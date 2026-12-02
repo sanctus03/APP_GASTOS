@@ -160,6 +160,8 @@ export default function LayoutRaiz() {
         <Stack.Screen name="importar-extracto" options={{ presentation: 'modal', title: t('Importar extracto') }} />
         {/* Inversión y mercados, como pantalla normal. */}
         <Stack.Screen name="inversion" options={{ title: t('Inversión y mercados') }} />
+        {/* Chat del asistente (solo se abre desde Inicio), como pantalla normal. */}
+        <Stack.Screen name="asistente" options={{ title: t('Asistente') }} />
       </Stack>
     </ThemeProvider>
   );

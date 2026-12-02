@@ -17,7 +17,7 @@ Ni el código ni tu cara se guardan en ningún sitio. Si olvidas el código, **n
 
 ## Qué hace la app
 
-- **Al abrir**: con código, pide el PIN, la contraseña o Face ID. Sin código, abre directamente.
+- **Al abrir**: con código, pide el PIN o la contraseña. Si Face ID está activado, **se pide solo** nada más abrir la app (y cada vez que vuelves a ella bloqueada), sin tener que tocar el botón; si lo cancelas, el botón queda para reintentarlo. Sin código, abre directamente.
 - **Tras 5 códigos incorrectos** hay que esperar: 30 s, 1 min, 5 min y luego 15 min por intento.
 - **Bloqueo automático** al salir: al momento o si has estado fuera más de 1, 5 o 15 minutos.
 - **Cortina de privacidad**: al pasar a segundo plano tapa la app con el logo, para que el selector de apps no enseñe tus saldos.
