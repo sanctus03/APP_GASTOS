@@ -6,7 +6,7 @@ Auren Finance (antes Cuentas Claras y Auric finance) maneja información delicad
 
 **No abras una incidencia pública** (issue) si encuentras un fallo de seguridad: cualquiera podría leerla antes de que esté arreglado.
 
-Usa el aviso privado de GitHub: pestaña **Security → Report a vulnerability** de este repositorio ([enlace directo](https://github.com/sanctus03/APP_GASTOS/security/advisories/new)). Solo el dueño del repositorio puede leerlo.
+Usa el aviso privado de GitHub: pestaña **Security → Report a vulnerability** de este repositorio ([enlace directo](https://github.com/sanctus03/Auren_Finance/security/advisories/new)). Solo el dueño del repositorio puede leerlo.
 
 Incluye, si puedes:
 
@@ -16,7 +16,7 @@ Incluye, si puedes:
 
 ## Qué versiones reciben arreglos
 
-Solo la última versión publicada en <https://sanctus03.github.io/APP_GASTOS/>. La web app se actualiza sola en el móvil al abrirla con conexión.
+Solo la última versión publicada en <https://sanctus03.github.io/Auren_Finance/>. La web app se actualiza sola en el móvil al abrirla con conexión.
 
 ## Cómo se protegen tus datos (resumen)
 

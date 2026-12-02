@@ -41,9 +41,9 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 
 Estos ajustes necesitan tu cuenta de GitHub. Son 5 minutos y cierran las puertas que quedan:
 
-1. **Proteger la rama principal** → [Reglas del repositorio](https://github.com/sanctus03/APP_GASTOS/settings/rules): *New ruleset → Import a ruleset* y elige [`regla-proteger-main.json`](regla-proteger-main.json). Impide borrar `main`, reescribir su historia y subir cambios sin pasar por una pull request que compile bien.
-2. **Avisos de seguridad** → [Seguridad del repositorio](https://github.com/sanctus03/APP_GASTOS/settings/security_analysis): activa *Private vulnerability reporting*, *Dependabot alerts*, *Dependabot security updates*, *Secret scanning* y *Push protection*.
-3. **Revisar quién tiene acceso** → [Colaboradores](https://github.com/sanctus03/APP_GASTOS/settings/access): no debería haber nadie más que tú.
+1. **Proteger la rama principal** → [Reglas del repositorio](https://github.com/sanctus03/Auren_Finance/settings/rules): *New ruleset → Import a ruleset* y elige [`regla-proteger-main.json`](regla-proteger-main.json). Impide borrar `main`, reescribir su historia y subir cambios sin pasar por una pull request que compile bien.
+2. **Avisos de seguridad** → [Seguridad del repositorio](https://github.com/sanctus03/Auren_Finance/settings/security_analysis): activa *Private vulnerability reporting*, *Dependabot alerts*, *Dependabot security updates*, *Secret scanning* y *Push protection*.
+3. **Revisar quién tiene acceso** → [Colaboradores](https://github.com/sanctus03/Auren_Finance/settings/access): no debería haber nadie más que tú.
 4. **Revisar las apps con acceso a tu cuenta** → [Aplicaciones autorizadas](https://github.com/settings/applications): quita GitKraken u otras si no las usas.
 5. **Revisar llaves y tokens** → [Llaves SSH](https://github.com/settings/keys) y [Tokens](https://github.com/settings/tokens): borra los que no reconozcas.
 6. **Verificación en dos pasos** → [Seguridad de la cuenta](https://github.com/settings/security): actívala (mejor con una llave de acceso o una app de códigos que con SMS).

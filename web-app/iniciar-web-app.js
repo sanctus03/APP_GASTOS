@@ -24,7 +24,7 @@ if (window.top !== window.self) {
 
 // 2. Si el navegador admite service workers...
 if ('serviceWorker' in navigator) {
-  // Carpeta de la app, sacada de la dirección de este mismo archivo (por ejemplo "/APP_GASTOS/").
+  // Carpeta de la app, sacada de la dirección de este mismo archivo (por ejemplo "/Auren_Finance/").
   var carpeta = new URL('./', document.currentScript.src).pathname;
   // ...cuando la página termine de cargar, instalamos sw.js (si falla, la app sigue funcionando).
   window.addEventListener('load', function () {
