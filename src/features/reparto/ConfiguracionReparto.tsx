@@ -7,8 +7,9 @@
 //      toque) y la plantilla "Personalizada".
 //   2. Si se toca "Personalizada", se despliega el editor: cada sección en %
 //      o en euros, añadir secciones propias (por ejemplo "Viajes") y
-//      borrarlas. La suma debe ser 100 %. Los cambios se preparan en un
-//      "borrador" y se guardan con "Guardar reparto".
+//      borrarlas. La suma debe ser 100 %; si no llega (o se pasa), se indica
+//      lo que falta por asignar (o lo que sobra) en % y en euros. Los cambios
+//      se preparan en un "borrador" y se guardan con "Guardar reparto".
 //   3. Un poco más abajo, sobre qué se aplican los porcentajes (todos los
 //      ingresos o lo que queda tras los gastos fijos).
 //   4. Vista previa con los datos del mes actual.
@@ -43,7 +44,7 @@ import { calcularResumenMes } from '@/features/resumen/capacidad';
 // Color de cada sección.
 import { colorSeccion } from './aspecto';
 // Cálculos del reparto.
-import { aplicarPlantilla, completarConGasto, crearSeccion, esRepartoValido, repartosIguales, sumaReparto } from './calculos';
+import { aplicarPlantilla, completarConGasto, crearSeccion, esRepartoValido, importeSinAsignar, repartosIguales, sumaReparto } from './calculos';
 // Fila de cada sección.
 import { FilaSeccion } from './FilaSeccion';
 // Rejilla de plantillas (rápidas + personalizada).
@@ -88,6 +89,8 @@ export function ConfiguracionReparto() {
   const vistaPrevia = calcularResumenMes({ movimientos, recurrentes, reparto: borrador, baseReparto }, mesActual(), hoyTexto());
   // Base del reparto de este mes (para pasar de euros a porcentaje).
   const base = vistaPrevia.baseReparto;
+  // Euros de la base que quedan sin asignar (en negativo si se asigna de más).
+  const sinAsignar = importeSinAsignar(base, borrador);
 
   // Cambia una sección del borrador.
   function cambiarSeccion(nueva: SeccionReparto) {
@@ -196,9 +199,13 @@ export function ConfiguracionReparto() {
                 <Text style={[texto.normal, estilos.flexible]}>
                   {valido
                     ? t('Total: 100 %. ¡Perfecto!') // Suma correcta.
-                    : suma > 100
-                      ? t('Total: {0}. Te sobran {1}.', porcentajeATexto(suma), porcentajeATexto(suma - 100)) // Se pasa.
-                      : t('Total: {0}. Te falta asignar {1}.', porcentajeATexto(suma), porcentajeATexto(100 - suma))}
+                    : base <= 0
+                      ? suma > 100
+                        ? t('Total: {0}. Te sobran {1}.', porcentajeATexto(suma), porcentajeATexto(suma - 100)) // Se pasa (sin base, solo en %).
+                        : t('Total: {0}. Te falta asignar {1}.', porcentajeATexto(suma), porcentajeATexto(100 - suma)) // Falta (sin base, solo en %).
+                      : suma > 100
+                        ? t('Total: {0}. Te sobran {1} ({2}).', porcentajeATexto(suma), porcentajeATexto(suma - 100), dinero(-sinAsignar)) // Se pasa: en % y en euros.
+                        : t('Total: {0}. Te falta asignar {1} ({2}).', porcentajeATexto(suma), porcentajeATexto(100 - suma), dinero(sinAsignar))}
                 </Text>
               </View>
               {/* Si la suma no es 100, ofrecemos completarla automáticamente con el gasto. */}
