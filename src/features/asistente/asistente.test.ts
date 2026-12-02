@@ -179,6 +179,20 @@ describe('búsqueda', () => {
       ['resumen de mis cuentas', 'resumen-general'], // Resumen con tus datos.
       ['cuanto debo ahorrar', 'cuanto-ahorrar'], // Ahorro.
       ['que tiempo hace', 'fuera-de-tema'], // Fuera de tema.
+      ['tramos irpf', 'irpf-tramos-general'], // Tramos del IRPF.
+      ['como hago la renta', 'renta-pasos'], // Declaración de la renta.
+      ['hasta cuando hay para hacer la renta', 'renta-plazos'], // Plazos.
+      ['me equivoque en la declaracion', 'renta-corregir'], // Corregir la renta.
+      ['tengo que hacer la renta si gano 18000', 'obligado-declarar'], // Obligación de declarar.
+      ['que modelos hay que presentar', 'modelos-hacienda'], // Formularios.
+      ['como tributan los fondos', 'fondos-impuestos'], // Fondos.
+      ['como tributan los etf', 'etf-impuestos'], // ETF.
+      ['dividendos de usa', 'dividendos-impuestos'], // Dividendos extranjeros.
+      ['cambiar bitcoin por ethereum tributa', 'cripto-impuestos'], // Cripto.
+      ['letras del tesoro impuestos', 'letras-impuestos'], // Letras.
+      ['como declaro degiro', 'broker-extranjero-impuestos'], // Bróker extranjero.
+      ['hacienda controla bizum', 'bizum-hacienda'], // Bizum.
+      ['si me suben el sueldo cobro menos', 'tipo-marginal'], // Tipo marginal.
     ];
     // Entrada a la que lleva cada pregunta.
     const obtenidas = casos.map(([pregunta]) => responder(pregunta, DATOS).entradaId);
@@ -190,7 +204,12 @@ describe('búsqueda', () => {
   it('elige la calculadora por los números', () => {
     // Pregunta y entrada esperada.
     const casos: [string, string][] = [
-      ['¿Cuánto IRPF pago si gano 10.000 €?', 'calc-irpf'], // Impuestos.
+      ['¿Cuánto IRPF pago si gano 10.000 €?', 'calc-irpf'], // Impuestos del ahorro.
+      ['cuanto irpf pago si gano 10.000 € en bolsa', 'calc-irpf'], // Ganancia de bolsa.
+      ['¿Cuánto IRPF pago con un sueldo de 30.000 €?', 'calc-irpf-sueldo'], // IRPF de un sueldo.
+      ['cuanto cobro neto con 40.000 brutos', 'calc-irpf-sueldo'], // De bruto a neto.
+      ['1800 euros brutos al mes en 14 pagas irpf', 'calc-irpf-sueldo'], // Sueldo mensual con pagas.
+      ['irpf de 2000 € al mes', 'calc-irpf-sueldo'], // Sueldo al mes.
       ['cuanto es el 21% de 80', 'calc-porcentaje'], // Porcentaje.
       ['quiero ahorrar 3000 € en 12 meses', 'calc-objetivo'], // Objetivo.
       ['10000 € al 5% 10 años', 'calc-interes'], // Interés compuesto.
@@ -210,6 +229,28 @@ describe('calculadoras', () => {
   it('calcula el IRPF del ahorro por tramos', () => {
     // 6.000 × 19 % + 4.000 × 21 % = 1.980 € (los importes de 4 cifras van sin punto de miles).
     expect(responder('¿Cuánto IRPF pago si gano 10.000 €?', DATOS).texto).toMatch(/1980,00\s€/); // (el espacio antes del € es uno especial que no se parte)
+  });
+
+  // IRPF de un sueldo bruto.
+  it('estima el IRPF de un sueldo', () => {
+    // 30.000 € brutos: 4.927,80 € de IRPF y 23.128,20 € netos.
+    const texto = responder('¿Cuánto IRPF pago con un sueldo de 30.000 €?', DATOS).texto;
+    // IRPF.
+    expect(texto).toMatch(/4927,80\s€/);
+    // Neto anual.
+    expect(texto).toMatch(/23\.128,20\s€/);
+  });
+
+  // Sueldo mensual con pagas extra.
+  it('pasa el sueldo mensual a anual con las pagas', () => {
+    // 1.800 € × 14 pagas = 25.200 € brutos al año.
+    expect(responder('1800 euros brutos al mes en 14 pagas irpf', DATOS).texto).toMatch(/25\.200,00\s€/);
+  });
+
+  // Sin cifra, explica cómo preguntar.
+  it('pide el sueldo si no lo dices', () => {
+    // Sin números.
+    expect(responder('calculadora de sueldo neto', DATOS).texto).toContain('bruto');
   });
 
   // Interés compuesto con aportaciones.

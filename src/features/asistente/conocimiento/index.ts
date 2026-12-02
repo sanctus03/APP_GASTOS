@@ -15,8 +15,10 @@ import { CHARLA } from './charla';
 import { CUENTAS } from './cuentas';
 // Finanzas personales.
 import { FINANZAS } from './finanzas';
-// Impuestos.
+// Impuestos: IRPF, tramos y otros impuestos.
 import { IMPUESTOS } from './impuestos';
+// Impuestos del dinero invertido.
+import { IMPUESTOS_INVERSION } from './impuestosInversion';
 // Inversión y pantalla de mercados.
 import { INVERSION, MERCADOS } from './inversion';
 // Gastos, ingresos, categorías y extractos.
@@ -25,6 +27,8 @@ import { MOVIMIENTOS } from './movimientos';
 import { PLAN } from './plan';
 // Problemas y soluciones.
 import { PROBLEMAS } from './problemas';
+// Declaración de la renta, modelos y situaciones habituales.
+import { RENTA } from './renta';
 // Seguridad y copias.
 import { SEGURIDAD } from './seguridad';
 // Preguntas sobre tus números y calculadoras.
@@ -45,4 +49,6 @@ export const BASE_CONOCIMIENTO: Entrada[] = [
   ...FINANZAS, // Finanzas personales.
   ...INVERSION, // Inversión.
   ...IMPUESTOS, // Impuestos.
+  ...RENTA, // Declaración de la renta.
+  ...IMPUESTOS_INVERSION, // Impuestos de las inversiones.
 ];

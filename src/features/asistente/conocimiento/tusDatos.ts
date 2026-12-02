@@ -203,6 +203,15 @@ export const CALCULADORAS = conTema('calculadoras', [
     calculo: 'calc-irpf',
     relacionadas: ['irpf-ahorro', 'compensar-perdidas'],
   },
+  // IRPF de un sueldo.
+  {
+    id: 'calc-irpf-sueldo',
+    preguntas: ['¿Cuánto IRPF pago con un sueldo de 30.000 €?', 'Calcular el IRPF de mi sueldo', '¿Qué porcentaje de IRPF me corresponde?', '¿Cuánto cobro neto si gano 25.000 € brutos?', 'Calculadora de sueldo neto', 'Calcular el neto de mi nómina', 'IRPF de mi nómina'],
+    claves: ['sueldo neto', 'irpf sueldo', 'irpf nomina', 'me corresponde', 'calculadora sueldo'],
+    respuesta: '',
+    calculo: 'calc-irpf-sueldo',
+    relacionadas: ['irpf-tramos-general', 'tipo-marginal', 'retencion-irpf'],
+  },
   // Interés compuesto.
   {
     id: 'calc-interes',

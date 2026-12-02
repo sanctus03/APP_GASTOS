@@ -34,7 +34,7 @@ import { nombreSeccion, type BaseReparto, type Reparto } from '@/features/repart
 // Cálculo del mes (capacidad de gasto).
 import { calcularResumenMes, DIAS_MINIMOS_PROYECCION, mediaGastoVariable, type ResumenMes } from '@/features/resumen/capacidad';
 // Calculadoras con los números de la pregunta.
-import { calcularDuplicar, calcularInteres, calcularIrpf, calcularObjetivo, calcularPorcentaje } from './calculadoras';
+import { calcularDuplicar, calcularInteres, calcularIrpf, calcularIrpfSueldoTexto, calcularObjetivo, calcularPorcentaje } from './calculadoras';
 // Tipos del asistente.
 import type { IdCalculo } from './tipos';
 
@@ -534,6 +534,7 @@ export function calcularRespuesta(calculo: IdCalculo, pregunta: string, datos: D
     case 'fecha-hoy': return fechaHoy(datos); // Fecha.
     // Calculadoras.
     case 'calc-irpf': return calcularIrpf(pregunta); // IRPF.
+    case 'calc-irpf-sueldo': return calcularIrpfSueldoTexto(pregunta); // IRPF de un sueldo.
     case 'calc-interes': return calcularInteres(pregunta, datos.dinero); // Interés compuesto.
     case 'calc-objetivo': return calcularObjetivo(pregunta, datos.dinero); // Objetivo.
     case 'calc-porcentaje': return calcularPorcentaje(pregunta); // Porcentaje.

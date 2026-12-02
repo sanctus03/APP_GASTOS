@@ -14,6 +14,8 @@
 import { formatearMoneda, numeroATexto } from '@/compartido/formato';
 // Cálculo del IRPF del ahorro.
 import { calcularIrpfAhorro } from '@/features/impuestos/irpf';
+// Estimación del IRPF de un sueldo.
+import { calcularIrpfSueldo, COTIZACION_TRABAJADOR } from '@/features/impuestos/irpfSueldo';
 
 // Qué acompaña a un número en la frase.
 type Unidad = 'porcentaje' | 'anios' | 'meses' | 'al-mes' | 'euros' | null;
@@ -130,6 +132,49 @@ export function calcularIrpf(texto: string): string {
     ...lineas, // Tramos.
     `IRPF total: **${euros(resultado.total)}** (un ${porcentaje(resultado.tipoMedio)} de media). Te quedarían **${euros(resultado.neto)}**.`, // Total.
     'Si ya te retuvieron un 19 % (intereses, dividendos), en la renta solo pagarías la diferencia. Es una estimación: confírmalo en la Agencia Tributaria.', // Aviso.
+    'Si lo que quieres saber es el IRPF de tu sueldo, pregúntame «¿cuánto IRPF pago con un sueldo de 30.000 €?».', // Pista.
+  ].join('\n');
+}
+
+// IRPF aproximado de un sueldo bruto escrito en la pregunta ("30.000 € brutos", "2.000 € al mes en 14 pagas").
+export function calcularIrpfSueldoTexto(texto: string): string {
+  // Texto simplificado.
+  const limpio = simplificar(texto);
+  // Número de pagas, si se dice ("14 pagas").
+  const pagasEscritas = /(\d+)\s*pagas/.exec(limpio);
+  // Pagas al año (12 si no se dice).
+  const pagas = pagasEscritas ? Number(pagasEscritas[1]) : 12;
+  // Importes de la pregunta (sin el número de pagas ni porcentajes o plazos).
+  const importes = extraerCantidades(texto).filter((c) => (c.unidad === 'euros' || c.unidad === null || c.unidad === 'al-mes') && !(pagasEscritas && c.valor === pagas && c.unidad === null));
+  // El sueldo es el mayor importe.
+  const sueldo = importes.length > 0 ? importes.reduce((mayor, c) => (c.valor > mayor.valor ? c : mayor)) : null;
+  // Sin sueldo (o muy pequeño): explicamos cómo preguntarlo.
+  if (!sueldo || sueldo.valor < 100) {
+    // Respuesta con ejemplo.
+    return 'Dime tu sueldo **bruto** (el que pone tu contrato o nómina, antes de impuestos) y te calculo el IRPF aproximado. Por ejemplo: «¿cuánto IRPF pago con 30.000 € brutos al año?» o «2.000 € brutos al mes en 14 pagas».';
+  }
+  // ¿Es mensual? Si lo dice, o si es un importe pequeño sin decir "al año".
+  const mensual = sueldo.unidad === 'al-mes' || /\b(al mes|mensual|mensuales|cada mes)\b/.test(limpio) || (sueldo.valor <= 10000 && !/\b(al ano|anual|anuales|al year)\b/.test(limpio));
+  // Bruto anual.
+  const brutoAnual = mensual ? sueldo.valor * pagas : sueldo.valor;
+  // Estimación.
+  const r = calcularIrpfSueldo(brutoAnual);
+  // Formato en euros.
+  const euros = (importe: number) => formatearMoneda(importe, 'EUR');
+  // ¿Dijo que era neto? Avisamos de que el cálculo es sobre el bruto.
+  const avisoNeto = /\b(neto|netos|limpio)\b/.test(limpio) && !/\b(bruto|brutos)\b/.test(limpio);
+  // Líneas de la respuesta.
+  return [
+    `Con un sueldo **bruto de ${euros(r.bruto)} al año**${mensual ? ` (${euros(sueldo.valor)} × ${pagas} pagas)` : ''}:`, // Sueldo.
+    `• Seguridad Social (${porcentaje(COTIZACION_TRABAJADOR)}): ${euros(r.seguridadSocial)}`, // Cotizaciones.
+    `• Gastos deducibles fijos: ${euros(r.otrosGastos)}`, // Otros gastos.
+    ...(r.reduccion > 0 ? [`• Reducción por rentas del trabajo bajas: ${euros(r.reduccion)}`] : []), // Reducción.
+    `• Base liquidable: ${euros(r.baseLiquidable)}`, // Base.
+    `• IRPF estimado: **${euros(r.irpf)}** al año → un **${porcentaje(r.tipoMedio)}** de tu bruto (tipo medio).`, // IRPF.
+    `• Tipo marginal: **${porcentaje(r.tipoMarginal)}** (lo que pagas por cada euro más).`, // Marginal.
+    `Te quedarían unos **${euros(r.neto)} netos al año**: ${euros(r.neto / 12)} al mes en 12 pagas o ${euros(r.neto / 14)} en 14.`, // Neto.
+    ...(avisoNeto ? ['Ojo: he calculado como si esa cifra fuera el **bruto**. Si es lo que cobras en limpio, tu bruto es más alto.'] : []), // Aviso de neto.
+    'Es una estimación con las reglas de la renta 2025, para una persona sin hijos ni otras rentas y con la escala autonómica igual a la estatal (cada comunidad cambia algo). La retención de tu nómina puede ser distinta; la cuenta final se hace en la renta.', // Aviso.
   ].join('\n');
 }
 
