@@ -6,11 +6,20 @@
 
 // Importamos Alert (ventanas de aviso en el móvil) y Platform (para saber si es web).
 import { Alert, Platform } from 'react-native';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Crea un identificador único para cada cuenta, movimiento, etc.
+// Si el dispositivo lo permite, es un UUID aleatorio de verdad (imposible de adivinar):
+// así, el día que los datos se sincronicen con un servidor, nadie podrá probar
+// identificadores "parecidos" para colarse en los datos de otra persona.
 export function crearId(): string {
-  // Combinamos la hora actual y un número al azar, ambos en base 36 (letras y números).
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  // Generador criptográfico del dispositivo (existe en todos los navegadores modernos).
+  const aleatorio = globalThis.crypto as Crypto | undefined;
+  // UUID aleatorio, por ejemplo "3b241101-e2bb-4255-8caf-4136c566a962".
+  if (typeof aleatorio?.randomUUID === 'function') return aleatorio.randomUUID();
+  // Sin él (muy raro): la hora actual y un número al azar, ambos en base 36 (letras y números).
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
 // Limita un número entre un mínimo y un máximo: (150, 0, 100) → 100.
@@ -21,7 +30,7 @@ export function limitar(valor: number, minimo: number, maximo: number): number {
 
 // Pregunta al usuario si quiere continuar (por ejemplo, antes de borrar algo).
 // Devuelve una promesa que se resuelve con true si acepta y false si cancela.
-export function confirmar(titulo: string, mensaje: string, textoAceptar = 'Eliminar'): Promise<boolean> {
+export function confirmar(titulo: string, mensaje: string, textoAceptar = t('Eliminar')): Promise<boolean> {
   // En la versión web usamos la ventana de confirmación del navegador.
   if (Platform.OS === 'web') {
     // globalThis.confirm muestra la ventana nativa del navegador con Aceptar/Cancelar.
@@ -35,7 +44,7 @@ export function confirmar(titulo: string, mensaje: string, textoAceptar = 'Elimi
       mensaje, // Texto explicativo.
       [
         // Botón para cancelar: resuelve la promesa con false.
-        { text: 'Cancelar', style: 'cancel', onPress: () => resolver(false) },
+        { text: t('Cancelar'), style: 'cancel', onPress: () => resolver(false) },
         // Botón para aceptar (en rojo): resuelve la promesa con true.
         { text: textoAceptar, style: 'destructive', onPress: () => resolver(true) },
       ],

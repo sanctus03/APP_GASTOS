@@ -25,7 +25,9 @@ import { useMoneda } from '@/datos/useMoneda';
 // Color de cada sección del reparto.
 import { colorSeccion } from '@/features/reparto/aspecto';
 // Tipos.
-import type { Reparto } from '@/features/reparto/tipos';
+import { nombreSeccion, type Reparto } from '@/features/reparto/tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // -----------------------------------------------------------------------------
 // TarjetaReparto
@@ -52,10 +54,10 @@ export function TarjetaReparto({ reparto, objetivosPorSeccion, objetivo, sobrant
   // Dibujamos la tarjeta.
   return (
     <Tarjeta
-      titulo="Tu reparto"
+      titulo={t('Tu reparto')}
       icono="options-outline"
       // Enlace para cambiar los porcentajes en Configuración.
-      derecha={<Boton titulo="Cambiar" variante="texto" compacto onPress={() => router.navigate('/configuracion')} />}
+      derecha={<Boton titulo={t('Cambiar')} variante="texto" compacto onPress={() => router.navigate('/configuracion')} />}
     >
       {/* Barra con todas las secciones. */}
       <BarraSegmentada segmentos={reparto.map((s) => ({ valor: s.porcentaje, color: colorSeccion(s, colores) }))} />
@@ -64,7 +66,7 @@ export function TarjetaReparto({ reparto, objetivosPorSeccion, objetivo, sobrant
         <FilaDato
           key={s.id} // Clave única.
           punto={colorSeccion(s, colores)} // Puntito de color.
-          etiqueta={`${s.nombre} · ${porcentajeATexto(s.porcentaje)}`} // Nombre y porcentaje.
+          etiqueta={`${nombreSeccion(s)} · ${porcentajeATexto(s.porcentaje)}`} // Nombre y porcentaje.
           valor={dinero(objetivosPorSeccion.find((o) => o.id === s.id)?.importe ?? 0)} // Dinero.
         />
       ))}
@@ -80,8 +82,8 @@ export function TarjetaReparto({ reparto, objetivosPorSeccion, objetivo, sobrant
           {/* Texto del mensaje. */}
           <Text style={[texto.normal, estilos.flexible]}>
             {cubre
-              ? `Lo que te sobra ${frase} cubre tu objetivo de ahorro e inversión (${dinero(objetivo)}). Recuerda moverlo a tus cuentas de ahorro e inversión.`
-              : `Para cumplir tu objetivo de ahorro e inversión ${frase} (${dinero(objetivo)}) te faltan ${dinero(objetivo - Math.max(0, sobrante))}.`}
+              ? t('Lo que te sobra {0} cubre tu objetivo de ahorro e inversión ({1}). Recuerda moverlo a tus cuentas de ahorro e inversión.', frase, dinero(objetivo))
+              : t('Para cumplir tu objetivo de ahorro e inversión {0} ({1}) te faltan {2}.', frase, dinero(objetivo), dinero(objetivo - Math.max(0, sobrante)))}
           </Text>
         </View>
       ) : null}

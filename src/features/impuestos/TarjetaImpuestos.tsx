@@ -30,6 +30,8 @@ import type { Cuenta } from '@/features/cuentas/tipos';
 import { previsionDeCuenta } from '@/features/prevision/calculos';
 // Cálculo del IRPF por tramos.
 import { calcularIrpfAhorro, textoTramo, TRAMOS_IRPF_AHORRO } from './irpf';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Componente TarjetaImpuestos.
 export function TarjetaImpuestos({ cuenta }: { cuenta: Cuenta }) {
@@ -50,11 +52,11 @@ export function TarjetaImpuestos({ cuenta }: { cuenta: Cuenta }) {
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Impuestos a pagar (IRPF)" icono="receipt-outline">
+    <Tarjeta titulo={t('Impuestos a pagar (IRPF)')} icono="receipt-outline">
       {/* Cifra destacada: el IRPF estimado. */}
       <View style={estilos.destacado}>
         {/* Etiqueta. */}
-        <Text style={texto.secundario}>IRPF estimado en los próximos 12 meses</Text>
+        <Text style={texto.secundario}>{t('IRPF estimado en los próximos 12 meses')}</Text>
         {/* Cifra en rojo. */}
         <Text style={[estilos.cifra, { color: irpf.total > 0 ? colores.gasto : colores.texto }]}>
           {irpf.total > 0 ? '−' : ''}
@@ -62,14 +64,14 @@ export function TarjetaImpuestos({ cuenta }: { cuenta: Cuenta }) {
         </Text>
       </View>
       {/* Desglose. */}
-      <FilaDato etiqueta={remunerada ? 'Intereses previstos' : 'Ganancia prevista'} valor={`+${dinero(irpf.ganancia)}`} color={colores.ingreso} />
-      <FilaDato etiqueta="IRPF a pagar" valor={`−${dinero(irpf.total)}`} color={colores.gasto} />
-      <FilaDato etiqueta="Tipo medio" valor={`${numeroATexto(irpf.tipoMedio)} %`} />
+      <FilaDato etiqueta={remunerada ? t('Intereses previstos') : t('Ganancia prevista')} valor={`+${dinero(irpf.ganancia)}`} color={colores.ingreso} />
+      <FilaDato etiqueta={t('IRPF a pagar')} valor={`−${dinero(irpf.total)}`} color={colores.gasto} />
+      <FilaDato etiqueta={t('Tipo medio')} valor={`${numeroATexto(irpf.tipoMedio)} %`} />
       <Separador />
-      <FilaDato etiqueta="Te quedas limpio" valor={dinero(irpf.neto)} destacado />
+      <FilaDato etiqueta={t('Te quedas limpio')} valor={dinero(irpf.neto)} destacado />
 
       {/* Tabla de tramos. */}
-      <Text style={[texto.normal, estilos.negrita]}>Tramos del IRPF del ahorro</Text>
+      <Text style={[texto.normal, estilos.negrita]}>{t('Tramos del IRPF del ahorro')}</Text>
       <View style={estilos.tabla}>
         {TRAMOS_IRPF_AHORRO.map((tramo) => {
           // Cuota de este tramo (si la ganancia llega a él).
@@ -91,10 +93,9 @@ export function TarjetaImpuestos({ cuenta }: { cuenta: Cuenta }) {
       {/* Explicación según el tipo de cuenta. */}
       <Text style={texto.secundario}>
         {remunerada
-          ? 'Los bancos suelen retener el 19 % de los intereses al pagarlos. En la declaración de la renta se ajusta con estos tramos, sumando todas tus ganancias del ahorro del año.'
-          : 'En una inversión, el IRPF se paga al vender y solo sobre la ganancia. Esta cifra es lo que pagarías si vendieras dentro de 12 meses.'}{' '}
-        Es una estimación orientativa con los tramos vigentes desde 2025.
-      </Text>
+          ? t('Los bancos suelen retener el 19 % de los intereses al pagarlos. En la declaración de la renta se ajusta con estos tramos, sumando todas tus ganancias del ahorro del año.')
+          : t('En una inversión, el IRPF se paga al vender y solo sobre la ganancia. Esta cifra es lo que pagarías si vendieras dentro de 12 meses.')}{' '}
+        {t('Es una estimación orientativa con los tramos vigentes desde 2025.')}</Text>
     </Tarjeta>
   );
 }

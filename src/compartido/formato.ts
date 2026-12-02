@@ -5,19 +5,22 @@
 // para entender lo que el usuario escribe en los campos de importe ('12,50').
 // =============================================================================
 
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
+
 // Lista de códigos de moneda que la app permite elegir en Ajustes.
 export type CodigoMoneda = 'EUR' | 'USD' | 'GBP' | 'MXN' | 'COP' | 'ARS' | 'CLP' | 'PEN';
 
 // Monedas disponibles con su nombre en español, para mostrarlas en pantalla.
 export const MONEDAS: { codigo: CodigoMoneda; nombre: string }[] = [
-  { codigo: 'EUR', nombre: 'Euro (€)' }, // Euro.
-  { codigo: 'USD', nombre: 'Dólar estadounidense ($)' }, // Dólar de EE. UU.
-  { codigo: 'GBP', nombre: 'Libra esterlina (£)' }, // Libra del Reino Unido.
-  { codigo: 'MXN', nombre: 'Peso mexicano' }, // Peso de México.
-  { codigo: 'COP', nombre: 'Peso colombiano' }, // Peso de Colombia.
-  { codigo: 'ARS', nombre: 'Peso argentino' }, // Peso de Argentina.
-  { codigo: 'CLP', nombre: 'Peso chileno' }, // Peso de Chile.
-  { codigo: 'PEN', nombre: 'Sol peruano' }, // Sol de Perú.
+  { codigo: 'EUR', get nombre() { return t('Euro (€)'); } }, // Euro.
+  { codigo: 'USD', get nombre() { return t('Dólar estadounidense ($)'); } }, // Dólar de EE. UU.
+  { codigo: 'GBP', get nombre() { return t('Libra esterlina (£)'); } }, // Libra del Reino Unido.
+  { codigo: 'MXN', get nombre() { return t('Peso mexicano'); } }, // Peso de México.
+  { codigo: 'COP', get nombre() { return t('Peso colombiano'); } }, // Peso de Colombia.
+  { codigo: 'ARS', get nombre() { return t('Peso argentino'); } }, // Peso de Argentina.
+  { codigo: 'CLP', get nombre() { return t('Peso chileno'); } }, // Peso de Chile.
+  { codigo: 'PEN', get nombre() { return t('Sol peruano'); } }, // Sol de Perú.
 ];
 
 // Redondea a 2 decimales (céntimos) para evitar errores como 0,1 + 0,2 = 0,30000000004.
@@ -138,7 +141,7 @@ export function formatearCompacto(importe: number, moneda: CodigoMoneda): string
   // Millones: una cifra decimal.
   if (absoluto >= 1_000_000) return `${numeroATexto(importe / 1_000_000, 1)} M${simbolo}`;
   // Miles: una cifra decimal (sin decimales a partir de 100.000).
-  if (absoluto >= 1000) return `${numeroATexto(importe / 1000, absoluto >= 100_000 ? 0 : 1)} mil ${simbolo}`;
+  if (absoluto >= 1000) return `${numeroATexto(importe / 1000, absoluto >= 100_000 ? 0 : 1)} ${t('mil')} ${simbolo}`;
   // Menos de mil: sin decimales.
   return `${Math.round(importe)} ${simbolo}`;
 }

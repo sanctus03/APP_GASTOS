@@ -14,6 +14,8 @@
 
 // Tipo del nombre de un icono.
 import type { NombreIcono } from '@/compartido/componentes/Icono';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Los tres grupos a los que puede pertenecer una sección.
 export type GrupoReparto = 'gasto' | 'ahorro' | 'inversion';
@@ -38,9 +40,9 @@ export type BaseReparto = 'ingresos' | 'tras-fijos';
 
 // Información de cada grupo para mostrarlo en pantalla.
 export const GRUPOS_REPARTO: { valor: GrupoReparto; etiqueta: string; descripcion: string; icono: NombreIcono }[] = [
-  { valor: 'gasto', etiqueta: 'Gasto', descripcion: 'Para vivir: gastos fijos y día a día', icono: 'cart' }, // Gasto.
-  { valor: 'ahorro', etiqueta: 'Ahorro', descripcion: 'Colchón y fondo de emergencia', icono: 'wallet' }, // Ahorro.
-  { valor: 'inversion', etiqueta: 'Inversión', descripcion: 'Fondos, acciones, plan de pensiones...', icono: 'trending-up' }, // Inversión.
+  { valor: 'gasto', get etiqueta() { return t('Gasto'); }, get descripcion() { return t('Para vivir: gastos fijos y día a día'); }, icono: 'cart' }, // Gasto.
+  { valor: 'ahorro', get etiqueta() { return t('Ahorro'); }, get descripcion() { return t('Colchón y fondo de emergencia'); }, icono: 'wallet' }, // Ahorro.
+  { valor: 'inversion', get etiqueta() { return t('Inversión'); }, get descripcion() { return t('Fondos, acciones, plan de pensiones...'); }, icono: 'trending-up' }, // Inversión.
 ];
 
 // Busca la información de un grupo.
@@ -93,8 +95,16 @@ export interface PlantillaReparto {
 
 // Plantillas rápidas que el usuario puede aplicar con un toque.
 export const PLANTILLAS_REPARTO: PlantillaReparto[] = [
-  { nombre: 'Equilibrado', descripcion: '70 % gasto · 20 % ahorro · 10 % inversión', icono: 'scale-outline', gasto: 70, ahorro: 20, inversion: 10 }, // Equilibrado.
-  { nombre: 'Ahorrador', descripcion: '60 % gasto · 30 % ahorro · 10 % inversión', icono: 'shield-checkmark-outline', gasto: 60, ahorro: 30, inversion: 10 }, // Ahorrador.
-  { nombre: 'Inversor', descripcion: '60 % gasto · 10 % ahorro · 30 % inversión', icono: 'rocket-outline', gasto: 60, ahorro: 10, inversion: 30 }, // Inversor.
-  { nombre: 'Regla 50/30/20', descripcion: '50 % necesidades + 30 % caprichos = 80 % gasto · 20 % ahorro', icono: 'pie-chart-outline', gasto: 80, ahorro: 20, inversion: 0 }, // 50/30/20.
+  { get nombre() { return t('Equilibrado'); }, get descripcion() { return t('70 % gasto · 20 % ahorro · 10 % inversión'); }, icono: 'scale-outline', gasto: 70, ahorro: 20, inversion: 10 }, // Equilibrado.
+  { get nombre() { return t('Ahorrador'); }, get descripcion() { return t('60 % gasto · 30 % ahorro · 10 % inversión'); }, icono: 'shield-checkmark-outline', gasto: 60, ahorro: 30, inversion: 10 }, // Ahorrador.
+  { get nombre() { return t('Inversor'); }, get descripcion() { return t('60 % gasto · 10 % ahorro · 30 % inversión'); }, icono: 'rocket-outline', gasto: 60, ahorro: 10, inversion: 30 }, // Inversor.
+  { get nombre() { return t('Regla 50/30/20'); }, get descripcion() { return t('50 % necesidades + 30 % caprichos = 80 % gasto · 20 % ahorro'); }, icono: 'pie-chart-outline', gasto: 80, ahorro: 20, inversion: 0 }, // 50/30/20.
 ];
+
+// Nombre que se ve de una sección. Las tres básicas (Gasto, Ahorro, Inversión) se
+// guardan siempre en español y se traducen al mostrarlas; las personalizadas se
+// ven tal como las escribiste.
+export function nombreSeccion(seccion: { nombre: string; personalizada: boolean }): string {
+  // Básica: traducida. Personalizada: tal cual.
+  return seccion.personalizada ? seccion.nombre : t(seccion.nombre);
+}

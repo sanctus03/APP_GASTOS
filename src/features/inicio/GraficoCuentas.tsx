@@ -20,6 +20,8 @@ import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 import { useMoneda } from '@/datos/useMoneda';
 // Tipo de cada trozo del reparto.
 import type { PorcionCuenta } from './calculos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades: las cuentas con su parte del total (ya ordenadas de más a menos).
 interface Props {
@@ -46,7 +48,7 @@ export function GraficoCuentas({ porciones }: Props) {
           {/* En el centro: número de cuentas con dinero. */}
           <Text style={estilos.numero}>{conDinero.length}</Text>
           {/* Texto debajo del número. */}
-          <Text style={texto.secundario}>{conDinero.length === 1 ? 'cuenta' : 'cuentas'}</Text>
+          <Text style={texto.secundario}>{conDinero.length === 1 ? t('cuenta') : t('cuentas')}</Text>
         </GraficoAnillo>
 
         {/* Leyenda. */}

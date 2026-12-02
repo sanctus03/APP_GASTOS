@@ -1,7 +1,10 @@
 // =============================================================================
 // NAVEGACIÓN PRINCIPAL (RAÍZ DE LA APP)
 // -----------------------------------------------------------------------------
-// Este es el primer componente que se dibuja. Hace seis cosas:
+// Este es el primer componente que se dibuja. Hace siete cosas:
+//   0. Arranca la seguridad: si hay código, muestra la pantalla de bloqueo y
+//      los datos (cifrados) no se leen hasta desbloquear. Al salir de la app
+//      la tapa con una cortina y la bloquea según el tiempo elegido.
 //   1. Mantiene la pantalla de carga (splash) hasta que se leen los datos.
 //   2. Suma los intereses diarios de las cuentas remuneradas al abrir la app
 //      (y cada vez que vuelve a primer plano).
@@ -21,10 +24,10 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 // StatusBar controla la barra de estado del móvil (hora, batería...).
 import { StatusBar } from 'expo-status-bar';
-// useEffect ejecuta código cuando cambian ciertos valores; useMemo guarda cálculos.
-import { useEffect, useMemo } from 'react';
+// useEffect ejecuta código cuando cambian ciertos valores; useMemo guarda cálculos; ReactNode es "algo que se dibuja".
+import { useEffect, useMemo, type ReactNode } from 'react';
 // AppState avisa cuando la app pasa a primer plano; Platform dice si estamos en la web.
-import { AppState, Platform } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 // SafeAreaProvider mide los márgenes que el móvil reserva (barra de inicio, muesca, esquinas).
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -34,9 +37,26 @@ import { hoyTexto } from '@/compartido/fechas';
 import { useTema } from '@/compartido/tema';
 // Almacén de datos y hook que avisa cuando los datos guardados ya se han cargado.
 import { useAlmacen, useDatosCargados } from '@/datos/almacen';
+// Cortina de privacidad y pantalla de error de los datos.
+import { CortinaPrivacidad, PantallaErrorDatos } from '@/features/seguridad/Cortinas';
+// Pantalla de bloqueo.
+import { PantallaBloqueo } from '@/features/seguridad/PantallaBloqueo';
+// ¿Hay cifrado y bloqueo en esta plataforma?
+import { SEGURIDAD_DISPONIBLE } from '@/features/seguridad/plataforma';
+// Estado del bloqueo.
+import { useSeguridad } from '@/features/seguridad/seguridad';
+// Bloqueo automático al salir de la app.
+import { useBloqueoAutomatico } from '@/features/seguridad/useBloqueoAutomatico';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Pedimos que la pantalla de carga no se oculte sola: la ocultaremos nosotros.
 SplashScreen.preventAutoHideAsync();
+
+// Arrancamos la seguridad nada más abrir la app: lee si hay código y prepara la llave de los datos.
+if (SEGURIDAD_DISPONIBLE) useSeguridad.getState().iniciar();
+// Si esta plataforma no tiene cifrado (app nativa o navegador muy antiguo), la app abre directamente.
+else useSeguridad.setState({ estado: 'abierta' });
 
 // Componente raíz de la navegación.
 export default function LayoutRaiz() {
@@ -44,6 +64,10 @@ export default function LayoutRaiz() {
   const cargados = useDatosCargados();
   // Colores del modo actual y si es oscuro.
   const { colores, oscuro } = useTema();
+  // Estado del bloqueo: iniciando, bloqueada, abierta o error.
+  const estadoSeguridad = useSeguridad((s) => s.estado);
+  // Bloqueo automático al salir; true = hay que tapar la app (está en segundo plano).
+  const cortina = useBloqueoAutomatico();
 
   // Tema de la navegación con nuestros colores (fondos de pantalla, cabeceras y bordes).
   const temaNavegacion = useMemo(() => {
@@ -63,11 +87,11 @@ export default function LayoutRaiz() {
     };
   }, [colores, oscuro]);
 
-  // Cuando los datos estén listos, ocultamos la pantalla de carga.
+  // Cuando haya algo que enseñar (los datos, la pantalla de bloqueo o un error), ocultamos la pantalla de carga.
   useEffect(() => {
-    // Solo si ya están cargados.
-    if (cargados) SplashScreen.hideAsync();
-  }, [cargados]);
+    // Solo si ya hay algo que enseñar.
+    if (cargados || estadoSeguridad === 'bloqueada' || estadoSeguridad === 'error') SplashScreen.hideAsync();
+  }, [cargados, estadoSeguridad]);
 
   // En la web, pintamos el fondo de la página con el color del modo (se ve al estirar la página).
   useEffect(() => {
@@ -94,8 +118,16 @@ export default function LayoutRaiz() {
     return () => suscripcion.remove();
   }, [cargados]);
 
-  // Mientras se cargan, no dibujamos nada (se sigue viendo la pantalla de carga).
-  if (!cargados) return null;
+  // En la web, Expo Router da siempre márgenes 0, así que en el iPhone la barra de pestañas quedaba
+  // debajo de la barra de inicio y cortada por las esquinas. Este SafeAreaProvider lee los márgenes
+  // reales que da el navegador (env(safe-area-inset-...)) y la barra de pestañas los respeta.
+  // En el móvil (iOS y Android), Expo Router ya mide las zonas seguras: dibujamos tal cual.
+  const envolver = (contenido: ReactNode) => (Platform.OS === 'web' ? <SafeAreaProvider>{contenido}</SafeAreaProvider> : contenido);
+
+  // Si los datos cifrados no se pueden leer, pantalla de error.
+  if (estadoSeguridad === 'error') return envolver(<PantallaErrorDatos />);
+  // Mientras no se han cargado los datos: pantalla de bloqueo (si hace falta el código) o nada (pantalla de carga).
+  if (!cargados) return estadoSeguridad === 'bloqueada' ? envolver(<PantallaBloqueo />) : null;
 
   // Navegación de la app (con sus colores, la barra de estado y la pila de pantallas).
   const navegacion = (
@@ -115,25 +147,56 @@ export default function LayoutRaiz() {
         {/* Las pestañas: sin cabecera propia (cada pestaña tiene la suya). */}
         <Stack.Screen name="(pestanas)" options={{ headerShown: false }} />
         {/* Pantalla de una cuenta (saldo, previsión y movimientos), como pantalla normal. */}
-        <Stack.Screen name="cuenta/[id]" options={{ title: 'Cuenta' }} />
+        <Stack.Screen name="cuenta/[id]" options={{ title: t('Cuenta') }} />
         {/* Formulario de cuenta, como ventana modal. */}
-        <Stack.Screen name="editar-cuenta/[id]" options={{ presentation: 'modal', title: 'Cuenta' }} />
+        <Stack.Screen name="editar-cuenta/[id]" options={{ presentation: 'modal', title: t('Cuenta') }} />
         {/* Formulario de movimiento, como ventana modal. */}
-        <Stack.Screen name="movimiento/[id]" options={{ presentation: 'modal', title: 'Movimiento' }} />
+        <Stack.Screen name="movimiento/[id]" options={{ presentation: 'modal', title: t('Movimiento') }} />
         {/* Formulario de ingreso mensual o gasto fijo, como ventana modal. */}
-        <Stack.Screen name="recurrente/[id]" options={{ presentation: 'modal', title: 'Plan mensual' }} />
+        <Stack.Screen name="recurrente/[id]" options={{ presentation: 'modal', title: t('Plan mensual') }} />
         {/* Formulario de categoría propia (icono de la galería y color), como ventana modal. */}
-        <Stack.Screen name="categoria/[id]" options={{ presentation: 'modal', title: 'Categoría' }} />
+        <Stack.Screen name="categoria/[id]" options={{ presentation: 'modal', title: t('Categoría') }} />
         {/* Importar el extracto del banco en PDF (ventana que sube desde abajo). */}
-        <Stack.Screen name="importar-extracto" options={{ presentation: 'modal', title: 'Importar extracto' }} />
+        <Stack.Screen name="importar-extracto" options={{ presentation: 'modal', title: t('Importar extracto') }} />
+        {/* Inversión y mercados, como pantalla normal. */}
+        <Stack.Screen name="inversion" options={{ title: t('Inversión y mercados') }} />
       </Stack>
     </ThemeProvider>
   );
 
-  // En el móvil (iOS y Android), Expo Router ya mide las zonas seguras: dibujamos la navegación tal cual.
-  if (Platform.OS !== 'web') return navegacion;
-  // En la web, Expo Router da siempre márgenes 0, así que en el iPhone la barra de pestañas quedaba
-  // debajo de la barra de inicio y cortada por las esquinas. Este SafeAreaProvider lee los márgenes
-  // reales que da el navegador (env(safe-area-inset-...)) y la barra de pestañas los respeta.
-  return <SafeAreaProvider>{navegacion}</SafeAreaProvider>;
+  // ¿Está bloqueada ahora mismo?
+  const bloqueada = estadoSeguridad === 'bloqueada';
+  // La navegación y, encima, la pantalla de bloqueo (si se ha bloqueado al salir) o la cortina de privacidad.
+  // La navegación sigue montada debajo (al desbloquear vuelves a la misma pantalla en la que estabas), pero
+  // mientras está bloqueada se OCULTA del todo: no se ve y tampoco la pueden leer VoiceOver ni otros lectores
+  // de pantalla (si no, alguien podría oír tus saldos "a través" de la pantalla de bloqueo).
+  return envolver(
+    <View style={estilos.raiz}>
+      {/* La app (oculta para la vista y para los lectores de pantalla mientras está bloqueada). */}
+      <View
+        style={[estilos.raiz, bloqueada && estilos.oculta]} // Sin dibujar mientras está bloqueada.
+        aria-hidden={bloqueada} // Web: fuera del árbol de accesibilidad.
+        accessibilityElementsHidden={bloqueada} // iPhone: VoiceOver no la lee.
+        importantForAccessibility={bloqueada ? 'no-hide-descendants' : 'auto'} // Android: TalkBack no la lee.
+      >
+        {navegacion}
+      </View>
+      {/* Encima, si toca: bloqueo o cortina. */}
+      {bloqueada ? (
+        <View style={StyleSheet.absoluteFill}>
+          <PantallaBloqueo />
+        </View>
+      ) : cortina ? (
+        <CortinaPrivacidad />
+      ) : null}
+    </View>,
+  );
 }
+
+// Estilos de la raíz.
+const estilos = StyleSheet.create({
+  // Ocupa toda la pantalla (para poder poner el bloqueo encima).
+  raiz: { flex: 1 },
+  // La app mientras está bloqueada: no se dibuja (sigue en memoria para volver a la misma pantalla).
+  oculta: { display: 'none' },
+});

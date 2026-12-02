@@ -4,9 +4,9 @@ Aquí se guarda **toda la información del usuario** y se definen las únicas ac
 
 | Archivo | Qué hace |
 | --- | --- |
-| `almacen.ts` | Estado global con [Zustand](https://zustand.docs.pmnd.rs). Se guarda solo en el móvil con AsyncStorage. Contiene las acciones: guardar/eliminar cuentas, movimientos e ingresos/gastos fijos, marcar cobrado/pagado, importar los movimientos de un extracto (`importarMovimientos`, que también pone al día el saldo de su cuenta) y deshacerlo (`deshacerImportacion`), cambiar reparto, moneda, apariencia (modo claro u oscuro)... |
+| `almacen.ts` | Estado global con [Zustand](https://zustand.docs.pmnd.rs). Se guarda solo en el móvil: en la web app, **cifrado** en IndexedDB (ver [`src/features/seguridad`](../features/seguridad/README.md)); en la app nativa, en AsyncStorage. Al cambiar el idioma avisa a `fijarIdioma` (ver `src/compartido/idioma`). Contiene las acciones: guardar/eliminar cuentas, movimientos e ingresos/gastos fijos, marcar cobrado/pagado, importar los movimientos de un extracto (`importarMovimientos`, que también pone al día el saldo de su cuenta) y deshacerlo (`deshacerImportacion`), cambiar reparto, moneda, apariencia (modo claro u oscuro)... |
 | `almacen.test.ts` | Pruebas de que los saldos se actualizan bien al apuntar, editar, borrar y marcar movimientos. |
-| `migraciones.ts` | Adapta los datos guardados por versiones anteriores de la app al formato actual (por ejemplo, el reparto antiguo de tres porcentajes pasa a la lista de secciones). Así nadie pierde datos al actualizar. |
+| `migraciones.ts` | Adapta los datos guardados por versiones anteriores de la app al formato actual (por ejemplo, el reparto antiguo de tres porcentajes pasa a la lista de secciones, y en la versión 1.6 se añade el idioma: quien ya usaba la app sigue en español). Así nadie pierde datos al actualizar. |
 | `migraciones.test.ts` | Pruebas de esa adaptación. |
 | `datosEjemplo.ts` | Datos de prueba realistas para explorar la app. |
 | `useMoneda.ts` | Hook para mostrar importes con la moneda elegida. |

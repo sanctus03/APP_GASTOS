@@ -22,6 +22,8 @@ import { Boton } from './Boton';
 import { Icono } from './Icono';
 // Ventana con las ruedas de fecha.
 import { HojaFecha } from './RuedaFecha';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades del selector de fecha.
 interface Props {
@@ -50,14 +52,14 @@ export function SelectorFecha({ etiqueta, fecha, onCambiar }: Props) {
       <Pressable
         onPress={() => setAbierta(true)} // Abre la ventana.
         accessibilityRole="button" // Es un botón para los lectores de pantalla.
-        accessibilityLabel={`${etiqueta}: ${fechaLegible(fecha)}. Toca para cambiarla`} // Texto leído.
+        accessibilityLabel={t('{0}: {1}. Toca para cambiarla', etiqueta, fechaLegible(fecha))} // Texto leído.
         style={({ pressed }) => [estilos.campo, pressed && estilos.pulsado]} // Estilo.
       >
         {/* Icono de calendario. */}
         <Icono nombre="calendar-outline" color={colores.primario} />
         {/* Fecha legible ("Martes, 1 de diciembre") y año. */}
         <Text style={estilos.fecha}>
-          {fechaLegible(fecha)} de {fecha.slice(0, 4)}
+          {t('{0} de {1}', fechaLegible(fecha), fecha.slice(0, 4))}
         </Text>
         {/* Flecha que indica que se despliega. */}
         <Icono nombre="chevron-down" tamano={18} color={colores.textoSecundario} />
@@ -65,9 +67,9 @@ export function SelectorFecha({ etiqueta, fecha, onCambiar }: Props) {
       {/* Accesos rápidos. */}
       <View style={estilos.rapidos}>
         {/* Botón "Hoy". */}
-        <Boton titulo="Hoy" variante="secundario" compacto onPress={() => onCambiar(hoy)} />
+        <Boton titulo={t('Hoy')} variante="secundario" compacto onPress={() => onCambiar(hoy)} />
         {/* Botón "Ayer". */}
-        <Boton titulo="Ayer" variante="secundario" compacto onPress={() => onCambiar(sumarDias(hoy, -1))} />
+        <Boton titulo={t('Ayer')} variante="secundario" compacto onPress={() => onCambiar(sumarDias(hoy, -1))} />
       </View>
       {/* Ventana con las ruedas Día · Mes · Año. */}
       <HojaFecha

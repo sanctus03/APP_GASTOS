@@ -17,7 +17,7 @@ import { GraficoLineas, type SerieGrafico } from '@/compartido/componentes/Grafi
 import { Interruptor } from '@/compartido/componentes/Interruptor';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Utilidades de fechas.
-import { mesActual, nombreMes, sumarMeses } from '@/compartido/fechas';
+import { mesActual, nombreMes, sumarMeses, mesEnFrase } from '@/compartido/fechas';
 // Formato de importes.
 import { formatearCompacto, importeATexto, redondear } from '@/compartido/formato';
 // Tema visual.
@@ -32,11 +32,13 @@ import { esRemunerada } from '@/features/cuentas/intereses';
 import { infoFrecuencia, type Cuenta } from '@/features/cuentas/tipos';
 // Cálculos de la previsión.
 import { PLAZOS_DESTACADOS, previsionDeCuenta, rentabilidadAnual, type PuntoPrevision } from './calculos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Abreviatura del mes ('ene', 'feb'...).
 function mesCorto(mes: string): string {
   // Tres primeras letras del nombre del mes, en minúsculas.
-  return nombreMes(mes).slice(0, 3).toLowerCase();
+  return mesEnFrase(nombreMes(mes).slice(0, 3));
 }
 
 // Componente de la tarjeta.
@@ -64,12 +66,10 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
   if (rentabilidad === 0 && aportacion === 0) {
     // Tarjeta con la explicación.
     return (
-      <Tarjeta titulo="Previsión" icono="trending-up">
+      <Tarjeta titulo={t('Previsión')} icono="trending-up">
         {/* Mensaje. */}
         <Text style={texto.secundario}>
-          Toca «Editar» y añade la rentabilidad anual que esperas (y, si quieres, lo que aportas cada mes) para ver cuánto
-          podría valer esta inversión dentro de 3, 6 y 12 meses.
-        </Text>
+          {t('Toca «Editar» y añade la rentabilidad anual que esperas (y, si quieres, lo que aportas cada mes) para ver cuánto podría valer esta inversión dentro de 3, 6 y 12 meses.')}</Text>
       </Tarjeta>
     );
   }
@@ -79,15 +79,15 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
   // Mes actual, para poner nombre a cada punto.
   const mes = mesActual();
   // Palabra para lo ganado.
-  const palabraGanancia = remunerada ? 'intereses' : 'rentabilidad';
+  const palabraGanancia = remunerada ? t('intereses') : t('rentabilidad');
   // Saldo que se muestra en cada punto: el neto (tras IRPF) si se descuenta, o el saldo sin más.
   const saldoMostrado = (punto: PuntoPrevision) => (conIrpf ? punto.saldoNeto : punto.saldo);
 
   // Series del gráfico: la previsión y, como referencia, lo que habría solo con las aportaciones.
   const series: SerieGrafico[] = [
-    { nombre: conIrpf ? 'Saldo tras IRPF' : 'Saldo estimado', valores: puntos.map(saldoMostrado), color: colores.primario }, // Principal.
+    { nombre: conIrpf ? t('Saldo tras IRPF') : t('Saldo estimado'), valores: puntos.map(saldoMostrado), color: colores.primario }, // Principal.
     {
-      nombre: aportacion > 0 ? 'Lo aportado' : 'Saldo de hoy', // Referencia (lo que habría sin intereses ni rentabilidad).
+      nombre: aportacion > 0 ? t('Lo aportado') : t('Saldo de hoy'), // Referencia (lo que habría sin intereses ni rentabilidad).
       valores: puntos.map((p) => redondear(puntos[0].saldo + p.aportado)), // Saldo de hoy + lo aportado.
       color: colores.textoSecundario, // Gris.
       discontinua: true, // A trazos.
@@ -96,11 +96,11 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="Previsión" icono="trending-up">
+    <Tarjeta titulo={t('Previsión')} icono="trending-up">
       {/* Interruptor del IRPF (se guarda al momento en la cuenta). */}
       <Interruptor
-        titulo="Descontar IRPF"
-        descripcion={`Resta el impuesto que pagarías por ${remunerada ? 'los intereses' : 'la ganancia'} (tramos del ahorro).`}
+        titulo={t('Descontar IRPF')}
+        descripcion={t('Resta el impuesto que pagarías por {0} (tramos del ahorro).', remunerada ? t('los intereses') : t('la ganancia'))}
         valor={conIrpf}
         onCambiar={(valor) => guardarCuenta({ ...cuenta, irpf: valor })}
       />
@@ -122,16 +122,16 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
       {/* Título del gráfico y pista de uso. */}
       <View style={estilos.cabeceraGrafico}>
         {/* Título. */}
-        <Text style={[texto.normal, estilos.negrita]}>Mes a mes</Text>
+        <Text style={[texto.normal, estilos.negrita]}>{t('Mes a mes')}</Text>
         {/* Pista. */}
-        <Text style={texto.secundario}>Toca o arrastra el dedo sobre el gráfico para ver el valor de cada mes.</Text>
+        <Text style={texto.secundario}>{t('Toca o arrastra el dedo sobre el gráfico para ver el valor de cada mes.')}</Text>
       </View>
       {/* Gráfico de puntos unidos con líneas. */}
       <GraficoLineas
         series={series}
-        etiquetasEje={puntos.map((p) => (p.meses === 0 ? 'Hoy' : p.meses % 3 === 0 ? mesCorto(sumarMeses(mes, p.meses)) : ''))}
+        etiquetasEje={puntos.map((p) => (p.meses === 0 ? t('Hoy') : p.meses % 3 === 0 ? mesCorto(sumarMeses(mes, p.meses)) : ''))}
         titulosPunto={puntos.map((p) =>
-          p.meses === 0 ? 'Hoy' : `${nombreMes(sumarMeses(mes, p.meses))} · en ${p.meses} ${p.meses === 1 ? 'mes' : 'meses'}`,
+          p.meses === 0 ? t('Hoy') : t('{0} · en {1} {2}', nombreMes(sumarMeses(mes, p.meses)), p.meses, p.meses === 1 ? t('mes') : t('meses')),
         )}
         formatearValor={dinero}
         formatearEje={(valor) => formatearCompacto(valor, moneda)}
@@ -139,7 +139,7 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
           // Punto seleccionado.
           const punto = puntos[indice];
           // Filas: lo ganado y, si se descuenta, el IRPF.
-          const filas = [{ etiqueta: remunerada ? 'Intereses' : 'Rentabilidad', valor: `+${dinero(punto.rendimiento)}` }];
+          const filas = [{ etiqueta: remunerada ? t('Intereses') : t('Rentabilidad'), valor: `+${dinero(punto.rendimiento)}` }];
           // Fila del IRPF (solo si se descuenta).
           if (conIrpf) filas.push({ etiqueta: 'IRPF', valor: `−${dinero(punto.impuestos)}` });
           // Devolvemos las filas.
@@ -150,13 +150,13 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
       {/* Con qué datos se ha calculado. */}
       <Text style={texto.secundario}>
         {remunerada
-          ? `Calculado con una TAE del ${importeATexto(rentabilidad)} % (intereses abonados ${infoFrecuencia(cuenta.abonoIntereses).texto})`
-          : `Calculado con una rentabilidad del ${importeATexto(rentabilidad)} % al año`}
-        {aportacion > 0 ? ` y una aportación de ${dinero(aportacion)} al mes` : ''}
-        {conIrpf ? ', descontando el IRPF del ahorro' : ''}.{' '}
+          ? t('Calculado con una TAE del {0} % (intereses abonados {1})', importeATexto(rentabilidad), infoFrecuencia(cuenta.abonoIntereses).texto)
+          : t('Calculado con una rentabilidad del {0} % al año', importeATexto(rentabilidad))}
+        {aportacion > 0 ? t(' y una aportación de {0} al mes', dinero(aportacion)) : ''}
+        {conIrpf ? t(', descontando el IRPF del ahorro') : ''}.{' '}
         {remunerada
-          ? 'Es una estimación: tu banco puede cambiar la TAE.'
-          : 'Es una estimación: la rentabilidad de una inversión no está garantizada y puede ser negativa.'}
+          ? t('Es una estimación: tu banco puede cambiar la TAE.')
+          : t('Es una estimación: la rentabilidad de una inversión no está garantizada y puede ser negativa.')}
       </Text>
     </Tarjeta>
   );
@@ -192,11 +192,11 @@ function FilaPlazo({
       {/* Lado izquierdo: plazo, mes y lo ganado. */}
       <View style={estilos.flexible}>
         {/* Plazo. */}
-        <Text style={[texto.normal, estilos.negrita]}>Dentro de {punto.meses} meses</Text>
+        <Text style={[texto.normal, estilos.negrita]}>{t('Dentro de {0} meses', punto.meses)}</Text>
         {/* Mes al que se llega, lo ganado y el IRPF. */}
         <Text style={texto.secundario}>
-          {nombreMes(mesFinal)} · +{dinero(punto.rendimiento)} de {palabraGanancia}
-          {conIrpf ? ` · −${dinero(punto.impuestos)} IRPF` : ''}
+          {t('{0} · +{1} de {2}', nombreMes(mesFinal), dinero(punto.rendimiento), palabraGanancia)}
+          {conIrpf ? t(' · −{0} IRPF', dinero(punto.impuestos)) : ''}
         </Text>
       </View>
       {/* Lado derecho: saldo estimado y diferencia. */}

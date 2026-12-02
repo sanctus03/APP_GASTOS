@@ -18,6 +18,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { anchoMaximo, crearEstilos, espacio, radio, tipografia } from '../tema';
 // Botón reutilizable.
 import { Boton } from './Boton';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades de la hoja.
 interface Props {
@@ -53,16 +55,16 @@ function ContenidoHoja({ titulo, onCerrar, onAceptar, children }: Omit<Props, 'v
   return (
     <View style={estilos.pantalla}>
       {/* Fondo oscuro: al tocarlo se cierra sin cambiar nada. */}
-      <Pressable style={estilos.fondo} onPress={onCerrar} accessibilityLabel="Cerrar sin cambiar" />
+      <Pressable style={estilos.fondo} onPress={onCerrar} accessibilityLabel={t('Cerrar sin cambiar')} />
       {/* Hoja de abajo (deja libre la barra de inicio del iPhone). */}
       <View style={[estilos.hoja, { paddingBottom: espacio.l + margenes.bottom }]}>
         {/* Cabecera: Cancelar · título · Hecho. */}
         <View style={estilos.cabecera}>
-          <Boton titulo="Cancelar" variante="texto" compacto onPress={onCerrar} />
+          <Boton titulo={t('Cancelar')} variante="texto" compacto onPress={onCerrar} />
           <Text style={estilos.titulo} numberOfLines={1}>
             {titulo}
           </Text>
-          <Boton titulo="Hecho" variante="texto" compacto onPress={onAceptar} />
+          <Boton titulo={t('Hecho')} variante="texto" compacto onPress={onAceptar} />
         </View>
         {/* Contenido. */}
         {children}

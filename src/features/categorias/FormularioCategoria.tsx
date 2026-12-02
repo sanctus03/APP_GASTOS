@@ -38,6 +38,8 @@ import { CATEGORIAS } from '@/features/movimientos/categorias';
 import type { TipoMovimiento } from '@/features/movimientos/tipos';
 // Galería de iconos y colores.
 import { COLORES_CATEGORIA, crearIdCategoria, iconosLibres, limpiarNombre, nombreRepetido } from './galeria';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Componente de la pantalla.
 export default function FormularioCategoria() {
@@ -88,9 +90,9 @@ export default function FormularioCategoria() {
     if (!existente) return;
     // Pedimos confirmación.
     const aceptado = await confirmar(
-      'Borrar categoría', // Título.
-      `Los movimientos de «${existente.nombre}» pasarán a «${existente.tipo === 'gasto' ? 'Otros gastos' : 'Otros ingresos'}».`, // Mensaje.
-      'Borrar', // Botón.
+      t('Borrar categoría'), // Título.
+      t('Los movimientos de «{0}» pasarán a «{1}».', existente.nombre, existente.tipo === 'gasto' ? t('Otros gastos') : t('Otros ingresos')), // Mensaje.
+      t('Borrar'), // Botón.
     );
     // Si acepta, la borramos y volvemos.
     if (aceptado) {
@@ -105,7 +107,7 @@ export default function FormularioCategoria() {
   return (
     <Pantalla>
       {/* Título de la ventana. */}
-      <Stack.Screen options={{ title: existente ? 'Editar categoría' : 'Nueva categoría' }} />
+      <Stack.Screen options={{ title: existente ? t('Editar categoría') : t('Nueva categoría') }} />
 
       {/* Vista previa: icono con su color y el nombre. */}
       <View style={estilos.vista}>
@@ -113,9 +115,9 @@ export default function FormularioCategoria() {
           {icono ? <Icono nombre={icono} tamano={34} color={color} /> : null}
         </View>
         <Text style={[texto.subtitulo, estilos.centrado]} numberOfLines={1}>
-          {limpio || 'Nombre de la categoría'}
+          {limpio || t('Nombre de la categoría')}
         </Text>
-        <Text style={texto.secundario}>{tipo === 'gasto' ? 'Categoría de gasto' : 'Categoría de ingreso'}</Text>
+        <Text style={texto.secundario}>{tipo === 'gasto' ? t('Categoría de gasto') : t('Categoría de ingreso')}</Text>
       </View>
 
       {/* Tipo y nombre. */}
@@ -123,10 +125,10 @@ export default function FormularioCategoria() {
         {/* Gasto o ingreso (solo al crearla). */}
         {!existente ? (
           <SelectorOpciones<TipoMovimiento>
-            etiqueta="Tipo"
+            etiqueta={t('Tipo')}
             opciones={[
-              { valor: 'gasto', etiqueta: 'Gasto', icono: 'arrow-up' }, // Gasto.
-              { valor: 'ingreso', etiqueta: 'Ingreso', icono: 'arrow-down' }, // Ingreso.
+              { valor: 'gasto', etiqueta: t('Gasto'), icono: 'arrow-up' }, // Gasto.
+              { valor: 'ingreso', etiqueta: t('Ingreso'), icono: 'arrow-down' }, // Ingreso.
             ]}
             valor={tipo}
             onCambiar={setTipo}
@@ -134,17 +136,17 @@ export default function FormularioCategoria() {
         ) : null}
         {/* Nombre. */}
         <CampoTexto
-          etiqueta="Nombre"
+          etiqueta={t('Nombre')}
           valor={nombre}
           onCambiar={setNombre}
-          placeholder="Por ejemplo: Fiestas"
-          error={repetido ? 'Ya tienes una categoría con ese nombre' : null}
+          placeholder={t('Por ejemplo: Fiestas')}
+          error={repetido ? t('Ya tienes una categoría con ese nombre') : null}
         />
       </Tarjeta>
 
       {/* Galería de iconos libres. */}
-      <Tarjeta titulo="Icono" icono="apps-outline">
-        <Text style={texto.secundario}>Solo aparecen los iconos que no usa ninguna otra categoría.</Text>
+      <Tarjeta titulo={t('Icono')} icono="apps-outline">
+        <Text style={texto.secundario}>{t('Solo aparecen los iconos que no usa ninguna otra categoría.')}</Text>
         <View style={estilos.rejilla}>
           {libres.map((opcion) => {
             // ¿Es el elegido?
@@ -155,7 +157,7 @@ export default function FormularioCategoria() {
                 key={opcion} // Clave única.
                 onPress={() => setIcono(opcion)} // Elegirlo.
                 accessibilityRole="button" // Botón.
-                accessibilityLabel={`Icono ${opcion.replace('mi:', '')}`} // Texto leído.
+                accessibilityLabel={t('Icono {0}', opcion.replace('mi:', ''))} // Texto leído.
                 accessibilityState={{ selected: elegido }} // ¿Elegido?
                 style={({ pressed }) => [
                   estilos.opcionIcono, // Base.
@@ -171,7 +173,7 @@ export default function FormularioCategoria() {
       </Tarjeta>
 
       {/* Colores. */}
-      <Tarjeta titulo="Color" icono="color-palette-outline">
+      <Tarjeta titulo={t('Color')} icono="color-palette-outline">
         <View style={estilos.rejilla}>
           {COLORES_CATEGORIA.map((opcion) => {
             // ¿Es el elegido?
@@ -182,7 +184,7 @@ export default function FormularioCategoria() {
                 key={opcion} // Clave única.
                 onPress={() => setColor(opcion)} // Elegirlo.
                 accessibilityRole="button" // Botón.
-                accessibilityLabel={`Color ${opcion}`} // Texto leído.
+                accessibilityLabel={t('Color {0}', opcion)} // Texto leído.
                 accessibilityState={{ selected: elegido }} // ¿Elegido?
                 style={[estilos.opcionColor, { backgroundColor: opcion }, elegido && { borderColor: colores.texto }]} // Estilo.
               >
@@ -194,8 +196,8 @@ export default function FormularioCategoria() {
       </Tarjeta>
 
       {/* Guardar y borrar. */}
-      <Boton titulo={existente ? 'Guardar cambios' : 'Crear categoría'} icono="checkmark" deshabilitado={!valido} onPress={guardar} />
-      {existente ? <Boton titulo="Borrar categoría" icono="trash-outline" variante="peligro" onPress={borrar} /> : null}
+      <Boton titulo={existente ? t('Guardar cambios') : t('Crear categoría')} icono="checkmark" deshabilitado={!valido} onPress={guardar} />
+      {existente ? <Boton titulo={t('Borrar categoría')} icono="trash-outline" variante="peligro" onPress={borrar} /> : null}
     </Pantalla>
   );
 }

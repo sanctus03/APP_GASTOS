@@ -29,13 +29,20 @@ describe('migrarDatos', () => {
   it('añade las categorías propias a los datos de la versión 2', () => {
     // Datos de la versión 2.
     const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro' };
-    // Se conserva todo y se añade la lista vacía.
-    expect(migrarDatos(datos, 2)).toEqual({ ...datos, categoriasPropias: [] });
+    // Se conserva todo y se añade la lista vacía (y el idioma, que llega en la versión 4).
+    expect(migrarDatos(datos, 2)).toEqual({ ...datos, categoriasPropias: [], idioma: 'es' });
+  });
+  // De la versión 3 a la 4 se añade el idioma (se conserva si ya era válido).
+  it('añade el idioma a los datos de la versión 3', () => {
+    // Datos de la versión 3 sin idioma.
+    expect(migrarDatos({ categoriasPropias: [] }, 3)).toEqual({ categoriasPropias: [], idioma: 'es' });
+    // Con un idioma válido se respeta.
+    expect(migrarDatos({ idioma: 'en' }, 3)).toEqual({ idioma: 'en' });
   });
   // Los datos que ya están en la versión actual no se tocan.
   it('no cambia los datos de la versión actual', () => {
     // Datos de la versión actual.
-    const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro', categoriasPropias: [] };
+    const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro', categoriasPropias: [], idioma: 'en' };
     // Se devuelven iguales.
     expect(migrarDatos(datos, VERSION_DATOS)).toEqual(datos);
   });

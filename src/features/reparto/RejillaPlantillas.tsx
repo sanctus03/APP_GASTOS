@@ -19,6 +19,8 @@ import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 import { colorGrupo, colorSeccion } from './aspecto';
 // Plantillas.
 import { PLANTILLAS_REPARTO, type PlantillaReparto, type Reparto } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades de la tarjeta.
 interface Props {
@@ -92,7 +94,7 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
           onPress={onPersonalizar} // Abre o cierra el editor.
           accessibilityRole="button" // Es un botón.
           accessibilityState={{ selected: personalizadaElegida, expanded: personalizando }} // ¿Elegida? ¿Abierta?
-          accessibilityLabel="Personalizada: elige tú los porcentajes" // Descripción.
+          accessibilityLabel={t('Personalizada: elige tú los porcentajes')} // Descripción.
           style={({ pressed }) => [estilos.plantilla, estilos.personalizada, personalizadaElegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
         >
           {/* Fila del icono y la flecha de desplegar. */}
@@ -101,17 +103,17 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
             <Icono nombre={personalizando ? 'chevron-up' : 'chevron-down'} color={colores.primario} tamano={18} />
           </View>
           {/* Nombre. */}
-          <Text style={[texto.normal, estilos.nombre]}>Personalizada</Text>
+          <Text style={[texto.normal, estilos.nombre]}>{t('Personalizada')}</Text>
           {/* Barra con las secciones del reparto guardado (si es personalizado). */}
           {!esRapida ? (
             <BarraSegmentada alto={6} segmentos={reparto.map((sec) => ({ valor: sec.porcentaje, color: colorSeccion(sec, colores) }))} />
           ) : null}
           {/* Explicación. */}
-          <Text style={texto.secundario}>{personalizando ? 'Ajusta los porcentajes debajo' : 'Elige tú los porcentajes y añade secciones propias'}</Text>
+          <Text style={texto.secundario}>{personalizando ? t('Ajusta los porcentajes debajo') : t('Elige tú los porcentajes y añade secciones propias')}</Text>
         </Pressable>
       </View>
       {/* Leyenda de los colores. */}
-      <Text style={texto.secundario}>Gasto / Ahorro / Inversión, en %.</Text>
+      <Text style={texto.secundario}>{t('Gasto / Ahorro / Inversión, en %.')}</Text>
     </>
   );
 }

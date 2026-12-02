@@ -11,9 +11,11 @@
 // =============================================================================
 
 // Funciones de fechas.
-import { capitalizar, mesActual, mesDeFecha, nombreMes, partesMes, sumarMeses } from '@/compartido/fechas';
+import { capitalizar, mesActual, mesDeFecha, nombreMes, partesMes, sumarMeses, mesEnFrase } from '@/compartido/fechas';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Un rango de meses (los dos incluidos): desde '2026-10' hasta '2026-12'.
 export interface RangoMeses {
@@ -95,11 +97,11 @@ export function nombrePeriodo(periodo: RangoMeses): string {
 // Texto del periodo dentro de una frase: 'en diciembre', 'de octubre a diciembre'.
 export function periodoEnFrase(periodo: RangoMeses): string {
   // Nombre del mes en minúscula y sin año ('Diciembre 2026' → 'diciembre').
-  const soloMes = (mes: string) => nombreMes(mes).split(' ')[0].toLowerCase();
+  const soloMes = (mes: string) => mesEnFrase(nombreMes(mes).split(' ')[0]);
   // Un mes: "en diciembre".
-  if (esUnMes(periodo)) return `en ${soloMes(periodo.desde)}`;
+  if (esUnMes(periodo)) return t('en {0}', soloMes(periodo.desde));
   // Varios: "de octubre a diciembre".
-  return `de ${soloMes(periodo.desde)} a ${soloMes(periodo.hasta)}`;
+  return t('de {0} a {1}', soloMes(periodo.desde), soloMes(periodo.hasta));
 }
 
 // Atajos de rangos que se ofrecen en la rueda (los meses se calculan desde hoy).
@@ -116,11 +118,11 @@ export function atajosDeRango(hoy: Date = new Date()): AtajoRango[] {
   const anio = partesMes(actual).anio;
   // Lista de atajos.
   return [
-    { nombre: 'Últimos 3 meses', rango: { desde: sumarMeses(actual, -2), hasta: actual } }, // 3 meses contando este.
-    { nombre: 'Últimos 6 meses', rango: { desde: sumarMeses(actual, -5), hasta: actual } }, // 6 meses.
-    { nombre: 'Últimos 12 meses', rango: { desde: sumarMeses(actual, -11), hasta: actual } }, // 12 meses.
-    { nombre: `Año ${anio}`, rango: { desde: `${anio}-01`, hasta: `${anio}-12` } }, // Este año entero.
-    { nombre: `Año ${anio - 1}`, rango: { desde: `${anio - 1}-01`, hasta: `${anio - 1}-12` } }, // El año pasado.
+    { nombre: t('Últimos 3 meses'), rango: { desde: sumarMeses(actual, -2), hasta: actual } }, // 3 meses contando este.
+    { nombre: t('Últimos 6 meses'), rango: { desde: sumarMeses(actual, -5), hasta: actual } }, // 6 meses.
+    { nombre: t('Últimos 12 meses'), rango: { desde: sumarMeses(actual, -11), hasta: actual } }, // 12 meses.
+    { nombre: t('Año {0}', anio), rango: { desde: `${anio}-01`, hasta: `${anio}-12` } }, // Este año entero.
+    { nombre: t('Año {0}', anio - 1), rango: { desde: `${anio - 1}-01`, hasta: `${anio - 1}-12` } }, // El año pasado.
   ];
 }
 

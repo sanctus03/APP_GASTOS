@@ -39,6 +39,8 @@ import { useNuevaCategoria } from '@/features/categorias/useNuevaCategoria';
 import { categoriaPorDefecto, categoriasDeTipo } from './categorias';
 // Tipos.
 import type { TipoMovimiento } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Componente del formulario.
 export default function FormularioMovimiento() {
@@ -86,7 +88,7 @@ export default function FormularioMovimiento() {
   // Convertimos el importe escrito en número.
   const importeNumero = parsearImporte(importe);
   // Error del importe: tiene que ser un número mayor que 0.
-  const errorImporte = importeNumero === null || importeNumero <= 0 ? 'Escribe un importe mayor que 0, por ejemplo 12,50' : null;
+  const errorImporte = importeNumero === null || importeNumero <= 0 ? t('Escribe un importe mayor que 0, por ejemplo 12,50') : null;
 
   // Cambia el tipo y, si la categoría actual no es de ese tipo, pone la de por defecto.
   function cambiarTipo(nuevoTipo: TipoMovimiento) {
@@ -127,7 +129,7 @@ export default function FormularioMovimiento() {
     // Solo se puede eliminar algo que existe.
     if (!existente) return;
     // Pedimos confirmación.
-    const aceptado = await confirmar('Eliminar movimiento', '¿Seguro que quieres eliminarlo? Si tenía cuenta, su saldo se corregirá.');
+    const aceptado = await confirmar(t('Eliminar movimiento'), t('¿Seguro que quieres eliminarlo? Si tenía cuenta, su saldo se corregirá.'));
     // Si cancela, no hacemos nada.
     if (!aceptado) return;
     // Eliminamos el movimiento.
@@ -137,7 +139,7 @@ export default function FormularioMovimiento() {
   }
 
   // Título de la ventana según el caso.
-  const titulo = existente ? 'Editar movimiento' : tipo === 'gasto' ? 'Nuevo gasto' : 'Nuevo ingreso';
+  const titulo = existente ? t('Editar movimiento') : tipo === 'gasto' ? t('Nuevo gasto') : t('Nuevo ingreso');
 
   // Dibujamos el formulario.
   return (
@@ -153,9 +155,7 @@ export default function FormularioMovimiento() {
           <Icono nombre="repeat" color={colores.primario} />
           {/* Texto explicativo. */}
           <Text style={[texto.secundario, estilos.flexible]}>
-            {existente.tipo === 'ingreso' ? 'Cobro' : 'Pago'} de «{recurrente?.nombre ?? existente.nota}» de este mes. Si el
-            importe real fue distinto, corrígelo aquí. Si lo eliminas, volverá a contar como previsto.
-          </Text>
+            {existente.tipo === 'ingreso' ? t('Cobro') : t('Pago')}{' '}{t('de «')}{recurrente?.nombre ?? existente.nota}{t('» de este mes. Si el importe real fue distinto, corrígelo aquí. Si lo eliminas, volverá a contar como previsto.')}</Text>
         </View>
       ) : null}
       {/* Aviso si el movimiento viene del extracto del banco. */}
@@ -166,8 +166,7 @@ export default function FormularioMovimiento() {
           <Icono nombre="document-text-outline" color={colores.primario} />
           {/* Texto explicativo. */}
           <Text style={[texto.secundario, estilos.flexible]}>
-            Importado del extracto del banco. Cambiarlo o eliminarlo no modifica el saldo de la cuenta (el banco ya lo incluye).
-          </Text>
+            {t('Importado del extracto del banco. Cambiarlo o eliminarlo no modifica el saldo de la cuenta (el banco ya lo incluye).')}</Text>
         </View>
       ) : null}
       {/* Tarjeta con los campos. */}
@@ -175,10 +174,10 @@ export default function FormularioMovimiento() {
         {/* Selector de tipo (no se muestra si viene de un ingreso/gasto fijo). */}
         {!existente?.recurrenteId ? (
           <SelectorOpciones<TipoMovimiento>
-            etiqueta="Tipo"
+            etiqueta={t('Tipo')}
             opciones={[
-              { valor: 'gasto', etiqueta: 'Gasto', icono: 'arrow-down-circle', color: colores.gasto }, // Gasto.
-              { valor: 'ingreso', etiqueta: 'Ingreso', icono: 'arrow-up-circle', color: colores.ingreso }, // Ingreso.
+              { valor: 'gasto', etiqueta: t('Gasto'), icono: 'arrow-down-circle', color: colores.gasto }, // Gasto.
+              { valor: 'ingreso', etiqueta: t('Ingreso'), icono: 'arrow-up-circle', color: colores.ingreso }, // Ingreso.
             ]}
             valor={tipo}
             onCambiar={cambiarTipo}
@@ -186,7 +185,7 @@ export default function FormularioMovimiento() {
         ) : null}
         {/* Campo del importe. */}
         <CampoTexto
-          etiqueta="Importe"
+          etiqueta={t('Importe')}
           valor={importe}
           onCambiar={setImporte}
           placeholder="0,00"
@@ -196,32 +195,32 @@ export default function FormularioMovimiento() {
         />
         {/* Selector de categoría con las categorías del tipo elegido. */}
         <SelectorOpciones
-          etiqueta="Categoría"
+          etiqueta={t('Categoría')}
           opciones={categoriasDeTipo(tipo).map((c) => ({ valor: c.id, etiqueta: c.nombre, icono: c.icono, color: c.color }))}
           valor={categoriaId}
           onCambiar={setCategoriaId}
         />
         {/* Crear una categoría propia (se elige sola al volver). */}
-        <Boton titulo="Nueva categoría" icono="add" variante="texto" compacto onPress={nuevaCategoria} />
+        <Boton titulo={t('Nueva categoría')} icono="add" variante="texto" compacto onPress={nuevaCategoria} />
         {/* Selector de cuenta: "Ninguna" más una opción por cuenta. */}
         <SelectorOpciones<string | null>
-          etiqueta={tipo === 'gasto' ? '¿Con qué cuenta pagaste?' : '¿En qué cuenta lo recibiste?'}
+          etiqueta={tipo === 'gasto' ? t('¿Con qué cuenta pagaste?') : t('¿En qué cuenta lo recibiste?')}
           opciones={[
-            { valor: null, etiqueta: 'Ninguna', icono: 'remove-circle-outline' }, // Sin cuenta.
+            { valor: null, etiqueta: t('Ninguna'), icono: 'remove-circle-outline' }, // Sin cuenta.
             ...cuentas.map((c) => ({ valor: c.id, etiqueta: c.nombre, icono: 'card' as const, color: c.color })), // Cuentas.
           ]}
           valor={cuentaId}
           onCambiar={setCuentaId}
         />
         {/* Selector de fecha. */}
-        <SelectorFecha etiqueta="Fecha" fecha={fecha} onCambiar={setFecha} />
+        <SelectorFecha etiqueta={t('Fecha')} fecha={fecha} onCambiar={setFecha} />
         {/* Campo de nota. */}
-        <CampoTexto etiqueta="Nota (opcional)" valor={nota} onCambiar={setNota} placeholder="Ej.: Cena con amigos" />
+        <CampoTexto etiqueta={t('Nota (opcional)')} valor={nota} onCambiar={setNota} placeholder={t('Ej.: Cena con amigos')} />
       </Tarjeta>
       {/* Botón de guardar. */}
-      <Boton titulo="Guardar" icono="checkmark" onPress={guardar} />
+      <Boton titulo={t('Guardar')} icono="checkmark" onPress={guardar} />
       {/* Botón de eliminar si estamos editando. */}
-      {existente ? <Boton titulo="Eliminar movimiento" icono="trash-outline" variante="peligro" onPress={eliminar} /> : null}
+      {existente ? <Boton titulo={t('Eliminar movimiento')} icono="trash-outline" variante="peligro" onPress={eliminar} /> : null}
     </Pantalla>
   );
 }

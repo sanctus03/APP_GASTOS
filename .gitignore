@@ -30,8 +30,19 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# local env files (nunca se suben contraseñas ni claves)
+.env
+.env.*
+!.env.example
+
+# Datos personales: copias de seguridad de la app y extractos del banco.
+# Aunque estén en la carpeta del proyecto, git no los subirá nunca a GitHub.
+cuentas-claras-copia-*.json
+auric-copia-*.json
+*.pdf
+*.csv
+*.xlsx
+*.ofx
 
 # typescript
 *.tsbuildinfo

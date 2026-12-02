@@ -29,6 +29,8 @@ import { redondear } from '@/compartido/formato';
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Tipo Cuenta.
 import { infoFrecuencia, type Cuenta, type FrecuenciaIntereses } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Categoría en la que se apuntan los intereses.
 export const CATEGORIA_INTERESES = 'rendimientos';
@@ -184,7 +186,7 @@ export function crearMovimientoIntereses(cuenta: Cuenta, pago: PagoIntereses, id
     fecha: pago.ultimaFecha, // Último día calculado.
     categoriaId: CATEGORIA_INTERESES, // Categoría "Intereses y dividendos".
     cuentaId: cuenta.id, // Cuenta que los genera.
-    nota: `Intereses de ${cuenta.nombre}`, // Descripción.
+    nota: t('Intereses de {0}', cuenta.nombre), // Descripción.
     recurrenteId: null, // No es un ingreso mensual fijo.
     automatico: 'intereses', // Marca para poder actualizarlo día a día.
   };

@@ -37,6 +37,8 @@ import type { TipoMovimiento } from '@/features/movimientos/tipos';
 import { movimientosDeRecurrente, totalRecurrentesDelMes } from './calculos';
 // Tipos del plan mensual.
 import type { Recurrente } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Abre el formulario de un ingreso mensual o gasto fijo ('nuevo' o su id).
 function abrirRecurrente(id: string, tipo: TipoMovimiento) {
@@ -81,7 +83,7 @@ export default function PantallaPlanMensual() {
     // Nombre de la cuenta asociada, si la hay.
     const cuenta = cuentas.find((c) => c.id === recurrente.cuentaId)?.nombre;
     // Texto del estado: "Cobrado"/"Pagado" o "Previsto".
-    const estado = marcado ? (recurrente.tipo === 'ingreso' ? 'Cobrado' : 'Pagado') : 'Previsto';
+    const estado = marcado ? (recurrente.tipo === 'ingreso' ? t('Cobrado') : t('Pagado')) : t('Previsto');
     // Devolvemos la fila.
     return (
       <FilaLista
@@ -89,7 +91,7 @@ export default function PantallaPlanMensual() {
         icono={categoria.icono} // Icono de la categoría.
         colorIcono={categoria.color} // Color de la categoría.
         titulo={recurrente.nombre} // Nombre.
-        subtitulo={[`Día ${recurrente.diaDelMes}`, estado, cuenta].filter(Boolean).join(' · ')} // Detalles.
+        subtitulo={[t('Día {0}', recurrente.diaDelMes), estado, cuenta].filter(Boolean).join(' · ')} // Detalles.
         valor={dinero(importe)} // Importe.
         colorValor={recurrente.tipo === 'ingreso' ? colores.ingreso : colores.gasto} // Verde o rojo.
         onPress={() => abrirRecurrente(recurrente.id, recurrente.tipo)} // Editar.
@@ -100,7 +102,7 @@ export default function PantallaPlanMensual() {
             hitSlop={8} // Zona táctil ampliada.
             accessibilityRole="checkbox" // Es una casilla.
             accessibilityState={{ checked: marcado }} // Marcada o no.
-            accessibilityLabel={`Marcar ${recurrente.nombre} como ${recurrente.tipo === 'ingreso' ? 'cobrado' : 'pagado'}`}
+            accessibilityLabel={t('Marcar {0} como {1}', recurrente.nombre, recurrente.tipo === 'ingreso' ? t('cobrado') : t('pagado'))}
             style={[estilos.casilla, marcado && estilos.casillaMarcada]} // Estilo.
           >
             {/* Icono de marca si está marcado. */}
@@ -118,56 +120,51 @@ export default function PantallaPlanMensual() {
       <SelectorPeriodo soloMes />
       {/* Explicación breve. */}
       <Text style={texto.secundario}>
-        Configura lo que se repite cada mes. Marca la casilla cuando lo cobres o lo pagues: se apuntará como movimiento
-        y se actualizará el saldo de la cuenta. Mientras no lo marques, se usa el importe previsto.
-      </Text>
+        {t('Configura lo que se repite cada mes. Marca la casilla cuando lo cobres o lo pagues: se apuntará como movimiento y se actualizará el saldo de la cuenta. Mientras no lo marques, se usa el importe previsto.')}</Text>
 
       {/* Tarjeta de ingresos mensuales. */}
-      <Tarjeta titulo="Ingresos mensuales" derecha={<Text style={[estilos.total, { color: colores.ingreso }]}>{dinero(totalIngresos)}</Text>}>
+      <Tarjeta titulo={t('Ingresos mensuales')} derecha={<Text style={[estilos.total, { color: colores.ingreso }]}>{dinero(totalIngresos)}</Text>}>
         {/* Lista o mensaje si está vacía. */}
         {ingresos.length > 0 ? (
           ingresos.map(fila)
         ) : (
-          <Text style={texto.secundario}>Añade tu sueldo y cualquier otro ingreso que recibas cada mes.</Text>
+          <Text style={texto.secundario}>{t('Añade tu sueldo y cualquier otro ingreso que recibas cada mes.')}</Text>
         )}
         {/* Botón para añadir. */}
-        <Boton titulo="Añadir ingreso mensual" icono="add" variante="secundario" onPress={() => abrirRecurrente('nuevo', 'ingreso')} />
+        <Boton titulo={t('Añadir ingreso mensual')} icono="add" variante="secundario" onPress={() => abrirRecurrente('nuevo', 'ingreso')} />
       </Tarjeta>
 
       {/* Tarjeta de gastos fijos. */}
-      <Tarjeta titulo="Gastos fijos" derecha={<Text style={[estilos.total, { color: colores.gasto }]}>{dinero(totalFijos)}</Text>}>
+      <Tarjeta titulo={t('Gastos fijos')} derecha={<Text style={[estilos.total, { color: colores.gasto }]}>{dinero(totalFijos)}</Text>}>
         {/* Lista o mensaje si está vacía. */}
         {fijos.length > 0 ? (
           fijos.map(fila)
         ) : (
           <Text style={texto.secundario}>
-            Añade lo que pagas todos los meses: alquiler o hipoteca, luz, agua, internet, seguros, suscripciones...
-          </Text>
+            {t('Añade lo que pagas todos los meses: alquiler o hipoteca, luz, agua, internet, seguros, suscripciones...')}</Text>
         )}
         {/* Botón para añadir. */}
-        <Boton titulo="Añadir gasto fijo" icono="add" variante="secundario" onPress={() => abrirRecurrente('nuevo', 'gasto')} />
+        <Boton titulo={t('Añadir gasto fijo')} icono="add" variante="secundario" onPress={() => abrirRecurrente('nuevo', 'gasto')} />
       </Tarjeta>
 
       {/* Tarjeta de resumen: lo que queda libre tras los fijos. */}
-      <Tarjeta titulo="Lo que te queda cada mes">
+      <Tarjeta titulo={t('Lo que te queda cada mes')}>
         {/* Ingresos. */}
-        <FilaDato etiqueta="Ingresos mensuales" valor={dinero(totalIngresos)} color={colores.ingreso} />
+        <FilaDato etiqueta={t('Ingresos mensuales')} valor={dinero(totalIngresos)} color={colores.ingreso} />
         {/* Fijos. */}
-        <FilaDato etiqueta="Gastos fijos" valor={`−${dinero(totalFijos)}`} color={colores.gasto} />
+        <FilaDato etiqueta={t('Gastos fijos')} valor={`−${dinero(totalFijos)}`} color={colores.gasto} />
         {/* Línea separadora. */}
         <View style={estilos.separador} />
         {/* Diferencia. */}
         <FilaDato
-          etiqueta="Libre tras gastos fijos"
+          etiqueta={t('Libre tras gastos fijos')}
           valor={dinero(totalIngresos - totalFijos)}
           color={totalIngresos - totalFijos < 0 ? colores.gasto : colores.texto}
           destacado
         />
         {/* Explicación de qué pasa con ese dinero. */}
         <Text style={texto.secundario}>
-          Con este dinero se cubren tus gastos del día a día, tu ahorro y tu inversión. Mira la pestaña Resumen para ver
-          cuánto puedes gastar.
-        </Text>
+          {t('Con este dinero se cubren tus gastos del día a día, tu ahorro y tu inversión. Mira la pestaña Resumen para ver cuánto puedes gastar.')}</Text>
       </Tarjeta>
     </Pantalla>
   );

@@ -32,6 +32,8 @@ import { useMoneda } from '@/datos/useMoneda';
 import { interesesMensualesEstimados } from './intereses';
 // Tipo de cuenta.
 import { FRECUENCIAS_INTERESES, type FrecuenciaIntereses, type TipoCuenta } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades: los valores de los campos (como texto) y las funciones para cambiarlos.
 interface Props {
@@ -73,21 +75,21 @@ export function CamposRendimiento(props: Props) {
   // Campo de aportación mensual, común a las dos secciones.
   const campoAportacion = (
     <CampoTexto
-      etiqueta="Aportación mensual (opcional)"
+      etiqueta={t('Aportación mensual (opcional)')}
       valor={props.aportacion}
       onCambiar={props.onAportacion}
       placeholder="0,00"
       teclado="decimal-pad"
       sufijo={simboloMoneda(moneda)}
       error={props.errorAportacion}
-      ayuda="Dinero que añades a esta cuenta cada mes. Solo se usa para la previsión."
+      ayuda={t('Dinero que añades a esta cuenta cada mes. Solo se usa para la previsión.')}
     />
   );
   // Interruptor del IRPF, común a las dos secciones.
   const interruptorIrpf = (
     <Interruptor
-      titulo="Descontar IRPF"
-      descripcion="La previsión restará el impuesto que pagarías por lo ganado (19 % hasta 6.000 €, luego por tramos)."
+      titulo={t('Descontar IRPF')}
+      descripcion={t('La previsión restará el impuesto que pagarías por lo ganado (19 % hasta 6.000 €, luego por tramos).')}
       valor={props.irpf}
       onCambiar={props.onIrpf}
     />
@@ -97,22 +99,20 @@ export function CamposRendimiento(props: Props) {
   if (props.tipo === 'inversion') {
     // Dibujamos la sección de inversión.
     return (
-      <Tarjeta titulo="Previsión de la inversión">
+      <Tarjeta titulo={t('Previsión de la inversión')}>
         {/* Explicación. */}
         <Text style={texto.secundario}>
-          Con estos datos verás cuánto podría valer esta inversión dentro de 3, 6 y 12 meses. No cambian el saldo: el
-          valor real lo actualizas tú cuando quieras.
-        </Text>
+          {t('Con estos datos verás cuánto podría valer esta inversión dentro de 3, 6 y 12 meses. No cambian el saldo: el valor real lo actualizas tú cuando quieras.')}</Text>
         {/* Rentabilidad anual esperada. */}
         <CampoTexto
-          etiqueta="Rentabilidad anual esperada"
+          etiqueta={t('Rentabilidad anual esperada')}
           valor={props.rentabilidad}
           onCambiar={props.onRentabilidad}
           placeholder="5"
           teclado="decimal-pad"
           sufijo="%"
           error={props.errorRentabilidad}
-          ayuda="Lo que esperas que crezca al año de media. No está garantizada: es solo para la previsión."
+          ayuda={t('Lo que esperas que crezca al año de media. No está garantizada: es solo para la previsión.')}
         />
         {/* Aportación mensual. */}
         {campoAportacion}
@@ -132,11 +132,11 @@ export function CamposRendimiento(props: Props) {
 
   // Cuentas corriente, de ahorro u otras: cuenta remunerada.
   return (
-    <Tarjeta titulo="Cuenta remunerada">
+    <Tarjeta titulo={t('Cuenta remunerada')}>
       {/* Interruptor sí/no con su explicación. */}
       <Interruptor
-        titulo="Esta cuenta da intereses"
-        descripcion="Los intereses se suman al saldo solos, el día en que los paga tu banco."
+        titulo={t('Esta cuenta da intereses')}
+        descripcion={t('Los intereses se suman al saldo solos, el día en que los paga tu banco.')}
         valor={props.remunerada}
         onCambiar={props.onRemunerada}
       />
@@ -152,11 +152,11 @@ export function CamposRendimiento(props: Props) {
             teclado="decimal-pad"
             sufijo="%"
             error={props.errorTae}
-            ayuda="La Tasa Anual Equivalente que indica tu banco."
+            ayuda={t('La Tasa Anual Equivalente que indica tu banco.')}
           />
           {/* Cada cuánto paga el banco los intereses. */}
           <SelectorOpciones<FrecuenciaIntereses>
-            etiqueta="¿Cada cuánto te paga los intereses el banco?"
+            etiqueta={t('¿Cada cuánto te paga los intereses el banco?')}
             opciones={FRECUENCIAS_INTERESES.map((f) => ({ valor: f.valor, etiqueta: f.etiqueta }))}
             valor={props.frecuencia}
             onCambiar={props.onFrecuencia}
@@ -164,20 +164,19 @@ export function CamposRendimiento(props: Props) {
           {/* Explicación de la frecuencia elegida. */}
           <Text style={texto.secundario}>
             {props.frecuencia === 'diaria'
-              ? 'Cada día se suman al saldo los intereses del día anterior (como Revolut o Trade Republic).'
+              ? t('Cada día se suman al saldo los intereses del día anterior (como Revolut o Trade Republic).')
               : props.frecuencia === 'mensual'
-                ? 'Los intereses se van acumulando y se suman al saldo el último día de cada mes.'
+                ? t('Los intereses se van acumulando y se suman al saldo el último día de cada mes.')
                 : props.frecuencia === 'trimestral'
-                  ? 'Se suman al saldo el último día de marzo, junio, septiembre y diciembre.'
+                  ? t('Se suman al saldo el último día de marzo, junio, septiembre y diciembre.')
                   : props.frecuencia === 'semestral'
-                    ? 'Se suman al saldo el último día de junio y de diciembre.'
-                    : 'Se suman al saldo el 31 de diciembre.'}
+                    ? t('Se suman al saldo el último día de junio y de diciembre.')
+                    : t('Se suman al saldo el 31 de diciembre.')}
           </Text>
           {/* Estimación de lo que se gana con el saldo actual. */}
           {alMes > 0 ? (
             <Text style={[texto.normal, estilos.estimacion]}>
-              Con este saldo ganarás unos {dinero(alMes)} al mes ({dinero(props.saldo * ((taeNumero as number) / 100))} al año).
-            </Text>
+              {t('Con este saldo ganarás unos')}{' '}{dinero(alMes)}{' '}{t('al mes (')}{dinero(props.saldo * ((taeNumero as number) / 100))}{' '}{t('al año).')}</Text>
           ) : null}
           {/* Aportación mensual. */}
           {campoAportacion}

@@ -6,10 +6,14 @@
 //   - Un MES se escribe 'AAAA-MM'      → por ejemplo '2026-12'
 //   - Una FECHA se escribe 'AAAA-MM-DD' → por ejemplo '2026-12-01'
 // Estos textos además se ordenan bien alfabéticamente ('2026-01' < '2026-12').
+// Los nombres de meses y días salen en el idioma elegido (español o inglés).
 // =============================================================================
 
+// Idioma actual de la app.
+import { idiomaDeLaApp } from './idioma/traducir';
+
 // Nombres de los meses en español; la posición 0 es enero y la 11 diciembre.
-export const NOMBRES_MES = [
+const NOMBRES_MES_ES = [
   'enero', // Mes 1.
   'febrero', // Mes 2.
   'marzo', // Mes 3.
@@ -24,8 +28,29 @@ export const NOMBRES_MES = [
   'diciembre', // Mes 12.
 ];
 
+// Nombres de los meses en inglés (en inglés siempre van con mayúscula).
+const NOMBRES_MES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 // Nombres de los días de la semana; JavaScript empieza a contar por el domingo (0).
-const NOMBRES_DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const NOMBRES_DIA_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+// Los mismos en inglés.
+const NOMBRES_DIA_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// ¿Está la app en inglés?
+const enIngles = () => idiomaDeLaApp() === 'en';
+
+// Nombres de los meses en el idioma actual (posición 0 = enero).
+export function nombresMes(): string[] {
+  // Lista del idioma elegido.
+  return enIngles() ? NOMBRES_MES_EN : NOMBRES_MES_ES;
+}
+
+// Pone un nombre de mes "dentro de una frase": en español va en minúscula
+// ("Balance de diciembre"); en inglés se queda con mayúscula ("December balance").
+export function mesEnFrase(texto: string): string {
+  // Solo en español se pasa a minúscula.
+  return enIngles() ? texto : texto.toLowerCase();
+}
 
 // Añade un cero delante de los números de una cifra: 5 → '05', 12 → '12'.
 function dosCifras(numero: number): string {
@@ -126,17 +151,19 @@ export function nombreMes(mes: string): string {
   // Obtenemos año y mes como números.
   const partes = partesMes(mes);
   // Buscamos el nombre (la lista empieza en 0) y lo ponemos con mayúscula.
-  return `${capitalizar(NOMBRES_MES[partes.mes - 1])} ${partes.anio}`;
+  return `${capitalizar(nombresMes()[partes.mes - 1])} ${partes.anio}`;
 }
 
-// Fecha legible para listas: '2026-12-01' → 'Martes, 1 de diciembre'.
+// Fecha legible para listas: '2026-12-01' → 'Martes, 1 de diciembre' (en inglés, 'Tuesday, 1 December').
 export function fechaLegible(fechaTexto: string): string {
   // Convertimos a Date para saber qué día de la semana es.
   const fecha = aDate(fechaTexto);
+  // En inglés: día de la semana, número y mes.
+  if (enIngles()) return `${NOMBRES_DIA_EN[fecha.getDay()]}, ${fecha.getDate()} ${NOMBRES_MES_EN[fecha.getMonth()]}`;
   // Nombre del día de la semana.
-  const diaSemana = NOMBRES_DIA[fecha.getDay()];
+  const diaSemana = NOMBRES_DIA_ES[fecha.getDay()];
   // Nombre del mes.
-  const mes = NOMBRES_MES[fecha.getMonth()];
+  const mes = NOMBRES_MES_ES[fecha.getMonth()];
   // Juntamos todo con la primera letra en mayúscula.
   return capitalizar(`${diaSemana}, ${fecha.getDate()} de ${mes}`);
 }
@@ -145,8 +172,8 @@ export function fechaLegible(fechaTexto: string): string {
 export function fechaCorta(fechaTexto: string): string {
   // Convertimos a Date.
   const fecha = aDate(fechaTexto);
-  // Tres primeras letras del mes ('dic', 'ene', ...).
-  const mesCorto = NOMBRES_MES[fecha.getMonth()].slice(0, 3);
+  // Tres primeras letras del mes ('dic', 'ene', ... o 'Dec', 'Jan', ... en inglés).
+  const mesCorto = nombresMes()[fecha.getMonth()].slice(0, 3);
   // Devolvemos día, mes abreviado y año.
   return `${fecha.getDate()} ${mesCorto} ${fecha.getFullYear()}`;
 }

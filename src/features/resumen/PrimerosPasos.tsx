@@ -20,6 +20,8 @@ import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Componente PrimerosPasos.
 export function PrimerosPasos() {
@@ -34,10 +36,10 @@ export function PrimerosPasos() {
 
   // Lista de pasos: texto, si está hecho y a dónde lleva al tocarlo.
   const pasos: { texto: string; hecho: boolean; destino: Href }[] = [
-    { texto: 'Añade tus cuentas bancarias y tu efectivo', hecho: cuentas.length > 0, destino: '/' }, // Paso 1.
-    { texto: 'Añade tu sueldo y otros ingresos mensuales', hecho: recurrentes.some((r) => r.tipo === 'ingreso'), destino: '/plan' }, // Paso 2.
-    { texto: 'Añade tus gastos fijos (alquiler, luz...)', hecho: recurrentes.some((r) => r.tipo === 'gasto'), destino: '/plan' }, // Paso 3.
-    { texto: 'Elige tus porcentajes de gasto, ahorro e inversión', hecho: false, destino: '/configuracion' }, // Paso 4.
+    { texto: t('Añade tus cuentas bancarias y tu efectivo'), hecho: cuentas.length > 0, destino: '/' }, // Paso 1.
+    { texto: t('Añade tu sueldo y otros ingresos mensuales'), hecho: recurrentes.some((r) => r.tipo === 'ingreso'), destino: '/plan' }, // Paso 2.
+    { texto: t('Añade tus gastos fijos (alquiler, luz...)'), hecho: recurrentes.some((r) => r.tipo === 'gasto'), destino: '/plan' }, // Paso 3.
+    { texto: t('Elige tus porcentajes de gasto, ahorro e inversión'), hecho: false, destino: '/configuracion' }, // Paso 4.
   ];
 
   // Carga los datos de ejemplo tras pedir confirmación si ya hay datos.
@@ -45,18 +47,17 @@ export function PrimerosPasos() {
     // Si ya hay algo guardado, avisamos de que se sustituirá.
     const hayDatos = cuentas.length > 0 || recurrentes.length > 0;
     // Pedimos confirmación solo si hay datos.
-    const aceptado = !hayDatos || (await confirmar('Cargar datos de ejemplo', 'Se sustituirán tus datos actuales.', 'Cargar'));
+    const aceptado = !hayDatos || (await confirmar(t('Cargar datos de ejemplo'), t('Se sustituirán tus datos actuales.'), t('Cargar')));
     // Si acepta, cargamos el ejemplo.
     if (aceptado) cargarDatosEjemplo();
   }
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo="¡Bienvenido! Empieza en 4 pasos">
+    <Tarjeta titulo={t('¡Bienvenido! Empieza en 4 pasos')}>
       {/* Explicación. */}
       <Text style={texto.secundario}>
-        Con tus ingresos, tus gastos fijos y tu reparto, la app calculará cuánto puedes gastar cada mes.
-      </Text>
+        {t('Con tus ingresos, tus gastos fijos y tu reparto, la app calculará cuánto puedes gastar cada mes.')}</Text>
       {/* Lista de pasos. */}
       {pasos.map((paso, indice) => (
         // Cada paso es pulsable y lleva a su pantalla.
@@ -81,7 +82,7 @@ export function PrimerosPasos() {
         </Pressable>
       ))}
       {/* Botón para probar la app con datos de ejemplo. */}
-      <Boton titulo="Probar con datos de ejemplo" icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
+      <Boton titulo={t('Probar con datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
     </Tarjeta>
   );
 }

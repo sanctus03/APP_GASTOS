@@ -189,6 +189,9 @@ export function usarModoOscuro(apariencia: Apariencia, modoSistema: string | nul
 export function useTema(): Tema {
   // Modo elegido en Configuración.
   const apariencia = useAlmacen((estado) => estado.apariencia);
+  // Idioma elegido: no se usa aquí, pero así todas las pantallas (que usan useTema) se
+  // vuelven a dibujar con los textos traducidos en cuanto cambias el idioma.
+  useAlmacen((estado) => estado.idioma);
   // Modo del móvil (o del navegador): 'light', 'dark' o null.
   const modoSistema = useColorScheme();
   // Devolvemos el tema claro u oscuro.

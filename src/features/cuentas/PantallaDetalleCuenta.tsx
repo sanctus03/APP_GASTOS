@@ -49,6 +49,8 @@ import { esRemunerada, interesesDelMes, interesesMensualesEstimados, proximoAbon
 import { infoFrecuencia, infoTipoCuenta } from './tipos';
 // Últimas cifras del IBAN.
 import { finalIban, formatearIban } from './iban';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Número de movimientos recientes que se muestran.
 const MOVIMIENTOS_RECIENTES = 5;
@@ -82,12 +84,12 @@ export default function PantallaDetalleCuenta() {
     return (
       <Pantalla>
         {/* Título de la cabecera. */}
-        <Stack.Screen options={{ title: 'Cuenta' }} />
+        <Stack.Screen options={{ title: t('Cuenta') }} />
         {/* Mensaje. */}
         <Tarjeta>
-          <EstadoVacio icono="help-circle-outline" titulo="Esta cuenta ya no existe" mensaje="Puede que la hayas eliminado.">
+          <EstadoVacio icono="help-circle-outline" titulo={t('Esta cuenta ya no existe')} mensaje={t('Puede que la hayas eliminado.')}>
             {/* Botón para volver al inicio. */}
-            <Boton titulo="Volver al inicio" icono="home-outline" onPress={() => router.dismissTo('/')} />
+            <Boton titulo={t('Volver al inicio')} icono="home-outline" onPress={() => router.dismissTo('/')} />
           </EstadoVacio>
         </Tarjeta>
       </Pantalla>
@@ -123,7 +125,7 @@ export default function PantallaDetalleCuenta() {
             // Botón "Editar".
             <Pressable onPress={() => editarCuenta(cuenta.id)} hitSlop={10} accessibilityRole="button" style={estilos.botonCabecera}>
               {/* Texto del botón. */}
-              <Text style={estilos.textoBotonCabecera}>Editar</Text>
+              <Text style={estilos.textoBotonCabecera}>{t('Editar')}</Text>
             </Pressable>
           ),
         }}
@@ -152,34 +154,33 @@ export default function PantallaDetalleCuenta() {
           {cuenta.iban ? (
             <Pastilla
               icono="card" // Icono de tarjeta.
-              texto={ibanCompleto ? formatearIban(cuenta.iban) : `IBAN ···${finalIban(cuenta.iban)}`} // Texto.
+              texto={ibanCompleto ? formatearIban(cuenta.iban) : t('IBAN ···{0}', finalIban(cuenta.iban))} // Texto.
               accion={ibanCompleto ? 'eye-off' : 'eye'} // Ojo: ver u ocultar.
-              etiqueta={ibanCompleto ? 'Ocultar el IBAN' : 'Ver el IBAN completo'} // Texto para lectores de pantalla.
+              etiqueta={ibanCompleto ? t('Ocultar el IBAN') : t('Ver el IBAN completo')} // Texto para lectores de pantalla.
               onPress={() => setIbanCompleto((visto) => !visto)} // Cambia entre completo y corto.
             />
           ) : null}
-          {remunerada ? <Pastilla icono="sparkles" texto={`TAE ${importeATexto(cuenta.tae as number)} %`} /> : null}
+          {remunerada ? <Pastilla icono="sparkles" texto={t('TAE {0} %', importeATexto(cuenta.tae as number))} /> : null}
           {/* Cada cuánto se abonan los intereses. */}
-          {remunerada ? <Pastilla icono="time" texto={`Abono ${infoFrecuencia(cuenta.abonoIntereses).texto}`} /> : null}
+          {remunerada ? <Pastilla icono="time" texto={t('Abono {0}', infoFrecuencia(cuenta.abonoIntereses).texto)} /> : null}
           {/* Intereses de este mes (solo si ya se ha ganado algo). */}
-          {remunerada && interesesMes > 0 ? <Pastilla icono="trending-up" texto={`+${dinero(interesesMes)} este mes`} /> : null}
+          {remunerada && interesesMes > 0 ? <Pastilla icono="trending-up" texto={t('+{0} este mes', dinero(interesesMes))} /> : null}
           {/* Rentabilidad esperada de las cuentas de inversión. */}
           {cuenta.tipo === 'inversion' && cuenta.rentabilidadEsperada ? (
-            <Pastilla icono="trending-up" texto={`${importeATexto(cuenta.rentabilidadEsperada)} % al año (esperado)`} />
+            <Pastilla icono="trending-up" texto={t('{0} % al año (esperado)', importeATexto(cuenta.rentabilidadEsperada))} />
           ) : null}
           {/* Aportación mensual. */}
-          {cuenta.aportacionMensual ? <Pastilla icono="add-circle" texto={`${dinero(cuenta.aportacionMensual)} al mes`} /> : null}
+          {cuenta.aportacionMensual ? <Pastilla icono="add-circle" texto={t('{0} al mes', dinero(cuenta.aportacionMensual))} /> : null}
           {/* IRPF activado. */}
-          {tienePrevision(cuenta) && cuenta.irpf ? <Pastilla icono="receipt" texto="Con IRPF" /> : null}
+          {tienePrevision(cuenta) && cuenta.irpf ? <Pastilla icono="receipt" texto={t('Con IRPF')} /> : null}
         </View>
         {/* Explicación de los intereses según cada cuánto se abonan. */}
         {remunerada ? (
           <Text style={estilos.textoSuave}>
             {cuenta.abonoIntereses && cuenta.abonoIntereses !== 'diaria'
-              ? `Los intereses se acumulan y se suman al saldo ${infoFrecuencia(cuenta.abonoIntereses).texto}: el próximo abono es el ${fechaCorta(proximoAbono(hoyTexto(), cuenta.abonoIntereses))}${(cuenta.restoIntereses ?? 0) >= 0.01 ? ` y llevas ${dinero(cuenta.restoIntereses ?? 0)} acumulados` : ''}. `
-              : 'Los intereses se suman al saldo cada día. '}
-            Con el saldo actual, unos {dinero(alMes)} al mes
-            {cuenta.irpf ? ` (${dinero(alMesNeto)} tras el IRPF)` : ''}.
+              ? t('Los intereses se acumulan y se suman al saldo {0}: el próximo abono es el {1}{2}. ', infoFrecuencia(cuenta.abonoIntereses).texto, fechaCorta(proximoAbono(hoyTexto(), cuenta.abonoIntereses)), (cuenta.restoIntereses ?? 0) >= 0.01 ? t(' y llevas {0} acumulados', dinero(cuenta.restoIntereses ?? 0)) : '')
+              : t('Los intereses se suman al saldo cada día. ')}
+            {t('Con el saldo actual, unos')}{' '}{dinero(alMes)}{' '}{t('al mes')}{cuenta.irpf ? t(' ({0} tras el IRPF)', dinero(alMesNeto)) : ''}.
           </Text>
         ) : null}
       </View>
@@ -191,7 +192,7 @@ export default function PantallaDetalleCuenta() {
 
       {/* Ingresos y gastos fijos de esta cuenta (si los hay). */}
       {fijos.length > 0 ? (
-        <Tarjeta titulo="Ingresos y gastos fijos" icono="calendar-outline">
+        <Tarjeta titulo={t('Ingresos y gastos fijos')} icono="calendar-outline">
           {/* Una fila por cada uno. */}
           {fijos.map((fijo) => {
             // Categoría del ingreso o gasto fijo.
@@ -203,7 +204,7 @@ export default function PantallaDetalleCuenta() {
                 icono={categoria.icono} // Icono de la categoría.
                 colorIcono={categoria.color} // Color de la categoría.
                 titulo={fijo.nombre} // Nombre.
-                subtitulo={`Cada mes, día ${fijo.diaDelMes}`} // Cuándo.
+                subtitulo={t('Cada mes, día {0}', fijo.diaDelMes)} // Cuándo.
                 valor={`${fijo.tipo === 'gasto' ? '−' : '+'}${dinero(fijo.importe)}`} // Importe con signo.
                 colorValor={fijo.tipo === 'gasto' ? colores.gasto : colores.ingreso} // Rojo o verde.
               />
@@ -213,10 +214,10 @@ export default function PantallaDetalleCuenta() {
       ) : null}
 
       {/* Últimos movimientos. */}
-      <Tarjeta titulo="Últimos movimientos" icono="time-outline">
+      <Tarjeta titulo={t('Últimos movimientos')} icono="time-outline">
         {/* Si no hay, un mensaje; si hay, la lista. */}
         {recientes.length === 0 ? (
-          <Text style={texto.secundario}>Todavía no hay movimientos en esta cuenta.</Text>
+          <Text style={texto.secundario}>{t('Todavía no hay movimientos en esta cuenta.')}</Text>
         ) : (
           recientes.map((movimiento) => {
             // Categoría del movimiento.
@@ -242,13 +243,13 @@ export default function PantallaDetalleCuenta() {
 
       {/* Botón para importar el extracto del banco de esta cuenta. */}
       <Boton
-        titulo="Importar extracto (PDF)"
+        titulo={t('Importar extracto (PDF)')}
         icono="document-attach-outline"
         variante="secundario"
         onPress={() => router.push({ pathname: '/importar-extracto', params: { cuenta: cuenta.id } })}
       />
       {/* Botón para editar la cuenta. */}
-      <Boton titulo="Editar cuenta" icono="create-outline" variante="secundario" onPress={() => editarCuenta(cuenta.id)} />
+      <Boton titulo={t('Editar cuenta')} icono="create-outline" variante="secundario" onPress={() => editarCuenta(cuenta.id)} />
     </Pantalla>
   );
 }

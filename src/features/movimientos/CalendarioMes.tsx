@@ -25,6 +25,8 @@ import { useMoneda } from '@/datos/useMoneda';
 import { casillasCalendario, totalesPorDia } from './calculos';
 // Tipo Movimiento.
 import type { Movimiento } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades del calendario.
 interface Props {
@@ -80,7 +82,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
 
   // Dibujamos la tarjeta.
   return (
-    <Tarjeta titulo={`Calendario · ${nombreMes(mes)}`} icono="calendar-outline">
+    <Tarjeta titulo={t('Calendario · {0}', nombreMes(mes))} icono="calendar-outline">
       {/* Si el periodo tiene varios meses, píldoras para elegir cuál se ve. */}
       {mesesElegibles.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.meses}>
@@ -93,7 +95,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
                 key={opcion} // Clave única.
                 onPress={() => onCambiarMes?.(opcion)} // Ver ese mes.
                 accessibilityRole="button" // Botón.
-                accessibilityLabel={`Ver ${nombreMes(opcion)}`} // Texto leído.
+                accessibilityLabel={t('Ver {0}', nombreMes(opcion))} // Texto leído.
                 accessibilityState={{ selected: activo }} // ¿Es el que se ve?
                 style={[estilos.pildoraMes, activo && { borderColor: colores.primario, backgroundColor: colores.primarioSuave }]} // Estilo.
               >
@@ -138,7 +140,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
                 onPress={() => onSeleccionar(elegido ? null : fecha)} // Elegir o quitar el día.
                 accessibilityRole="button" // Es un botón.
                 accessibilityState={{ selected: elegido }} // Si está elegido.
-                accessibilityLabel={`${fechaLegible(fecha)}: gastos ${dinero(total.gastos)}, ingresos ${dinero(total.ingresos)}`} // Lectura.
+                accessibilityLabel={t('{0}: gastos {1}, ingresos {2}', fechaLegible(fecha), dinero(total.gastos), dinero(total.ingresos))} // Lectura.
                 style={({ pressed }) => [
                   estilos.dia, // Base.
                   { backgroundColor: fondo }, // Fondo según el dinero.
@@ -171,21 +173,21 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
       <View style={estilos.leyenda}>
         {/* Muestra de gasto. */}
         <View style={[estilos.muestra, { backgroundColor: conTransparencia(colores.gasto, 0.3) }]} />
-        <Text style={[texto.secundario, estilos.textoLeyenda]}>Más rojo, más gasto</Text>
+        <Text style={[texto.secundario, estilos.textoLeyenda]}>{t('Más rojo, más gasto')}</Text>
         {/* Muestra de ingreso. */}
         <View style={[estilos.muestra, { backgroundColor: colores.ingresoSuave, borderColor: colores.ingreso, borderWidth: 1 }]} />
-        <Text style={[texto.secundario, estilos.textoLeyenda]}>Solo ingresos</Text>
+        <Text style={[texto.secundario, estilos.textoLeyenda]}>{t('Solo ingresos')}</Text>
       </View>
       {/* Datos del mes. */}
       {diaMasGasto ? (
         <>
-          <FilaDato etiqueta="Día con más gasto" valor={`${Number(diaMasGasto.slice(8))} · ${dinero(mayorGasto)}`} />
-          <FilaDato etiqueta="Días con algún gasto" valor={String(diasConGasto)} />
+          <FilaDato etiqueta={t('Día con más gasto')} valor={`${Number(diaMasGasto.slice(8))} · ${dinero(mayorGasto)}`} />
+          <FilaDato etiqueta={t('Días con algún gasto')} valor={String(diasConGasto)} />
         </>
       ) : null}
       {/* Pista de uso. */}
       <Text style={[texto.secundario, estilos.textoLeyenda]}>
-        {seleccionado ? 'Abajo ves solo ese día. Tócalo otra vez para ver todo el periodo.' : 'Toca un día para ver sus movimientos.'}
+        {seleccionado ? t('Abajo ves solo ese día. Tócalo otra vez para ver todo el periodo.') : t('Toca un día para ver sus movimientos.')}
       </Text>
     </Tarjeta>
   );

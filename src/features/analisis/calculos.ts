@@ -39,6 +39,8 @@ import { estaMarcado } from '@/features/plan-mensual/calculos';
 import { previsionDeCuenta, tienePrevision, type PuntoPrevision } from '@/features/prevision/calculos';
 // Cálculo de un mes (el mismo que usa el resumen de un mes).
 import { calcularResumenMes, type DatosResumen } from '@/features/resumen/capacidad';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Lo que pasó en un mes del periodo.
 export interface MesAnalizado {
@@ -253,7 +255,7 @@ export function gananciasDelPeriodo(cuentas: Cuenta[], movimientos: Movimiento[]
       // Fila.
       return {
         cuentaId: id, // Id.
-        nombre: cuenta?.nombre ?? 'Otros cobros', // Nombre (o "Otros cobros" si no tiene cuenta).
+        nombre: cuenta?.nombre ?? t('Otros cobros'), // Nombre (o "Otros cobros" si no tiene cuenta).
         color: cuenta?.color ?? null, // Color.
         cobrado, // Cobrado.
         previsto, // Previsto.

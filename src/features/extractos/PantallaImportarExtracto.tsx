@@ -32,7 +32,7 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
-import { fechaCorta, hoyTexto, mesActual, mesDeFecha, nombreMes } from '@/compartido/fechas';
+import { fechaCorta, hoyTexto, mesActual, mesDeFecha, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Ids únicos.
@@ -61,6 +61,8 @@ import { FilaExtracto } from './FilaExtracto';
 import { elegirYLeerPdf, ErrorPdf, PUEDE_LEER_PDF } from './leerPdf';
 // Tipo de cada movimiento encontrado.
 import type { MovimientoExtracto } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Fases de la pantalla.
 type Fase = 'inicio' | 'leyendo' | 'revision' | 'hecho';
@@ -97,12 +99,12 @@ function mensajeError(error: unknown): string {
   const codigo = error instanceof ErrorPdf ? error.codigo : 'no-valido';
   // PDF con contraseña.
   if (codigo === 'protegido')
-    return 'El PDF tiene contraseña. Descárgalo de nuevo sin contraseña (o ábrelo y guárdalo con «Imprimir → Guardar como PDF») y vuelve a probar.';
+    return t('El PDF tiene contraseña. Descárgalo de nuevo sin contraseña (o ábrelo y guárdalo con «Imprimir → Guardar como PDF») y vuelve a probar.');
   // PDF sin texto (escaneado).
   if (codigo === 'sin-texto')
-    return 'Este PDF no tiene texto: parece una foto o un escaneo. Descarga el extracto desde la web o la app de tu banco.';
+    return t('Este PDF no tiene texto: parece una foto o un escaneo. Descarga el extracto desde la web o la app de tu banco.');
   // Cualquier otro problema.
-  return 'No se ha podido abrir el archivo. Comprueba que es un PDF y vuelve a probar.';
+  return t('No se ha podido abrir el archivo. Comprueba que es un PDF y vuelve a probar.');
 }
 
 // Componente de la pantalla.
@@ -310,7 +312,7 @@ export default function PantallaImportarExtracto() {
       importacion.cuentaAnterior ?? undefined,
     );
     // Avisamos y volvemos al inicio.
-    setInformacion('Importación deshecha: se han quitado los movimientos y la cuenta está como antes.');
+    setInformacion(t('Importación deshecha: se han quitado los movimientos y la cuenta está como antes.'));
     otroExtracto();
   }
 
@@ -335,10 +337,10 @@ export default function PantallaImportarExtracto() {
     // Explicación del saldo.
     const explicacionSaldo =
       importacion.motivoSaldo === 'extracto'
-        ? `Es el saldo que indica el banco el ${fechaCorta(importacion.hasta ?? '')}, más lo que hayas apuntado después.`
+        ? t('Es el saldo que indica el banco el {0}, más lo que hayas apuntado después.', fechaCorta(importacion.hasta ?? ''))
         : importacion.motivoSaldo === 'movimientos'
-          ? 'El extracto no indica el saldo final: se han sumado los ingresos y restado los gastos añadidos.'
-          : `El extracto es de hace más de ${DIAS_EXTRACTO_RECIENTE} días (o anterior al último que importaste), así que el saldo no cambia: ese dinero ya está en el saldo de hoy.`;
+          ? t('El extracto no indica el saldo final: se han sumado los ingresos y restado los gastos añadidos.')
+          : t('El extracto es de hace más de {0} días (o anterior al último que importaste), así que el saldo no cambia: ese dinero ya está en el saldo de hoy.', DIAS_EXTRACTO_RECIENTE);
     // Dibujamos el resumen.
     return (
       <Pantalla>
@@ -350,44 +352,42 @@ export default function PantallaImportarExtracto() {
           {/* Título. */}
           <Text style={[texto.titulo, estilos.centrado]}>
             {cantidad === 0
-              ? 'No había movimientos nuevos'
-              : `${cantidad === 1 ? 'Se ha añadido 1 movimiento' : `Se han añadido ${cantidad} movimientos`}${anterior ? ` a ${anterior.nombre}` : ''}`}
+              ? t('No había movimientos nuevos')
+              : `${cantidad === 1 ? t('Se ha añadido 1 movimiento') : t('Se han añadido {0} movimientos', cantidad)}${anterior ? t(' a {0}', anterior.nombre) : ''}`}
           </Text>
           {/* Cómo se ha reconocido la cuenta. */}
           {reconocida && anterior ? (
             <Text style={[texto.secundario, estilos.centrado]}>
               {reconocida.motivo === 'numero'
-                ? `Cuenta reconocida por su número (···${numero}).`
-                : `Cuenta reconocida por el banco (${anterior.banco}).`}
+                ? t('Cuenta reconocida por su número (···{0}).', numero ?? '')
+                : t('Cuenta reconocida por el banco ({0}).', anterior.banco)}
             </Text>
           ) : null}
           {/* Meses actualizados. */}
           {importacion.meses.length > 0 ? (
             <Text style={[texto.secundario, estilos.centrado]}>
-              Ya cuentan en el resumen de {importacion.meses.map((m) => nombreMes(m).toLowerCase()).join(', ')} y en el análisis
-              del año.
-            </Text>
+              {t('Ya cuentan en el resumen de')}{' '}{importacion.meses.map((m) => mesEnFrase(nombreMes(m))).join(', ')}{' '}{t('y en el análisis del año.')}</Text>
           ) : null}
           {/* Saldo de la cuenta. */}
           {anterior && importacion.saldoNuevo !== null ? (
             <View style={estilos.cajaSaldo}>
-              <FilaDato etiqueta={`Saldo de ${anterior.nombre} antes`} valor={dinero(anterior.saldo)} />
-              <FilaDato etiqueta="Saldo ahora" valor={dinero(importacion.saldoNuevo)} destacado />
+              <FilaDato etiqueta={t('Saldo de {0} antes', anterior.nombre)} valor={dinero(anterior.saldo)} />
+              <FilaDato etiqueta={t('Saldo ahora')} valor={dinero(importacion.saldoNuevo)} destacado />
               <Text style={[texto.secundario, estilos.pista]}>{explicacionSaldo}</Text>
             </View>
           ) : null}
           {/* Lo que no se ha añadido o se ha enlazado. */}
           {importacion.duplicados > 0 ? (
-            <FilaDato etiqueta="Ya estaban en la app (no se repiten)" valor={String(importacion.duplicados)} />
+            <FilaDato etiqueta={t('Ya estaban en la app (no se repiten)')} valor={String(importacion.duplicados)} />
           ) : null}
           {importacion.traspasos > 0 ? (
-            <FilaDato etiqueta="Traspasos entre tus cuentas (no son gastos)" valor={String(importacion.traspasos)} />
+            <FilaDato etiqueta={t('Traspasos entre tus cuentas (no son gastos)')} valor={String(importacion.traspasos)} />
           ) : null}
-          {importacion.fijos > 0 ? <FilaDato etiqueta="Pagos y cobros de tus fijos" valor={String(importacion.fijos)} /> : null}
+          {importacion.fijos > 0 ? <FilaDato etiqueta={t('Pagos y cobros de tus fijos')} valor={String(importacion.fijos)} /> : null}
           {/* Botones para ver el resultado. */}
-          <Boton titulo={`Ver el resumen de ${nombreMes(ultimo).toLowerCase()}`} icono="pie-chart-outline" onPress={() => verMes('/resumen', ultimo)} />
-          <Boton titulo="Ver los movimientos" icono="list-outline" variante="secundario" onPress={() => verMes('/movimientos', ultimo)} />
-          <Boton titulo="Importar otro extracto" icono="document-attach-outline" variante="texto" onPress={otroExtracto} />
+          <Boton titulo={t('Ver el resumen de {0}', mesEnFrase(nombreMes(ultimo)))} icono="pie-chart-outline" onPress={() => verMes('/resumen', ultimo)} />
+          <Boton titulo={t('Ver los movimientos')} icono="list-outline" variante="secundario" onPress={() => verMes('/movimientos', ultimo)} />
+          <Boton titulo={t('Importar otro extracto')} icono="document-attach-outline" variante="texto" onPress={otroExtracto} />
         </Tarjeta>
 
         {/* Lista de lo añadido, por meses. */}
@@ -423,9 +423,8 @@ export default function PantallaImportarExtracto() {
         {cantidad > 0 || importacion.saldoNuevo !== (anterior?.saldo ?? null) ? (
           <Tarjeta>
             <Text style={texto.secundario}>
-              ¿Algo no cuadra? Puedes cambiar cualquier movimiento desde Movimientos, o deshacer toda la importación.
-            </Text>
-            <Boton titulo="Deshacer la importación" icono="arrow-undo-outline" variante="peligro" onPress={deshacer} />
+              {t('¿Algo no cuadra? Puedes cambiar cualquier movimiento desde Movimientos, o deshacer toda la importación.')}</Text>
+            <Boton titulo={t('Deshacer la importación')} icono="arrow-undo-outline" variante="peligro" onPress={deshacer} />
           </Tarjeta>
         ) : null}
       </Pantalla>
@@ -438,31 +437,28 @@ export default function PantallaImportarExtracto() {
   return (
     <Pantalla>
       {/* Tarjeta de inicio: cuenta y botón para elegir el PDF (en revisión se puede cambiar la cuenta). */}
-      <Tarjeta titulo="Extracto del banco" icono="document-text-outline">
+      <Tarjeta titulo={t('Extracto del banco')} icono="document-text-outline">
         {/* Explicación (solo antes de leer). */}
         {fase !== 'revision' ? (
           <Text style={texto.secundario}>
-            Elige el PDF del extracto que te da tu banco: sus gastos e ingresos se añaden solos a la cuenta, en los meses que
-            correspondan, y el saldo de la cuenta se pone al día. Lo que ya hayas apuntado no se repite. El PDF se lee en tu móvil:
-            no se envía a ningún sitio.
-          </Text>
+            {t('Elige el PDF del extracto que te da tu banco: sus gastos e ingresos se añaden solos a la cuenta, en los meses que correspondan, y el saldo de la cuenta se pone al día. Lo que ya hayas apuntado no se repite. El PDF se lee en tu móvil: no se envía a ningún sitio.')}</Text>
         ) : null}
         {/* Cuenta del extracto (si hay cuentas). */}
         {cuentas.length > 0 ? (
           <SelectorOpciones<string>
-            etiqueta="¿De qué cuenta es el extracto?"
+            etiqueta={t('¿De qué cuenta es el extracto?')}
             opciones={cuentas.map((c) => ({ valor: c.id, etiqueta: c.nombre, icono: infoTipoCuenta(c.tipo).icono, color: c.color }))}
             valor={cuentaId}
             onCambiar={elegirCuenta}
           />
         ) : (
-          <Text style={texto.secundario}>No tienes cuentas: los movimientos se añadirán sin cuenta.</Text>
+          <Text style={texto.secundario}>{t('No tienes cuentas: los movimientos se añadirán sin cuenta.')}</Text>
         )}
         {/* Revisar antes de añadir (solo antes de leer). */}
         {fase !== 'revision' ? (
           <Interruptor
-            titulo="Revisar antes de añadir"
-            descripcion="Muestra la lista para quitar movimientos o cambiar su categoría antes de añadirlos."
+            titulo={t('Revisar antes de añadir')}
+            descripcion={t('Muestra la lista para quitar movimientos o cambiar su categoría antes de añadirlos.')}
             valor={revisar}
             onCambiar={setRevisar}
           />
@@ -473,12 +469,12 @@ export default function PantallaImportarExtracto() {
             // Leyendo: indicador de carga.
             <View style={estilos.leyendo}>
               <ActivityIndicator color={colores.primario} />
-              <Text style={texto.secundario}>Leyendo el extracto…</Text>
+              <Text style={texto.secundario}>{t('Leyendo el extracto…')}</Text>
             </View>
           ) : (
             // Botón para elegir (otro) PDF.
             <Boton
-              titulo={fase === 'revision' ? 'Elegir otro PDF' : 'Elegir el PDF del extracto'}
+              titulo={fase === 'revision' ? t('Elegir otro PDF') : t('Elegir el PDF del extracto')}
               icono="document-attach-outline"
               variante={fase === 'revision' ? 'secundario' : 'primario'}
               onPress={elegirPdf}
@@ -486,7 +482,7 @@ export default function PantallaImportarExtracto() {
           )
         ) : (
           // App nativa: aún no se puede.
-          <Text style={texto.secundario}>Importar extractos solo está disponible en la web app (la que se instala desde Safari).</Text>
+          <Text style={texto.secundario}>{t('Importar extractos solo está disponible en la web app (la que se instala desde Safari).')}</Text>
         )}
         {/* Mensaje informativo. */}
         {informacion ? (
@@ -506,57 +502,49 @@ export default function PantallaImportarExtracto() {
 
       {/* Consejos (solo al principio). */}
       {fase === 'inicio' && !error ? (
-        <Tarjeta titulo="Cómo funciona" icono="bulb-outline">
-          <Text style={texto.secundario}>• Descarga el extracto en PDF desde la web o la app de tu banco (no una foto).</Text>
-          <Text style={texto.secundario}>• Funciona con la mayoría de bancos: cada movimiento debe tener su fecha y su importe.</Text>
+        <Tarjeta titulo={t('Cómo funciona')} icono="bulb-outline">
+          <Text style={texto.secundario}>{t('• Descarga el extracto en PDF desde la web o la app de tu banco (no una foto).')}</Text>
+          <Text style={texto.secundario}>{t('• Funciona con la mayoría de bancos: cada movimiento debe tener su fecha y su importe.')}</Text>
           <Text style={texto.secundario}>
-            • El saldo de la cuenta pasa a ser el saldo final del extracto. Si el extracto es antiguo, el saldo no cambia, pero
-            sus movimientos sí cuentan en el análisis de esos meses y del año.
-          </Text>
+            {t('• El saldo de la cuenta pasa a ser el saldo final del extracto. Si el extracto es antiguo, el saldo no cambia, pero sus movimientos sí cuentan en el análisis de esos meses y del año.')}</Text>
           <Text style={texto.secundario}>
-            • Los traspasos a tus otras cuentas (ahorro, bróker…) no cuentan como gastos, y los pagos de tus fijos se marcan como
-            pagados.
-          </Text>
+            {t('• Los traspasos a tus otras cuentas (ahorro, bróker…) no cuentan como gastos, y los pagos de tus fijos se marcan como pagados.')}</Text>
           <Text style={texto.secundario}>
-            • Apunta el IBAN de tus cuentas (al editarlas): la app reconocerá sola la cuenta del extracto y sabrá qué
-            transferencias van a tus otras cuentas (no son gasto) y cuáles a otras personas (sí lo son).
-          </Text>
+            {t('• Apunta el IBAN de tus cuentas (al editarlas): la app reconocerá sola la cuenta del extracto y sabrá qué transferencias van a tus otras cuentas (no son gasto) y cuáles a otras personas (sí lo son).')}</Text>
         </Tarjeta>
       ) : null}
 
       {/* Revisión: no se ha encontrado nada. */}
       {fase === 'revision' && filas.length === 0 ? (
-        <Tarjeta titulo="No se han encontrado movimientos" icono="search-outline">
+        <Tarjeta titulo={t('No se han encontrado movimientos')} icono="search-outline">
           <Text style={texto.secundario}>
-            La app busca líneas que empiecen por una fecha y tengan un importe, y en «{archivo}» no ha encontrado ninguna. Prueba
-            a descargar el extracto en otro formato desde tu banco (por ejemplo, «movimientos de la cuenta» en PDF).
-          </Text>
+            {t('La app busca líneas que empiecen por una fecha y tengan un importe, y en «')}{archivo}{t('» no ha encontrado ninguna. Prueba a descargar el extracto en otro formato desde tu banco (por ejemplo, «movimientos de la cuenta» en PDF).')}</Text>
         </Tarjeta>
       ) : null}
 
       {/* Revisión: resumen y botón de añadir. */}
       {fase === 'revision' && filas.length > 0 && analisis ? (
         <>
-          <Tarjeta titulo="Revisa los movimientos" icono="checkmark-done-outline">
+          <Tarjeta titulo={t('Revisa los movimientos')} icono="checkmark-done-outline">
             {/* Archivo y periodo. */}
             <Text style={texto.secundario} numberOfLines={2}>
-              {archivo} · del {fechaCorta(analisis.desde ?? '')} al {fechaCorta(analisis.hasta ?? '')}
+              {t('{0} · del {1} al {2}', archivo, fechaCorta(analisis.desde ?? ''), fechaCorta(analisis.hasta ?? ''))}
             </Text>
             {/* Recuento. */}
-            <FilaDato etiqueta="Movimientos encontrados" valor={String(filas.length)} />
-            <FilaDato etiqueta="Ya estaban en la app" valor={String(duplicados)} />
-            {fijos > 0 ? <FilaDato etiqueta="Cobros y pagos de tus fijos" valor={String(fijos)} /> : null}
-            {traspasos > 0 ? <FilaDato etiqueta="Traspasos entre tus cuentas" valor={String(traspasos)} /> : null}
-            <FilaDato etiqueta="Se van a añadir" valor={String(elegidas.length)} destacado />
+            <FilaDato etiqueta={t('Movimientos encontrados')} valor={String(filas.length)} />
+            <FilaDato etiqueta={t('Ya estaban en la app')} valor={String(duplicados)} />
+            {fijos > 0 ? <FilaDato etiqueta={t('Cobros y pagos de tus fijos')} valor={String(fijos)} /> : null}
+            {traspasos > 0 ? <FilaDato etiqueta={t('Traspasos entre tus cuentas')} valor={String(traspasos)} /> : null}
+            <FilaDato etiqueta={t('Se van a añadir')} valor={String(elegidas.length)} destacado />
             {/* Cómo quedará el saldo. */}
             {datosCuenta && saldoPrevisto ? (
               <>
                 <Separador />
                 <FilaDato
-                  etiqueta={`Saldo de ${datosCuenta.nombre}`}
+                  etiqueta={t('Saldo de {0}', datosCuenta.nombre)}
                   valor={
                     saldoPrevisto.motivo === 'antiguo'
-                      ? `${dinero(datosCuenta.saldo)} (no cambia)`
+                      ? t('{0} (no cambia)', dinero(datosCuenta.saldo))
                       : `${dinero(datosCuenta.saldo)} → ${dinero(saldoPrevisto.saldo)}`
                   }
                 />
@@ -564,14 +552,13 @@ export default function PantallaImportarExtracto() {
             ) : null}
             {/* Botón principal. */}
             <Boton
-              titulo={elegidas.length === 1 ? 'Añadir 1 movimiento' : `Añadir ${elegidas.length} movimientos`}
+              titulo={elegidas.length === 1 ? t('Añadir 1 movimiento') : t('Añadir {0} movimientos', elegidas.length)}
               icono="add-circle-outline"
               onPress={() => anadir(elegidas, coincidencias, cuenta, analisis, numero, ibanLeido)}
             />
             {/* Pista de uso. */}
             <Text style={[texto.secundario, estilos.pista]}>
-              Toca un movimiento para cambiar su categoría o si es gasto o ingreso. La casilla decide si se añade.
-            </Text>
+              {t('Toca un movimiento para cambiar su categoría o si es gasto o ingreso. La casilla decide si se añade.')}</Text>
           </Tarjeta>
 
           {/* Una tarjeta por mes con sus movimientos. */}
@@ -585,7 +572,7 @@ export default function PantallaImportarExtracto() {
               <Tarjeta
                 key={mes} // Clave única.
                 titulo={nombreMes(mes)} // "Noviembre 2026".
-                derecha={<Text style={texto.secundario}>{`${elegidasMes} de ${delMes.length}`}</Text>} // Recuento.
+                derecha={<Text style={texto.secundario}>{t('{0} de {1}', elegidasMes, delMes.length)}</Text>} // Recuento.
               >
                 {/* Filas del mes. */}
                 <View style={estilos.lista}>
@@ -617,7 +604,7 @@ export default function PantallaImportarExtracto() {
 
           {/* Botón final repetido (para no tener que volver arriba). */}
           <Boton
-            titulo={elegidas.length === 1 ? 'Añadir 1 movimiento' : `Añadir ${elegidas.length} movimientos`}
+            titulo={elegidas.length === 1 ? t('Añadir 1 movimiento') : t('Añadir {0} movimientos', elegidas.length)}
             icono="add-circle-outline"
             onPress={() => anadir(elegidas, coincidencias, cuenta, analisis, numero, ibanLeido)}
           />

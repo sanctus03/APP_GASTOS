@@ -28,6 +28,8 @@ import type { TipoMovimiento } from '@/features/movimientos/tipos';
 import { limpiarConcepto, type Coincidencia } from './comparar';
 // Tipo del movimiento encontrado.
 import type { MovimientoExtracto } from './tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Propiedades de la fila.
 interface Props {
@@ -58,13 +60,13 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
   // Texto y color de la explicación bajo el concepto.
   const explicacion =
     coincidencia.estado === 'duplicado'
-      ? { texto: 'Ya está en la app', color: colores.textoSecundario } // Ya apuntado.
+      ? { texto: t('Ya está en la app'), color: colores.textoSecundario } // Ya apuntado.
       : coincidencia.estado === 'traspaso'
-        ? { texto: `Traspaso entre tus cuentas: no es un ${esGasto ? 'gasto' : 'ingreso'}`, color: colores.textoSecundario } // Traspaso.
+        ? { texto: t('Traspaso entre tus cuentas: no es un {0}', esGasto ? t('gasto') : t('ingreso')), color: colores.textoSecundario } // Traspaso.
         : coincidencia.estado === 'fijo'
-          ? { texto: `${nombreFijo ?? 'Fijo'} · ${esGasto ? 'gasto fijo' : 'ingreso mensual'}`, color: colores.primario } // Fijo enlazado.
+          ? { texto: `${nombreFijo ?? t('Fijo')} · ${esGasto ? t('gasto fijo') : t('ingreso mensual')}`, color: colores.primario } // Fijo enlazado.
           : !fila.signoSeguro
-            ? { texto: `${categoria.nombre} · ¿seguro que es un ${esGasto ? 'gasto' : 'ingreso'}?`, color: colores.aviso } // Dudoso.
+            ? { texto: t('{0} · ¿seguro que es un {1}?', categoria.nombre, esGasto ? t('gasto') : t('ingreso')), color: colores.aviso } // Dudoso.
             : { texto: categoria.nombre, color: colores.textoSecundario }; // Nuevo normal.
 
   // Dibujamos la fila.
@@ -78,14 +80,14 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
           hitSlop={8} // Zona de toque algo mayor.
           accessibilityRole="checkbox" // Es una casilla.
           accessibilityState={{ checked: incluida }} // Marcada o no.
-          accessibilityLabel={incluida ? 'No añadir este movimiento' : 'Añadir este movimiento'} // Lectura.
+          accessibilityLabel={incluida ? t('No añadir este movimiento') : t('Añadir este movimiento')} // Lectura.
           style={[estilos.casilla, incluida && { backgroundColor: colores.primario, borderColor: colores.primario }]}
         >
           {/* Marca de "sí" cuando está incluida. */}
           {incluida ? <Icono nombre="checkmark" tamano={16} color={colores.sobrePrimario} /> : null}
         </Pressable>
         {/* Resto de la fila: al tocarla se abre el editor. */}
-        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityLabel={`Cambiar tipo o categoría de ${fila.concepto}`} style={estilos.cuerpo}>
+        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityLabel={t('Cambiar tipo o categoría de {0}', fila.concepto)} style={estilos.cuerpo}>
           {/* Icono de la categoría. */}
           <View style={[estilos.circulo, { backgroundColor: categoria.color + '1F' }]}>
             <Icono nombre={categoria.icono} tamano={16} color={categoria.color} />
@@ -116,8 +118,8 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
           {/* Gasto o ingreso. */}
           <SelectorOpciones<TipoMovimiento>
             opciones={[
-              { valor: 'gasto', etiqueta: 'Gasto', icono: 'arrow-up', color: colores.gasto }, // Gasto.
-              { valor: 'ingreso', etiqueta: 'Ingreso', icono: 'arrow-down', color: colores.ingreso }, // Ingreso.
+              { valor: 'gasto', etiqueta: t('Gasto'), icono: 'arrow-up', color: colores.gasto }, // Gasto.
+              { valor: 'ingreso', etiqueta: t('Ingreso'), icono: 'arrow-down', color: colores.ingreso }, // Ingreso.
             ]}
             valor={fila.tipo}
             onCambiar={onTipo}

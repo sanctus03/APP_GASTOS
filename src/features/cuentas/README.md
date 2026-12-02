@@ -14,7 +14,7 @@ Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, 
 | `intereses.test.ts` | Pruebas automáticas de los intereses. |
 | `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE y cada cuánto se abonan los intereses, previsión (en inversión y remuneradas), botón **Importar extracto (PDF)**, ingresos y gastos fijos y últimos movimientos. |
 | `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta. |
-| `TarjetaConfigCuentas.tsx` | Lista de cuentas de Ajustes (tipo, banco, final del IBAN y saldo) con el botón **Añadir cuenta**. |
+| `TarjetaConfigCuentas.tsx` | Desplegable **Configuración de cuentas** de Ajustes con dos partes: **Gestión de cuentas** (lista con tipo, banco, final del IBAN y saldo, y el botón **Añadir cuenta**; al tocar una se abre para editarla o eliminarla) y **Unidad monetaria** (la moneda de la app). |
 | `CamposRendimiento.tsx` | Parte del formulario para la TAE (cuentas remuneradas) o la rentabilidad esperada (inversión), la aportación mensual y el interruptor **Descontar IRPF**. |
 
 ## Cómo se actualizan los saldos

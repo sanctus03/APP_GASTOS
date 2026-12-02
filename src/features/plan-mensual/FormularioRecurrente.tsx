@@ -34,6 +34,8 @@ import { useNuevaCategoria } from '@/features/categorias/useNuevaCategoria';
 import { categoriaPorDefecto, categoriasDeTipo } from '@/features/movimientos/categorias';
 // Tipos de movimiento.
 import type { TipoMovimiento } from '@/features/movimientos/tipos';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
 
 // Componente del formulario.
 export default function FormularioRecurrente() {
@@ -60,7 +62,7 @@ export default function FormularioRecurrente() {
   // Estado de cada campo.
   // ¿Es el primer ingreso mensual? Entonces proponemos "Sueldo" como nombre.
   const esPrimerIngreso = esIngreso && !recurrentes.some((r) => r.tipo === 'ingreso');
-  const [nombre, setNombre] = useState(existente?.nombre ?? (esPrimerIngreso ? 'Sueldo' : '')); // Nombre.
+  const [nombre, setNombre] = useState(existente?.nombre ?? (esPrimerIngreso ? t('Sueldo') : '')); // Nombre.
   const [importe, setImporte] = useState(existente ? importeATexto(existente.importe) : ''); // Importe (texto).
   const [categoriaId, setCategoriaId] = useState(existente?.categoriaId ?? (esIngreso ? categoriaPorDefecto('ingreso') : 'vivienda')); // Categoría.
   // Cuenta (si existe) o la primera cuenta del usuario.
@@ -73,9 +75,9 @@ export default function FormularioRecurrente() {
   const nuevaCategoria = useNuevaCategoria(tipo, setCategoriaId);
 
   // Validaciones.
-  const errorNombre = nombre.trim() === '' ? 'Escribe un nombre' : null; // El nombre es obligatorio.
+  const errorNombre = nombre.trim() === '' ? t('Escribe un nombre') : null; // El nombre es obligatorio.
   const importeNumero = parsearImporte(importe); // Importe como número.
-  const errorImporte = importeNumero === null || importeNumero <= 0 ? 'Escribe un importe mayor que 0' : null; // Importe válido.
+  const errorImporte = importeNumero === null || importeNumero <= 0 ? t('Escribe un importe mayor que 0') : null; // Importe válido.
 
   // Se ejecuta al pulsar "Guardar".
   function guardar() {
@@ -103,8 +105,8 @@ export default function FormularioRecurrente() {
     if (!existente) return;
     // Pedimos confirmación.
     const aceptado = await confirmar(
-      esIngreso ? 'Eliminar ingreso mensual' : 'Eliminar gasto fijo', // Título.
-      `¿Seguro que quieres eliminar «${existente.nombre}»? Los cobros o pagos que ya marcaste se conservan como movimientos.`, // Mensaje.
+      esIngreso ? t('Eliminar ingreso mensual') : t('Eliminar gasto fijo'), // Título.
+      t('¿Seguro que quieres eliminar «{0}»? Los cobros o pagos que ya marcaste se conservan como movimientos.', existente.nombre), // Mensaje.
     );
     // Si cancela, no hacemos nada.
     if (!aceptado) return;
@@ -117,11 +119,11 @@ export default function FormularioRecurrente() {
   // Título de la ventana.
   const titulo = existente
     ? esIngreso
-      ? 'Editar ingreso mensual' // Editando un ingreso.
-      : 'Editar gasto fijo' // Editando un gasto fijo.
+      ? t('Editar ingreso mensual') // Editando un ingreso.
+      : t('Editar gasto fijo') // Editando un gasto fijo.
     : esIngreso
-      ? 'Nuevo ingreso mensual' // Creando un ingreso.
-      : 'Nuevo gasto fijo'; // Creando un gasto fijo.
+      ? t('Nuevo ingreso mensual') // Creando un ingreso.
+      : t('Nuevo gasto fijo'); // Creando un gasto fijo.
 
   // Dibujamos el formulario.
   return (
@@ -132,37 +134,37 @@ export default function FormularioRecurrente() {
       <Tarjeta>
         {/* Nombre. */}
         <CampoTexto
-          etiqueta="Nombre"
+          etiqueta={t('Nombre')}
           valor={nombre}
           onCambiar={setNombre}
-          placeholder={esIngreso ? 'Ej.: Sueldo, Pensión, Alquiler cobrado' : 'Ej.: Alquiler, Luz, Gimnasio'}
+          placeholder={esIngreso ? t('Ej.: Sueldo, Pensión, Alquiler cobrado') : t('Ej.: Alquiler, Luz, Gimnasio')}
           error={intentado ? errorNombre : null}
         />
         {/* Importe. */}
         <CampoTexto
-          etiqueta={esIngreso ? 'Importe neto que recibes cada mes' : 'Importe que pagas cada mes'}
+          etiqueta={esIngreso ? t('Importe neto que recibes cada mes') : t('Importe que pagas cada mes')}
           valor={importe}
           onCambiar={setImporte}
           placeholder="0,00"
           teclado="decimal-pad"
           sufijo={simboloMoneda(moneda)}
           error={intentado ? errorImporte : null}
-          ayuda="Si cambia cada mes, pon una estimación. Al marcarlo como cobrado o pagado podrás ajustar el importe real."
+          ayuda={t('Si cambia cada mes, pon una estimación. Al marcarlo como cobrado o pagado podrás ajustar el importe real.')}
         />
         {/* Categoría. */}
         <SelectorOpciones
-          etiqueta="Categoría"
+          etiqueta={t('Categoría')}
           opciones={categoriasDeTipo(tipo).map((c) => ({ valor: c.id, etiqueta: c.nombre, icono: c.icono, color: c.color }))}
           valor={categoriaId}
           onCambiar={setCategoriaId}
         />
         {/* Crear una categoría propia (se elige sola al volver). */}
-        <Boton titulo="Nueva categoría" icono="add" variante="texto" compacto onPress={nuevaCategoria} />
+        <Boton titulo={t('Nueva categoría')} icono="add" variante="texto" compacto onPress={nuevaCategoria} />
         {/* Cuenta. */}
         <SelectorOpciones<string | null>
-          etiqueta={esIngreso ? '¿En qué cuenta lo cobras?' : '¿Desde qué cuenta lo pagas?'}
+          etiqueta={esIngreso ? t('¿En qué cuenta lo cobras?') : t('¿Desde qué cuenta lo pagas?')}
           opciones={[
-            { valor: null, etiqueta: 'Ninguna', icono: 'remove-circle-outline' }, // Sin cuenta.
+            { valor: null, etiqueta: t('Ninguna'), icono: 'remove-circle-outline' }, // Sin cuenta.
             ...cuentas.map((c) => ({ valor: c.id, etiqueta: c.nombre, icono: 'card' as const, color: c.color })), // Cuentas.
           ]}
           valor={cuentaId}
@@ -171,26 +173,26 @@ export default function FormularioRecurrente() {
         {/* Día del mes con botones − y +. */}
         <View style={estilos.dia}>
           {/* Etiqueta. */}
-          <Text style={[texto.normal, estilos.flexible]}>{esIngreso ? 'Día de cobro' : 'Día de pago'}</Text>
+          <Text style={[texto.normal, estilos.flexible]}>{esIngreso ? t('Día de cobro') : t('Día de pago')}</Text>
           {/* Botón restar un día (mínimo 1). */}
-          <Pressable onPress={() => setDia(limitar(dia - 1, 1, 31))} style={estilos.boton} accessibilityLabel="Un día menos">
+          <Pressable onPress={() => setDia(limitar(dia - 1, 1, 31))} style={estilos.boton} accessibilityLabel={t('Un día menos')}>
             <Icono nombre="remove" color={colores.primario} />
           </Pressable>
           {/* Día actual. */}
           <Text style={estilos.valorDia}>{dia}</Text>
           {/* Botón sumar un día (máximo 31). */}
-          <Pressable onPress={() => setDia(limitar(dia + 1, 1, 31))} style={estilos.boton} accessibilityLabel="Un día más">
+          <Pressable onPress={() => setDia(limitar(dia + 1, 1, 31))} style={estilos.boton} accessibilityLabel={t('Un día más')}>
             <Icono nombre="add" color={colores.primario} />
           </Pressable>
         </View>
         {/* Nota sobre meses cortos. */}
-        <Text style={texto.secundario}>Si el mes tiene menos días (por ejemplo, febrero), se usará el último día.</Text>
+        <Text style={texto.secundario}>{t('Si el mes tiene menos días (por ejemplo, febrero), se usará el último día.')}</Text>
       </Tarjeta>
       {/* Guardar. */}
-      <Boton titulo="Guardar" icono="checkmark" onPress={guardar} />
+      <Boton titulo={t('Guardar')} icono="checkmark" onPress={guardar} />
       {/* Eliminar, si estamos editando. */}
       {existente ? (
-        <Boton titulo={esIngreso ? 'Eliminar ingreso' : 'Eliminar gasto fijo'} icono="trash-outline" variante="peligro" onPress={eliminar} />
+        <Boton titulo={esIngreso ? t('Eliminar ingreso') : t('Eliminar gasto fijo')} icono="trash-outline" variante="peligro" onPress={eliminar} />
       ) : null}
     </Pantalla>
   );
