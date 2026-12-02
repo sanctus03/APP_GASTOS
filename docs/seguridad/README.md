@@ -1,6 +1,6 @@
-# Seguridad de Auric finance
+# Seguridad de Auren Finance
 
-Auric finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el análisis de tus gastos. Esta carpeta reúne cómo se protegen, qué se ha probado y lo que falta por hacer.
+Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el análisis de tus gastos. Esta carpeta reúne cómo se protegen, qué se ha probado y lo que falta por hacer.
 
 | Documento | Qué contiene |
 | --- | --- |

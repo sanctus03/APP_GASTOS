@@ -147,7 +147,7 @@ export default function PantallaConfiguracion() {
       </Tarjeta>
 
       {/* Versión de la app. */}
-      <Text style={[texto.secundario, estilos.centrado]}>{t('Cuentas Claras · versión')}{' '}{versionCorta(Constants.expoConfig?.version)}</Text>
+      <Text style={[texto.secundario, estilos.centrado]}>{t('Auren Finance · versión')}{' '}{versionCorta(Constants.expoConfig?.version)}</Text>
     </Pantalla>
   );
 }

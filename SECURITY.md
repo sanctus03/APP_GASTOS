@@ -1,6 +1,6 @@
-# Seguridad de Auric finance
+# Seguridad de Auren Finance
 
-Auric finance (antes Cuentas Claras) maneja información delicada: saldos, IBAN, ahorro, inversiones y gastos. Por eso la seguridad es una prioridad del proyecto.
+Auren Finance (antes Cuentas Claras y Auric finance) maneja información delicada: saldos, IBAN, ahorro, inversiones y gastos. Por eso la seguridad es una prioridad del proyecto.
 
 ## Cómo avisar de un fallo de seguridad
 

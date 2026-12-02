@@ -169,13 +169,13 @@ export function PantallaBloqueo() {
       {/* Cabecera: logo, candado y mensaje. */}
       <View style={estilos.cabecera}>
         {/* Logo de la app. */}
-        <Image source={LOGO} style={estilos.logo} accessibilityLabel="Auric finance" />
+        <Image source={LOGO} style={estilos.logo} accessibilityLabel="Auren Finance" />
         {/* Candado y título. */}
         <View style={estilos.titulo}>
           {/* Candado. */}
           <Icono nombre="lock-closed" tamano={16} color={colores.textoSecundario} />
           {/* Nombre. */}
-          <Text style={texto.subtitulo}>{t('Auric finance')}</Text>
+          <Text style={texto.subtitulo}>{t('Auren Finance')}</Text>
         </View>
         {/* Mensaje (rojo si hay fallo o espera). */}
         <Text style={[texto.normal, estilos.mensaje, (fallo || esperando) && { color: colores.gasto }]} accessibilityLiveRegion="polite">

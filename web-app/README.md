@@ -1,6 +1,6 @@
 # Web app (instalar en el iPhone sin App Store)
 
-Esta carpeta contiene todo lo necesario para publicar **Cuentas Claras** como una **web app**: una página web que, al añadirla a la pantalla de inicio del iPhone, se abre como una app normal (con su icono, a pantalla completa y sin las barras de Safari), funciona **sin conexión** y guarda los datos **solo en el iPhone**.
+Esta carpeta contiene todo lo necesario para publicar **Auren Finance** como una **web app**: una página web que, al añadirla a la pantalla de inicio del iPhone, se abre como una app normal (con su icono, a pantalla completa y sin las barras de Safari), funciona **sin conexión** y guarda los datos **solo en el iPhone**.
 
 La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `main` (lo hace el flujo [`.github/workflows/publicar-web.yml`](../.github/workflows/publicar-web.yml)).
 
@@ -9,7 +9,7 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 1. Abre la dirección de la app en **Safari**: <https://sanctus03.github.io/APP_GASTOS/>
 2. Pulsa el botón **Compartir** (el cuadrado con una flecha hacia arriba).
 3. Elige **Añadir a pantalla de inicio** y pulsa **Añadir**.
-4. Abre la app siempre desde el nuevo icono **Auric finance**.
+4. Abre la app siempre desde el nuevo icono **Auren Finance**.
 
 > Importante: los datos de la app abierta desde el icono son **distintos** de los de Safari. Usa siempre el icono. Para pasar datos de un sitio a otro (o a otro móvil), usa **Ajustes → Copia de seguridad**.
 
@@ -25,7 +25,7 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 
 ## Nombre al guardarla en la pantalla de inicio
 
-Al añadir la web a la pantalla de inicio, el icono se llama **Auric finance**. Ese nombre sale de `app.json` (`expo.web.name` y `expo.web.shortName`) y solo se usa ahí (manifiesto y etiqueta `apple-mobile-web-app-title`). Dentro de la app, la cabecera de Inicio muestra el logo.
+Al añadir la web a la pantalla de inicio, el icono se llama **Auren Finance**. Ese nombre sale de `app.json` (`expo.web.name` y `expo.web.shortName`) y solo se usa ahí (manifiesto y etiqueta `apple-mobile-web-app-title`). Dentro de la app, la cabecera de Inicio muestra el logo.
 
 ## Cómo se genera la web app
 

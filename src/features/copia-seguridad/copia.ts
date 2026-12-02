@@ -31,8 +31,11 @@ import { cifrarConClave, descifrarConClave, type TextoCifradoConClave } from '@/
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
-// Marca que identifica los archivos de copia de esta app.
+// Marca que identifica los archivos de copia de esta app. Es interna (viene del primer nombre
+// de la app, «Cuentas Claras») y NO se cambia: si no, las copias antiguas dejarían de reconocerse.
 export const APP_COPIA = 'cuentas-claras';
+// Principio del nombre de los archivos de copia (el nombre actual de la app).
+const PREFIJO_ARCHIVO = 'auren-finance';
 // Versión del formato de las copias. La 2 guarda el reparto por secciones y la apariencia;
 // la 3 añade el idioma y el cifrado con contraseña.
 // Las copias de las versiones 1 y 2 se siguen pudiendo recuperar (se adaptan solas).
@@ -43,7 +46,7 @@ const CONTEXTO_COPIA = 'auric-copia-v1';
 // enorme o malicioso deje la app colgada.
 const TAMANO_MAXIMO = 20_000_000;
 // Mensaje cuando el archivo no es una copia de la app (en el idioma elegido).
-const noEsCopia = () => t('El archivo elegido no es una copia de seguridad de Cuentas Claras.');
+const noEsCopia = () => t('El archivo elegido no es una copia de seguridad de Auren Finance.');
 
 // Error que indica que la copia está cifrada y hace falta (otra vez) la contraseña.
 export class ErrorContrasenaCopia extends Error {
@@ -104,14 +107,14 @@ export async function crearTextoCopiaCifrada(datos: DatosGuardados, ahora: Date,
   return JSON.stringify({ app: APP_COPIA, version: VERSION_COPIA, fecha: ahora.toISOString(), cifrado }, null, 2);
 }
 
-// Nombre del archivo de la copia: cuentas-claras-copia-2026-12-01.json
+// Nombre del archivo de la copia: auren-finance-copia-2026-12-01.json
 export function nombreArchivoCopia(ahora: Date): string {
   // Fecha local con formato AAAA-MM-DD.
   const fecha = [ahora.getFullYear(), ahora.getMonth() + 1, ahora.getDate()]
     .map((numero) => String(numero).padStart(2, '0')) // Siempre con dos cifras (01, 02...).
     .join('-'); // Unidas con guiones.
   // Devolvemos el nombre completo.
-  return `${APP_COPIA}-copia-${fecha}.json`;
+  return `${PREFIJO_ARCHIVO}-copia-${fecha}.json`;
 }
 
 // Comprueba si un valor es un objeto normal (no nulo ni una lista).
