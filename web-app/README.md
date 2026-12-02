@@ -6,7 +6,7 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 
 ## Cómo instalarla en el iPhone
 
-1. Abre la dirección de la app en **Safari**: <https://sanctus03.github.io/APP_GASTOS/>
+1. Abre la dirección de la app en **Safari**: <https://sanctus03.github.io/Auren_Finance/>
 2. Pulsa el botón **Compartir** (el cuadrado con una flecha hacia arriba).
 3. Elige **Añadir a pantalla de inicio** y pulsa **Añadir**.
 4. Abre la app siempre desde el nuevo icono **Auren Finance**.
@@ -38,9 +38,9 @@ Esta orden hace dos cosas:
 1. `expo export -p web` convierte la app en una web normal dentro de `dist/`.
 2. `node web-app/preparar-web-app.mjs` la convierte en web app.
 
-La carpeta donde se publica (`/APP_GASTOS`) sale del **nombre del repositorio**: el flujo de publicación la pasa en `CARPETA_WEB` y la leen `app.config.js` y `preparar-web-app.mjs`. Si el repositorio cambia de nombre, basta con volver a publicar (pestaña *Actions → Publicar web app → Run workflow*) y la app se genera para la dirección nueva. En el ordenador se usa la de `app.json` (`experiments.baseUrl`).
+La carpeta donde se publica (`/Auren_Finance`) sale del **nombre del repositorio**: el flujo de publicación la pasa en `CARPETA_WEB` y la leen `app.config.js` y `preparar-web-app.mjs`. Si el repositorio cambia de nombre, basta con volver a publicar (pestaña *Actions → Publicar web app → Run workflow*) y la app se genera para la dirección nueva. En el ordenador se usa la de `app.json` (`experiments.baseUrl`).
 
-Para probarla en el ordenador: `npx expo serve` y abre la dirección que indica, añadiendo `/APP_GASTOS/` al final.
+Para probarla en el ordenador: `npx expo serve` y abre la dirección que indica, añadiendo `/Auren_Finance/` al final.
 
 ## Pantallas con esquinas redondeadas y barra de inicio (iPhone)
 

@@ -2,7 +2,7 @@
 
 Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a mes, saber cuánto puedes gastar y ver crecer tus ahorros e inversiones. Tus datos se guardan **solo en tu móvil y cifrados**.
 
-**Úsala ya:** <https://sanctus03.github.io/APP_GASTOS/> (cómo instalarla en el iPhone, [más abajo](#instalarla-en-el-iphone)).
+**Úsala ya:** <https://sanctus03.github.io/Auren_Finance/> (cómo instalarla en el iPhone, [más abajo](#instalarla-en-el-iphone)).
 
 <table>
   <tr>
@@ -73,13 +73,13 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 Gratis, sin App Store ni ordenador:
 
-1. Abre <https://sanctus03.github.io/APP_GASTOS/> en **Safari**.
+1. Abre <https://sanctus03.github.io/Auren_Finance/> en **Safari**.
 2. Pulsa **Compartir** (el cuadrado con la flecha hacia arriba) → **Añadir a pantalla de inicio** → **Añadir**.
 3. Abre la app siempre desde el icono **Auren Finance**: se ve a pantalla completa, funciona sin conexión y tus datos se quedan en el iPhone.
 
 Las actualizaciones llegan solas al abrir la app con conexión. Más detalles en [`web-app/README.md`](web-app/README.md).
 
-> **Si ya tenías el icono con el nombre antiguo** (*Auric finance*): el nombre del icono solo cambia al volver a añadir la web. Antes de borrar el icono antiguo, guarda una **copia de seguridad** (*Ajustes → Sistema*), porque al borrarlo se borran sus datos. Después añade la web otra vez y recupera la copia.
+> **Si ya tenías el icono antiguo** (*Auric finance*, en la dirección `…/APP_GASTOS/`): la app se ha mudado a la dirección de arriba. Guarda una **copia de seguridad** desde el icono antiguo (*Ajustes → Sistema*), añade la dirección nueva a la pantalla de inicio, recupera la copia y después borra el icono antiguo (al borrarlo se borran sus datos).
 
 ## Versiones
 
@@ -170,7 +170,7 @@ Ejemplo: sueldo de 2.000 €, alquiler de 600 € y reparto 70 / 20 / 10 sobre t
 ### Cómo está organizado el repositorio
 
 ```
-APP_GASTOS/
+Auren_Finance/
 ├── src/                  → Todo el código de la app (ver abajo).
 ├── web-app/              → Lo necesario para instalarla en el iPhone como web app (iconos, service worker, política de seguridad...).
 ├── assets/               → Iconos y logo de la app nativa.
