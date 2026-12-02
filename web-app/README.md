@@ -38,7 +38,7 @@ Esta orden hace dos cosas:
 1. `expo export -p web` convierte la app en una web normal dentro de `dist/`.
 2. `node web-app/preparar-web-app.mjs` la convierte en web app.
 
-La dirección donde se publica (`/APP_GASTOS`) se configura en `app.json`, en `experiments.baseUrl`. Si el repositorio cambia de nombre, hay que cambiarla allí.
+La carpeta donde se publica (`/APP_GASTOS`) sale del **nombre del repositorio**: el flujo de publicación la pasa en `CARPETA_WEB` y la leen `app.config.js` y `preparar-web-app.mjs`. Si el repositorio cambia de nombre, basta con volver a publicar (pestaña *Actions → Publicar web app → Run workflow*) y la app se genera para la dirección nueva. En el ordenador se usa la de `app.json` (`experiments.baseUrl`).
 
 Para probarla en el ordenador: `npx expo serve` y abre la dirección que indica, añadiendo `/APP_GASTOS/` al final.
 

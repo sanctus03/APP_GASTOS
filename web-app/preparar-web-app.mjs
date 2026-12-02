@@ -52,8 +52,9 @@ if (!existsSync(join(DIST, 'index.html'))) {
 const { expo } = JSON.parse(readFileSync(join(RAIZ, 'app.json'), 'utf8'));
 // Configuración web (nombre, colores...).
 const web = expo.web ?? {};
-// Carpeta de la web donde se publica la app, sin barra final (por ejemplo "/APP_GASTOS").
-const BASE = (expo.experiments?.baseUrl ?? '').replace(/\/$/, '');
+// Carpeta de la web donde se publica la app, sin barra final (por ejemplo "/APP_GASTOS"): la que pasa
+// el flujo de GitHub en CARPETA_WEB (el nombre del repositorio) o, si no, la de app.json (igual que app.config.js).
+const BASE = (process.env.CARPETA_WEB || expo.experiments?.baseUrl || '').replace(/\/$/, '');
 
 // -----------------------------------------------------------------------------
 // Política de seguridad de contenidos (CSP)
