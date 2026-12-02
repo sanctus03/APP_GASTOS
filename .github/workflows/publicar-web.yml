@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Cada vez que se actualiza la rama main, GitHub ejecuta estos pasos en sus
 # servidores (gratis): instala la app, pasa las pruebas, genera la web app y la
-# publica en https://sanctus03.github.io/APP_GASTOS/
+# publica en https://sanctus03.github.io/<nombre-del-repositorio>/
 # En las propuestas de cambio (pull requests) solo comprueba que todo funciona,
 # sin publicar nada.
 # =============================================================================
@@ -39,6 +39,9 @@ jobs:
     runs-on: ubuntu-latest # Ordenador Linux de GitHub.
     env:
       EXPO_NO_TELEMETRY: 1 # No enviar estadísticas de uso de Expo.
+      # Carpeta de la web = nombre del repositorio (GitHub Pages publica en /<repositorio>/). Si el
+      # repositorio cambia de nombre, la app se genera sola para la dirección nueva (ver app.config.js).
+      CARPETA_WEB: /${{ github.event.repository.name }}
     steps:
       # Descarga el código del repositorio (sin guardar la credencial de GitHub en el disco).
       - uses: actions/checkout@v4
