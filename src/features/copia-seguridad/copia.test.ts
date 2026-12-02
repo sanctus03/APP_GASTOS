@@ -252,6 +252,6 @@ describe('leerCopia corrige ajustes no válidos', () => {
 describe('nombreArchivoCopia', () => {
   // Incluye la fecha con dos cifras.
   it('incluye la fecha en el nombre', () => {
-    expect(nombreArchivoCopia(new Date(2026, 0, 5, 12))).toBe('cuentas-claras-copia-2026-01-05.json');
+    expect(nombreArchivoCopia(new Date(2026, 0, 5, 12))).toBe('auren-finance-copia-2026-01-05.json');
   });
 });

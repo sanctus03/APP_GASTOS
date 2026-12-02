@@ -58,7 +58,7 @@ export default function LayoutPestanas() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Cuentas Claras', // Título de la pestaña del navegador.
+          title: 'Auren Finance', // Título de la pestaña del navegador.
           headerTitle: () => <LogoCabecera />, // Logo en la cabecera.
           headerTitleAlign: 'center', // Centrado.
           tabBarLabel: t('Inicio'), // Texto de la barra de pestañas.

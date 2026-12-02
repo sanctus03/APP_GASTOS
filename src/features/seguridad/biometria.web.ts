@@ -83,11 +83,11 @@ export async function registrarBiometria(): Promise<RegistroBiometria> {
   // Pedimos crear la llave de acceso (aparece Face ID).
   const credencial = (await navigator.credentials.create({
     publicKey: {
-      rp: { name: 'Auric finance' }, // Nombre de la app (el dominio es el de la web).
+      rp: { name: 'Auren Finance' }, // Nombre de la app (el dominio es el de la web).
       user: {
         id: buffer(bytesAleatorios(16)), // Identificador aleatorio (no contiene datos personales).
-        name: 'Auric finance', // Nombre que verás en el llavero.
-        displayName: 'Desbloqueo de Auric finance', // Descripción.
+        name: 'Auren Finance', // Nombre que verás en el llavero.
+        displayName: 'Desbloqueo de Auren Finance', // Descripción.
       },
       challenge: buffer(bytesAleatorios(32)), // Reto aleatorio (obligatorio).
       pubKeyCredParams: [

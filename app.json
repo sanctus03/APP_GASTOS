@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Cuentas Claras",
+    "name": "Auren Finance",
     "slug": "cuentas-claras",
     "version": "1.6.0",
     "orientation": "portrait",
@@ -25,8 +25,8 @@
       "output": "single",
       "favicon": "./assets/favicon.png",
       "lang": "es",
-      "name": "Auric finance",
-      "shortName": "Auric finance",
+      "name": "Auren Finance",
+      "shortName": "Auren Finance",
       "description": "Controla tus gastos, tus cuentas y cuánto puedes gastar cada mes.",
       "themeColor": "#0E7C66",
       "backgroundColor": "#F4F6F8"

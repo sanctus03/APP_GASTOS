@@ -34,7 +34,7 @@ export function CortinaPrivacidad() {
   return (
     <View style={estilos.cortina}>
       {/* Logo. */}
-      <Image source={LOGO} style={estilos.logo} accessibilityLabel="Auric finance" />
+      <Image source={LOGO} style={estilos.logo} accessibilityLabel="Auren Finance" />
     </View>
   );
 }

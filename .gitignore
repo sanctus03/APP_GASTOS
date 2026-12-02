@@ -39,6 +39,7 @@ yarn-error.*
 # Aunque estén en la carpeta del proyecto, git no los subirá nunca a GitHub.
 cuentas-claras-copia-*.json
 auric-copia-*.json
+auren-finance-copia-*.json
 *.pdf
 *.csv
 *.xlsx

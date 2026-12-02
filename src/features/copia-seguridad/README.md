@@ -2,7 +2,7 @@
 
 Tus datos **solo se guardan en este dispositivo** (en la web app, dentro del almacenamiento de Safari). Si cambias de móvil o se borran los datos del navegador, se perderían. Por eso, en **Ajustes → Copia de seguridad** puedes:
 
-- **Guardar copia cifrada**: eliges una contraseña (al menos 8 caracteres) y se crea un archivo `cuentas-claras-copia-AAAA-MM-DD.json` con todas tus cuentas, movimientos, ingresos y gastos fijos, reparto, moneda, apariencia, idioma y categorías propias, **cifrado** con esa contraseña. Sin ella, el archivo no deja ver ni un IBAN ni un saldo. En el iPhone se abre el menú **Compartir**, desde el que puedes elegir **Guardar en Archivos** (por ejemplo en iCloud Drive) o enviártelo por correo.
+- **Guardar copia cifrada**: eliges una contraseña (al menos 8 caracteres) y se crea un archivo `auren-finance-copia-AAAA-MM-DD.json` con todas tus cuentas, movimientos, ingresos y gastos fijos, reparto, moneda, apariencia, idioma y categorías propias, **cifrado** con esa contraseña. Sin ella, el archivo no deja ver ni un IBAN ni un saldo. En el iPhone se abre el menú **Compartir**, desde el que puedes elegir **Guardar en Archivos** (por ejemplo en iCloud Drive) o enviártelo por correo.
 - **Recuperar una copia**: eliges un archivo de copia, escribes su contraseña (si está cifrada) y la app **sustituye** tus datos actuales por los de la copia (antes te pide confirmación). Las copias antiguas, sin cifrar, se siguen pudiendo recuperar.
 
 Si olvidas la contraseña de una copia, **nadie puede abrirla** (ni la app ni nadie más): no hay ninguna "llave maestra".
@@ -55,6 +55,8 @@ Dentro de `datos`, una vez descifrado, está lo mismo que en las copias antiguas
 ```
 
 Las copias de los formatos 1 y 2 (sin cifrar) se siguen pudiendo recuperar.
+
+La marca `"app": "cuentas-claras"` viene del primer nombre de la app y no se cambia: así la app reconoce todas las copias, también las antiguas.
 
 ## Copias trucadas
 
