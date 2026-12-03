@@ -17,7 +17,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 // useState guarda lo que se va escribiendo.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -27,7 +27,7 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, canica, crearEstilos, espacio, radio, REFLEJO_LENTE, sombraLente, sombraTecla, useTema } from '@/compartido/tema';
 // Confirmación antes de borrar.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -111,7 +111,7 @@ export default function FormularioCategoria() {
 
       {/* Vista previa: icono con su color y el nombre. */}
       <View style={estilos.vista}>
-        <View style={[estilos.circuloGrande, { backgroundColor: color + '22' }]}>
+        <View style={[estilos.circuloGrande, { backgroundColor: color + '22', boxShadow: sombraLente(colores, color) } as ViewStyle]}>
           {icono ? <Icono nombre={icono} tamano={34} color={color} /> : null}
         </View>
         <Text style={[texto.subtitulo, estilos.centrado]} numberOfLines={1}>
@@ -161,7 +161,7 @@ export default function FormularioCategoria() {
                 accessibilityState={{ selected: elegido }} // ¿Elegido?
                 style={({ pressed }) => [
                   estilos.opcionIcono, // Base.
-                  elegido && { borderColor: color, backgroundColor: color + '1F' }, // Resaltado con el color elegido.
+                  elegido && { borderColor: color, backgroundColor: color + '1F', boxShadow: sombraTecla(colores, color) }, // Resaltado con el color elegido (canto teñido).
                   pressed && estilos.pulsado, // Al pulsar.
                 ]}
               >
@@ -206,25 +206,36 @@ export default function FormularioCategoria() {
 const useEstilos = crearEstilos((c) => ({
   // Vista previa centrada.
   vista: { alignItems: 'center', gap: espacio.xs, paddingVertical: espacio.s },
-  // Círculo grande del icono.
-  circuloGrande: { width: 72, height: 72, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Círculo grande del icono: una lente de cristal del color elegido.
+  circuloGrande: { width: 72, height: 72, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Texto centrado.
   centrado: { textAlign: 'center' },
   // Rejilla que salta de línea.
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Botón de un icono.
+  // Botón de un icono: una tecla de cristal en relieve.
   opcionIcono: {
     width: 46, // Ancho.
     height: 46, // Alto.
     borderRadius: radio.m, // Esquinas.
     borderWidth: 1.5, // Borde.
-    borderColor: c.borde, // Color del borde.
-    backgroundColor: c.tarjetaSuave, // Fondo suave.
+    borderColor: c.cristalBorde, // Canto luminoso.
+    backgroundColor: c.cristal, // Cristal.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
+    boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },
-  // Al pulsar.
-  pulsado: { opacity: 0.7 },
-  // Círculo de un color.
-  opcionColor: { width: 36, height: 36, borderRadius: radio.total, borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  // Al pulsar: se hunde.
+  pulsado: { opacity: 0.85, transform: [{ translateY: 2 }] },
+  // Círculo de un color: una canica de cristal de ese color (reflejo arriba y sombra corta).
+  opcionColor: {
+    width: 36, // Ancho.
+    height: 36, // Alto.
+    borderRadius: radio.total, // Redondo.
+    borderWidth: 3, // Aro (se ve al elegirlo).
+    borderColor: 'transparent', // Sin aro si no está elegido.
+    alignItems: 'center', // Centrado.
+    justifyContent: 'center', // Centrado.
+    ...canica(c), // Reflejo de canica, borde de abajo oscuro y sombra.
+  },
 }));

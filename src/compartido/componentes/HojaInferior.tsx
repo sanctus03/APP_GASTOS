@@ -21,7 +21,7 @@ import { Modal, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Tema visual.
-import { anchoMaximo, crearEstilos, desenfoque, espacio, radio, sombraCristal, tipografia, useTema } from '../tema';
+import { anchoMaximo, BRILLO_TECLA, crearEstilos, desenfoque, espacio, radio, reflejoCristal, sombraCristal, sombraTecla, tipografia, useTema } from '../tema';
 // ¿Hay que reducir el movimiento?
 import { useMovimientoReducido } from '../efectos/efectos';
 // Botón reutilizable.
@@ -132,6 +132,7 @@ const useEstilos = crearEstilos((c) => ({
   // Hoja de cristal con las esquinas de arriba muy redondeadas.
   hoja: {
     backgroundColor: c.cristalBarra, // Cristal.
+    backgroundImage: reflejoCristal(c), // Reflejos del cristal.
     borderWidth: 1, // Canto...
     borderBottomWidth: 0, // ...salvo abajo...
     borderColor: c.cristalBorde, // ...luminoso.
@@ -160,11 +161,13 @@ const useEstilos = crearEstilos((c) => ({
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
     backgroundColor: c.cristal, // Cristal.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     borderWidth: 1, // Canto...
     borderColor: c.cristalBorde, // ...luminoso.
+    boxShadow: sombraTecla(c, c.textoSecundario), // Tecla de cristal en relieve.
   },
-  // X pulsada.
-  cerrarPulsado: { transform: [{ scale: 0.9 }] },
+  // X pulsada: se hunde.
+  cerrarPulsado: { transform: [{ scale: 0.9 }, { translateY: 1 }], boxShadow: sombraTecla(c, c.textoSecundario, true) },
 }));
 
 // Animaciones CSS de la web (las hace el navegador sin JavaScript).

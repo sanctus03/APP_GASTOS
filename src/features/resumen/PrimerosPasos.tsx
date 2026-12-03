@@ -15,7 +15,7 @@ import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, REFLEJO_LENTE, sombraLente, useTema } from '@/compartido/tema';
 // Utilidades.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -99,6 +99,8 @@ const useEstilos = crearEstilos((c) => ({
     height: 24, // Alto.
     borderRadius: 12, // Redondo.
     backgroundColor: c.primarioSuave, // Verde claro.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
+    boxShadow: sombraLente(c, c.primario), // Volumen de esfera.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },

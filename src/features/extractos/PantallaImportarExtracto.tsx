@@ -21,7 +21,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 // Estado local y cálculos memorizados.
 import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -34,7 +34,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
 import { fechaCorta, hoyTexto, mesActual, mesDeFecha, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, REFLEJO_LENTE, relieveInterior, relieveTintado, sombraLente, tipografia, useTema } from '@/compartido/tema';
 // Ids únicos.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -346,7 +346,7 @@ export default function PantallaImportarExtracto() {
       <Pantalla>
         <Tarjeta>
           {/* Icono de éxito. */}
-          <View style={[estilos.circuloGrande, { backgroundColor: colores.ingresoSuave }]}>
+          <View style={[estilos.circuloGrande, { backgroundColor: colores.ingresoSuave, boxShadow: sombraLente(colores, colores.ingreso) } as ViewStyle]}>
             <Icono nombre="checkmark-circle" tamano={34} color={colores.ingreso} />
           </View>
           {/* Título. */}
@@ -486,14 +486,14 @@ export default function PantallaImportarExtracto() {
         )}
         {/* Mensaje informativo. */}
         {informacion ? (
-          <View style={[estilos.aviso, { backgroundColor: colores.primarioSuave }]}>
+          <View style={[estilos.aviso, relieveTintado(colores, colores.primario)]}>
             <Icono nombre="information-circle-outline" tamano={18} color={colores.primario} />
             <Text style={[texto.normal, estilos.flexible]}>{informacion}</Text>
           </View>
         ) : null}
         {/* Mensaje de error. */}
         {error ? (
-          <View style={[estilos.aviso, { backgroundColor: colores.gastoSuave }]}>
+          <View style={[estilos.aviso, relieveTintado(colores, colores.gasto)]}>
             <Icono nombre="alert-circle-outline" tamano={18} color={colores.gasto} />
             <Text style={[texto.normal, estilos.flexible]}>{error}</Text>
           </View>
@@ -627,9 +627,9 @@ const useEstilos = crearEstilos((c) => ({
   // Lista de filas.
   lista: { gap: 2, marginHorizontal: -espacio.xs },
   // Círculo grande del icono de éxito.
-  circuloGrande: { width: 64, height: 64, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  circuloGrande: { width: 64, height: 64, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', backgroundImage: REFLEJO_LENTE },
   // Texto centrado.
   centrado: { textAlign: 'center' },
   // Caja del saldo de la cuenta.
-  cajaSaldo: { gap: espacio.xs, backgroundColor: c.tarjetaSuave, borderRadius: radio.m, padding: espacio.m },
+  cajaSaldo: { ...relieveInterior(c), gap: espacio.xs, borderRadius: radio.m, padding: espacio.m },
 }));

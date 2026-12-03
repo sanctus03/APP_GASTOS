@@ -13,7 +13,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
@@ -26,7 +26,7 @@ import { fechaLegible, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Formatos de porcentaje y cifras abreviadas.
 import { formatearCompacto, formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, REFLEJO_LENTE, relieveInterior, relieveTintado, sombraLente, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app (moneda).
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -168,16 +168,16 @@ function Leyenda() {
 
 // Caja pequeña con un icono, un título y una cifra.
 function CajaCifra({ icono, titulo, valor, color, fondo }: { icono: 'arrow-down' | 'arrow-up'; titulo: string; valor: string; color: string; fondo: string }) {
-  // Textos del modo actual.
-  const { texto } = useTema();
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Caja.
+  // Caja: una lámina en relieve teñida de su color (verde o rojo).
   return (
-    <View style={estilos.caja}>
-      {/* Icono y título. */}
+    <View style={[estilos.caja, relieveTintado(colores, color)]}>
+      {/* Icono (en una lente de cristal) y título. */}
       <View style={estilos.filaIcono}>
-        <View style={[estilos.circulo, { backgroundColor: fondo }]}>
+        <View style={[estilos.circulo, { backgroundColor: fondo, boxShadow: sombraLente(colores, color) } as ViewStyle]}>
           <Icono nombre={icono} tamano={14} color={color} />
         </View>
         <Text style={texto.secundario}>{titulo}</Text>
@@ -390,7 +390,7 @@ export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy
           <FilaDato etiqueta={t('Lo que te ha sobrado')} valor={dinero(ahorrado)} color={cumplido ? colores.ingreso : colores.aviso} />
           <BarraProgreso proporcion={Math.min(1, proporcion)} color={cumplido ? colores.ingreso : colores.aviso} />
           {/* Mensaje según se haya cumplido o no. */}
-          <View style={[estilos.aviso, { backgroundColor: cumplido ? colores.ingresoSuave : colores.avisoSuave }]}>
+          <View style={[estilos.aviso, relieveTintado(colores, cumplido ? colores.ingreso : colores.aviso)]}>
             <Icono nombre={cumplido ? 'checkmark-circle' : 'alert-circle-outline'} tamano={18} color={cumplido ? colores.ingreso : colores.aviso} />
             <Text style={[texto.normal, estilos.flexible]}>
               {cumplido
@@ -418,12 +418,12 @@ const useEstilos = crearEstilos((c) => ({
   cifraGrande: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
   // Fila de las dos cajas.
   cajas: { flexDirection: 'row', gap: espacio.s },
-  // Caja de una cifra.
-  caja: { flex: 1, gap: espacio.xs, backgroundColor: c.tarjetaSuave, borderRadius: radio.m, padding: espacio.m },
+  // Caja de una cifra (el relieve teñido lo pone relieveTintado).
+  caja: { flex: 1, gap: espacio.xs, borderRadius: radio.m, padding: espacio.m },
   // Icono y título de la caja.
   filaIcono: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Circulito del icono.
-  circulo: { width: 22, height: 22, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Circulito del icono: una lente de cristal.
+  circulo: { width: 22, height: 22, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Cifra de la caja.
   cifraCaja: { fontSize: 19, fontWeight: '800', letterSpacing: -0.3 },
   // Leyenda del gráfico.
@@ -432,10 +432,10 @@ const useEstilos = crearEstilos((c) => ({
   marca: { width: 12, height: 3, borderRadius: 2 },
   // Fila de la tabla.
   filaTabla: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs, paddingHorizontal: espacio.xs },
-  // Fila pulsable con algo de relleno.
-  filaPulsable: { paddingVertical: espacio.s, borderRadius: radio.s, backgroundColor: c.tarjetaSuave },
-  // Fila mientras se pulsa.
-  pulsada: { opacity: 0.6 },
+  // Fila pulsable: una tira de cristal en relieve.
+  filaPulsable: { ...relieveInterior(c), paddingVertical: espacio.s, borderRadius: radio.s, marginBottom: 2 },
+  // Fila mientras se pulsa: se hunde.
+  pulsada: { opacity: 0.75, transform: [{ translateY: 2 }] },
   // Columna del mes.
   celdaMes: { width: 52, fontSize: tipografia.pequeno, color: c.texto },
   // Texto del mes.
@@ -456,6 +456,6 @@ const useEstilos = crearEstilos((c) => ({
   punto: { width: 10, height: 10, borderRadius: 5 },
   // Ocupa el espacio sobrante.
   flexible: { flex: 1 },
-  // Caja de aviso del objetivo.
+  // Caja de aviso del objetivo (el relieve teñido lo pone relieveTintado).
   aviso: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, padding: espacio.m, borderRadius: radio.m },
 }));

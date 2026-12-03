@@ -15,7 +15,7 @@ import { Animated, Pressable, Text, View } from 'react-native';
 // Icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, sombraCristal, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, reflejoCristal, sombraCristal, sombraTecla, useTema } from '@/compartido/tema';
 // Longitud del PIN.
 import { LONGITUD_PIN } from './cifrado';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -152,20 +152,21 @@ const useEstilos = crearEstilos((c) => ({
   teclado: { gap: espacio.m },
   // Fila de tres teclas.
   fila: { flexDirection: 'row', gap: espacio.xl },
-  // Tecla redonda de cristal (como el teclado de desbloqueo del iPhone).
+  // Tecla redonda de cristal en 3D (como el teclado de desbloqueo del iPhone, pero con grosor).
   tecla: {
     width: TECLA, // Ancho.
     height: TECLA, // Alto.
     borderRadius: TECLA / 2, // Redonda.
     backgroundColor: c.cristal, // Cristal translúcido.
+    backgroundImage: reflejoCristal(c), // Reflejos del cristal.
     borderWidth: 1, // Canto...
     borderColor: c.cristalBorde, // ...luminoso.
-    boxShadow: `${sombraCristal(c, 1)}, inset 0 1px 0 0 ${c.cristalBrillo}`, // Sombra y reflejo arriba.
+    boxShadow: sombraCristal(c, 1), // Relieve, grosor y sombra.
     alignItems: 'center', // Cifra centrada.
     justifyContent: 'center', // Cifra centrada.
   },
-  // Tecla mientras se pulsa: se ilumina y se hunde un poco.
-  teclaPulsada: { backgroundColor: c.primarioSuave, transform: [{ scale: 0.94 }] },
+  // Tecla mientras se pulsa: se ilumina y se hunde (pierde el grosor, como una tecla de verdad).
+  teclaPulsada: { backgroundColor: c.primarioSuave, transform: [{ scale: 0.95 }, { translateY: 3 }], boxShadow: sombraTecla(c, c.primario, true) },
   // Tecla apagada (durante la espera).
   apagada: { opacity: 0.4 },
   // Número de la tecla.

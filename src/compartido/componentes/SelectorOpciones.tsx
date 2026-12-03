@@ -9,7 +9,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+import { BRILLO_TECLA, crearEstilos, espacio, radio, sombraTecla, tipografia, useTema } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 
@@ -59,7 +59,7 @@ export function SelectorOpciones<T,>({ etiqueta, opciones, valor, onCambiar }: P
               accessibilityState={{ selected: elegida }} // Indica si está elegida.
               style={({ pressed }) => [
                 estilos.pildora, // Píldora de cristal.
-                elegida && [estilos.pildoraElegida, { borderColor: color + '80', backgroundColor: color + '1F' }], // Lente tintada si está elegida.
+                elegida && { borderColor: color + '80', backgroundColor: color + '1F', boxShadow: sombraTecla(colores, color) }, // Tecla tintada (con canto de su color) si está elegida.
                 pressed && estilos.pulsada, // Se hunde al pulsar.
               ]}
             >
@@ -83,7 +83,7 @@ const useEstilos = crearEstilos((c) => ({
   etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
   // Opciones en fila con salto de línea.
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Píldora con borde y fondo suave.
+  // Píldora: una tecla de cristal en relieve (franja de luz arriba y canto gris por debajo).
   pildora: {
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
@@ -92,13 +92,13 @@ const useEstilos = crearEstilos((c) => ({
     paddingHorizontal: espacio.m, // Relleno horizontal.
     borderRadius: radio.total, // Forma de píldora.
     borderWidth: 1, // Borde.
-    borderColor: c.borde, // Gris claro.
-    backgroundColor: c.tarjetaSuave, // Hueco de cristal.
+    borderColor: c.cristalBorde, // Canto luminoso.
+    backgroundColor: c.cristal, // Cristal.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
+    boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
   },
-  // Píldora elegida: reflejo arriba y una sombra pequeña (parece una lente que sobresale).
-  pildoraElegida: { boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}, 0 4px 12px -6px ${c.cristalSombra}` },
-  // Al pulsar se hunde.
-  pulsada: { transform: [{ scale: 0.96 }] },
+  // Al pulsar se hunde (como una tecla).
+  pulsada: { transform: [{ scale: 0.97 }, { translateY: 2 }] },
   // Texto normal.
   texto: { fontSize: tipografia.pequeno, color: c.texto },
   // Texto en negrita para la opción elegida.

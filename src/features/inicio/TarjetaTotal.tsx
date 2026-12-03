@@ -3,8 +3,8 @@
 // -----------------------------------------------------------------------------
 // Bloque de "cristal de color" que abre la página de Inicio: una lámina gruesa
 // con el degradado de la marca, un reflejo de luz arriba a la izquierda, dos
-// esferas de cristal flotando en la esquina y una sombra del mismo color que la
-// despega del fondo. Al tocarlo se inclina en 3D hacia el dedo (con un brillo
+// esferas de cristal flotando en la esquina, su canto verde oscuro asomando
+// por debajo (1.6.6) y una sombra del mismo color que la despega del fondo. Al tocarlo se inclina en 3D hacia el dedo (con un brillo
 // en ese punto) y vuelve a su sitio al soltar. Todas sus medidas (letra,
 // rellenos, iconos y adornos) son un 15 % más pequeñas que las originales, para
 // que ocupe menos y se vean antes las cuentas. Muestra:
@@ -22,7 +22,7 @@ import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 // Componente de icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia } from '@/compartido/tema';
+import { bloqueColor, crearEstilos, espacio, PASTILLA_SOBRE_COLOR, radio, REFLEJO_LENTE, tipografia } from '@/compartido/tema';
 // Inclinación 3D al tocar.
 import { useInclinacion3D } from '@/compartido/efectos/useInclinacion3D';
 // Formato de dinero con la moneda elegida.
@@ -184,13 +184,10 @@ const useEstilos = crearEstilos((c) => ({
   // Tarjeta con esquinas redondeadas; overflow oculta los adornos que se salen.
   tarjeta: {
     backgroundColor: c.degradadoFin, // Color de respaldo.
-    // Reflejo de luz arriba a la izquierda sobre el degradado de la marca (de arriba a la izquierda a abajo a la derecha).
-    backgroundImage: `radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(135deg, ${c.degradadoInicio} 0%, ${c.degradadoFin} 100%)`,
+    ...bloqueColor(c.degradadoFin), // Bloque grueso: canto verde oscuro en dos tonos, abombado y sombra de color.
+    // Reflejo de luz arriba a la izquierda, sombra suave abajo y el degradado de la marca (de arriba a la izquierda a abajo a la derecha).
+    backgroundImage: `radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.12) 100%), linear-gradient(135deg, ${c.degradadoInicio} 0%, ${c.degradadoFin} 100%)`,
     borderRadius: radio.l + 4, // Esquinas algo más redondeadas que una tarjeta normal.
-    borderWidth: 1, // Canto del cristal...
-    borderColor: 'rgba(255, 255, 255, 0.22)', // ...claro.
-    // Canto de luz arriba (por dentro), canto oscuro abajo (grosor) y sombra del color de la marca (flota).
-    boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 0 rgba(0, 0, 0, 0.12), 0 22px 44px -20px ${c.degradadoFin}, 0 2px 6px -2px rgba(0, 0, 0, 0.2)`,
     padding: r(espacio.xl), // Relleno interior.
     gap: r(espacio.s), // Separación entre elementos.
     overflow: 'hidden', // Recorta las esferas decorativas.
@@ -212,7 +209,7 @@ const useEstilos = crearEstilos((c) => ({
     flexDirection: 'row', // Icono, texto y flecha en fila.
     alignItems: 'center', // Centrados.
     gap: 4, // Separación.
-    backgroundColor: BLANCO_FONDO, // Fondo blanco transparente.
+    ...PASTILLA_SOBRE_COLOR, // Cristal blanco en relieve.
     borderRadius: radio.total, // Forma de píldora.
     paddingVertical: 4, // Relleno vertical.
     paddingHorizontal: r(espacio.m), // Relleno lateral.
@@ -240,6 +237,8 @@ const useEstilos = crearEstilos((c) => ({
     height: r(32), // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: BLANCO_FONDO, // Blanco transparente.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
+    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 2px 0 0 rgba(0, 0, 0, 0.14)', // Brillo y canto.
     alignItems: 'center', // Icono centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
   },
@@ -255,14 +254,11 @@ const useEstilos = crearEstilos((c) => ({
   textoAviso: { color: BLANCO, fontSize: r(tipografia.pequeno) },
   // Contenedor de pastillas: en fila y saltando de línea si no caben.
   pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: r(espacio.s), marginTop: r(espacio.s) },
-  // Cada pastilla: casi media fila (caben dos por fila), con fondo blanco transparente.
+  // Cada pastilla: casi media fila (caben dos por fila), una lámina de cristal blanco en relieve.
   pastilla: {
+    ...PASTILLA_SOBRE_COLOR, // Cristal blanco con brillo arriba, canto y sombra.
     flexBasis: '46%', // Algo menos de la mitad (el resto es la separación).
     flexGrow: 1, // Crece para rellenar la fila.
-    backgroundColor: BLANCO_FONDO, // Cristal blanco transparente.
-    borderWidth: 1, // Canto...
-    borderColor: 'rgba(255, 255, 255, 0.16)', // ...claro.
-    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.22)', // Reflejo arriba.
     borderRadius: radio.m, // Esquinas redondeadas.
     paddingVertical: r(espacio.s), // Relleno arriba y abajo.
     paddingHorizontal: r(espacio.m), // Relleno a los lados.

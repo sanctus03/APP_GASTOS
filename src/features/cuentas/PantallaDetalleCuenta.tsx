@@ -30,7 +30,7 @@ import { fechaCorta, hoyTexto, mesActual } from '@/compartido/fechas';
 // Formato de porcentajes.
 import { importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { bloqueColor, crearEstilos, espacio, PASTILLA_SOBRE_COLOR, radio, REFLEJO_LENTE, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -132,7 +132,7 @@ export default function PantallaDetalleCuenta() {
       />
 
       {/* Bloque de color con el saldo. */}
-      <View style={[estilos.cabecera, { backgroundColor: cuenta.color }]}>
+      <View style={[estilos.cabecera, { backgroundColor: cuenta.color }, bloqueColor(cuenta.color)]}>
         {/* Fila: icono del tipo y tipo · banco. */}
         <View style={estilos.filaCabecera}>
           {/* Círculo con el icono. */}
@@ -310,8 +310,8 @@ const useEstilos = crearEstilos((c) => ({
   botonCabecera: { paddingHorizontal: espacio.l },
   // Texto del botón "Editar".
   textoBotonCabecera: { color: c.primario, fontSize: tipografia.normal, fontWeight: '600' },
-  // Bloque de color con el saldo.
-  cabecera: { borderRadius: radio.l + 4, padding: espacio.xl, gap: espacio.s },
+  // Bloque grueso de cristal del color de la cuenta con el saldo (el relieve lo pone bloqueColor).
+  cabecera: { borderRadius: radio.l + 4, padding: espacio.xl, gap: espacio.s, overflow: 'hidden' },
   // Fila del icono y el tipo.
   filaCabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Círculo del icono.
@@ -320,6 +320,8 @@ const useEstilos = crearEstilos((c) => ({
     height: 32, // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: BLANCO_FONDO, // Blanco transparente.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
+    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 2px 0 0 rgba(0, 0, 0, 0.14)', // Brillo y canto.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },
@@ -331,16 +333,16 @@ const useEstilos = crearEstilos((c) => ({
   pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
   // Pastilla.
   pastilla: {
+    ...PASTILLA_SOBRE_COLOR, // Cristal blanco en relieve sobre el color.
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     gap: espacio.xs, // Separación.
-    backgroundColor: BLANCO_FONDO, // Fondo blanco transparente.
     borderRadius: radio.total, // Forma de píldora.
     paddingVertical: espacio.xs + 2, // Relleno vertical.
     paddingHorizontal: espacio.m, // Relleno horizontal.
   },
-  // Pastilla mientras se pulsa.
-  pastillaPulsada: { opacity: 0.7 },
+  // Pastilla mientras se pulsa: se hunde.
+  pastillaPulsada: { opacity: 0.85, transform: [{ translateY: 2 }] },
   // Texto de la pastilla.
   textoPastilla: { color: c.blanco, fontSize: tipografia.pequeno, fontWeight: '600' },
 }));

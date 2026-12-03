@@ -32,7 +32,7 @@ import { hoyTexto, mesActual, nombreMes, mesEnFrase } from '@/compartido/fechas'
 // Formato de porcentajes y símbolo de la moneda.
 import { porcentajeATexto, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, hueco, radio, REFLEJO_LENTE, relieveTintado, sombraLente, tipografia, useTema } from '@/compartido/tema';
 // Crear identificadores.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -299,22 +299,31 @@ const useEstilos = crearEstilos((c) => ({
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Mientras se pulsa.
   pulsada: { opacity: 0.7 },
-  // Círculo del icono.
-  circulo: { width: 30, height: 30, borderRadius: radio.total, backgroundColor: c.primarioSuave, alignItems: 'center', justifyContent: 'center' },
+  // Círculo del icono: una lente de cristal de la marca.
+  circulo: {
+    width: 30, // Ancho.
+    height: 30, // Alto.
+    borderRadius: radio.total, // Redondo.
+    backgroundColor: c.primarioSuave, // Tinte suave.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica.
+    boxShadow: sombraLente(c, c.primario), // Volumen de esfera.
+    alignItems: 'center', // Centrado.
+    justifyContent: 'center', // Centrado.
+  },
   // Título de la tarjeta.
   titulo: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto },
   // Subtítulo de cada bloque dentro de la tarjeta.
   subtitulo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
-  // Editor de la plantilla personalizada (caja con fondo suave).
-  editor: { gap: espacio.m, padding: espacio.m, borderRadius: radio.m, backgroundColor: c.tarjetaSuave, borderWidth: 1, borderColor: c.borde },
+  // Editor de la plantilla personalizada: una bandeja hundida en la tarjeta.
+  editor: { ...hueco(c), gap: espacio.m, padding: espacio.m, borderRadius: radio.m },
   // Bloque con separación interna.
   bloque: { gap: espacio.s },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
   // Caja del indicador de suma.
   suma: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, padding: espacio.m, borderRadius: radio.m },
-  // Fondo verde suave si la suma es 100.
-  sumaValida: { backgroundColor: c.ingresoSuave },
-  // Fondo naranja suave si no.
-  sumaInvalida: { backgroundColor: c.avisoSuave },
+  // Lámina verde en relieve si la suma es 100.
+  sumaValida: relieveTintado(c, c.ingreso),
+  // Lámina naranja en relieve si no.
+  sumaInvalida: relieveTintado(c, c.aviso),
 }));

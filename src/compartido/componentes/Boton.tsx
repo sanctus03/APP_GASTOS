@@ -14,7 +14,7 @@
 import { Platform, Pressable, Text, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, tipografia, useTema, type Colores } from '../tema';
+import { BRILLO_TECLA, crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, sombraGel, sombraTecla, tipografia, useTema, type Colores } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 
@@ -63,7 +63,9 @@ export function Boton({ titulo, onPress, variante = 'primario', icono, deshabili
         compacto && estilos.compacto, // Más pequeño si es compacto.
         estilos[variante], // Estilo propio de la variante.
         pressed && estilos.pulsado, // Hundido mientras se pulsa.
-        pressed && variante === 'primario' && estilos.primarioPulsado, // El gel pierde sombra al hundirse.
+        pressed && variante === 'primario' && estilos.primarioPulsado, // El gel pierde su canto al hundirse.
+        pressed && variante === 'secundario' && estilos.secundarioPulsado, // La tecla clara también.
+        pressed && variante === 'peligro' && estilos.peligroPulsado, // Y la roja.
         deshabilitado && estilos.deshabilitado, // Muy transparente si está desactivado.
       ]}
     >
@@ -93,27 +95,33 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Versión pequeña.
   compacto: { paddingVertical: espacio.s, paddingHorizontal: espacio.m },
-  // Gel del color de la marca: degradado de relieve, brillo arriba y sombra del mismo color.
+  // Tecla de gel del color de la marca: franja de brillo arriba, su canto más oscuro asomando por debajo y sombra de color.
   primario: {
     backgroundColor: c.primario, // Color de la marca.
     backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), // Relieve.
     borderColor: 'rgba(255, 255, 255, 0.18)', // Canto claro.
-    boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.35), 0 8px 20px -8px ${c.primario}`, // Brillo y sombra de color.
+    boxShadow: sombraGel(c.primario), // Brillo, canto 3D y sombra de color.
   },
-  // Gel hundido: casi sin sombra.
-  primarioPulsado: { boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.2), 0 2px 6px -4px ${c.primario}` },
-  // Cristal tintado del color de la marca.
+  // Gel hundido: el canto casi desaparece y baja un poco más (como una tecla).
+  primarioPulsado: { boxShadow: sombraGel(c.primario, true), transform: [{ scale: 0.98 }, { translateY: 2 }] },
+  // Tecla de cristal tintado del color de la marca.
   secundario: {
     backgroundColor: c.primarioSuave, // Tinte suave.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     borderColor: c.cristalBorde, // Canto luminoso.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+    boxShadow: sombraTecla(c, c.primario), // Relieve con canto teñido.
   },
-  // Cristal tintado de rojo.
+  // Tecla clara hundida.
+  secundarioPulsado: { boxShadow: sombraTecla(c, c.primario, true), transform: [{ scale: 0.98 }, { translateY: 2 }] },
+  // Tecla de cristal tintado de rojo.
   peligro: {
     backgroundColor: c.gastoSuave, // Tinte rojo suave.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     borderColor: c.cristalBorde, // Canto luminoso.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+    boxShadow: sombraTecla(c, c.gasto), // Relieve con canto rojo.
   },
+  // Tecla roja hundida.
+  peligroPulsado: { boxShadow: sombraTecla(c, c.gasto, true), transform: [{ scale: 0.98 }, { translateY: 2 }] },
   // Sin fondo.
   texto: { backgroundColor: 'transparent', paddingHorizontal: espacio.s },
   // Mientras se pulsa: se hunde (más pequeño y un poco más abajo).

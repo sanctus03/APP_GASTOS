@@ -12,13 +12,13 @@
 // Constants da acceso a la configuración de la app (la versión).
 import Constants from 'expo-constants';
 // Componentes básicos de React Native.
-import { Image, Text, View } from 'react-native';
+import { Image, Text, View, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, radio, sombraCristal, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // ¿Hay cifrado en esta plataforma?
 import { SEGURIDAD_DISPONIBLE } from '@/features/seguridad/plataforma';
 // Estado del bloqueo.
@@ -82,11 +82,13 @@ export function TarjetaEstado() {
 
 // Una chapa pequeña de cristal con icono y texto de color.
 function Chapa({ icono, texto, color }: { icono: NombreIcono; texto: string; color: string }) {
+  // Colores del modo actual (para el relieve).
+  const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Píldora tintada del color.
   return (
-    <View style={[estilos.chapa, { backgroundColor: color + '1C', borderColor: color + '33' }]}>
+    <View style={[estilos.chapa, { backgroundColor: color + '1C', borderColor: color + '33', boxShadow: sombraTecla(colores, color) } as ViewStyle]}>
       {/* Icono. */}
       <Icono nombre={icono} tamano={13} color={color} />
       {/* Texto. */}
@@ -100,7 +102,7 @@ const useEstilos = crearEstilos((c) => ({
   // Logo con el nombre al lado.
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   // Logo con esquinas redondeadas.
-  logo: { width: 52, height: 52, borderRadius: radio.m },
+  logo: { width: 52, height: 52, borderRadius: radio.m, boxShadow: sombraCristal(c, 2) },
   // Ocupa lo que sobra.
   flexible: { flex: 1 },
   // Nombre de la app.
@@ -109,8 +111,9 @@ const useEstilos = crearEstilos((c) => ({
   version: { fontSize: tipografia.pequeno, color: c.textoSecundario, fontWeight: '600', marginTop: 2 },
   // Chapas en fila (pasan a la línea siguiente si no caben).
   chapas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.xs + 2 },
-  // Cada chapa.
+  // Cada chapa: una pequeña tecla de cristal teñida (franja de luz arriba y canto de su color).
   chapa: {
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     gap: 4, // Separación.

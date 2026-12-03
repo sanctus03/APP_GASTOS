@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 
 // Valores del tema visual.
-import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, REFLEJO_LENTE, sombraGel, sombraLente, tipografia, useTema } from '../tema';
 // Hueco que ocupa la barra de pestañas flotante.
 import { huecoBarraPestanas } from '../cristal/BarraPestanas';
 // Componente de icono y su tipo.
@@ -44,7 +44,7 @@ interface PropsFila {
 // Fila de lista con icono, textos y valor.
 export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorValor, extra, onPress }: PropsFila) {
   // Textos del modo actual.
-  const { texto } = useTema();
+  const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Devolvemos la fila.
@@ -57,7 +57,7 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorVa
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]} // Estilo.
     >
       {/* Gema redondeada con el icono: el color + '22' es su tinte translúcido y el borde, su canto. */}
-      <View style={[estilos.circulo, { backgroundColor: colorIcono + '22', borderColor: colorIcono + '2E' }]}>
+      <View style={[estilos.circulo, { backgroundColor: colorIcono + '22', borderColor: colorIcono + '2E', boxShadow: sombraLente(colores, colorIcono) } as ViewStyle]}>
         {/* Icono con su color. */}
         <Icono nombre={icono} color={colorIcono} tamano={20} />
       </View>
@@ -207,7 +207,7 @@ const useEstilos = crearEstilos((c) => ({
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.xs, marginHorizontal: -espacio.xs, borderRadius: radio.m },
   // Al pulsar: un resaltado de cristal detrás de la fila.
   pulsada: { backgroundColor: c.cristal },
-  // Gema redondeada del icono, con canto y reflejo de luz arriba (volumen).
+  // Gema redondeada del icono en 3D: reflejo de cristal arriba a la izquierda, borde de abajo teñido y sombra corta.
   circulo: {
     width: 42, // Ancho.
     height: 42, // Alto.
@@ -215,7 +215,7 @@ const useEstilos = crearEstilos((c) => ({
     borderWidth: 1, // Canto (su color va con el de la categoría).
     alignItems: 'center', // Icono centrado.
     justifyContent: 'center', // Icono centrado.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de cristal.
   },
   // Columna de textos que ocupa el espacio central.
   textos: { flex: 1, gap: 2 },
@@ -247,7 +247,8 @@ const useEstilos = crearEstilos((c) => ({
     backgroundColor: c.primarioSuave, // Color principal suave.
     borderWidth: 1, // Canto...
     borderColor: c.cristalBorde, // ...luminoso.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}, 0 10px 24px -10px ${c.primario}`, // Reflejo y sombra de color.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica.
+    boxShadow: `${sombraLente(c, c.primario)}, 0 14px 26px -12px ${c.primario}`, // Volumen de esfera y sombra de color.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
     marginBottom: espacio.xs, // Separación con el título.
@@ -267,12 +268,12 @@ const useEstilos = crearEstilos((c) => ({
     backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), // Relieve (más claro arriba).
     borderWidth: 1, // Canto...
     borderColor: 'rgba(255, 255, 255, 0.25)', // ...claro.
-    boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 14px 28px -10px ${c.primario}, 0 4px 10px -4px ${c.cristalSombra}`, // Brillo y sombras.
+    boxShadow: `${sombraGel(c.primario)}, 0 4px 10px -4px ${c.cristalSombra}`, // Brillo, canto 3D y sombras.
     alignItems: 'center', // Icono centrado horizontalmente.
     justifyContent: 'center', // Y verticalmente.
     // En la web, el hundimiento es una transición suave.
     ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '160ms', cursor: 'pointer' } as ViewStyle) : null),
   },
-  // Botón flotante pulsado: se hunde.
-  flotantePulsado: { transform: [{ scale: 0.92 }] },
+  // Botón flotante pulsado: se hunde (pierde el canto y baja un poco).
+  flotantePulsado: { transform: [{ scale: 0.94 }, { translateY: 2 }], boxShadow: sombraGel(c.primario, true) },
 }));

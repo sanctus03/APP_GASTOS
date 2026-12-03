@@ -1,20 +1,21 @@
 // =============================================================================
-// BARRAS DE PROGRESO
+// BARRAS DE PROGRESO EN 3D
 // -----------------------------------------------------------------------------
 //   - BarraProgreso: una barra que se llena según una proporción (0 a 1).
 //   - BarraSegmentada: una barra dividida en trozos de colores (el reparto),
 //     con una pequeña separación entre trozos.
-// Desde la 1.6.5 parecen de cristal: el hueco está hundido (sombra interior) y
-// la parte llena es de "gel" (un brillo arriba que da volumen).
+// Desde la 1.6.6 son 3D: el carril es un surco HUNDIDO en el cristal (sombra
+// por dentro arriba y un labio de luz abajo) y lo lleno es un TUBO de gel de
+// color (franja de brillo arriba, más oscuro abajo y un resplandor suave).
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 
 // Utilidad para limitar números.
 import { limitar } from '../utilidades';
 // Valores del tema visual.
-import { crearEstilos, degradadoGel, radio, useTema } from '../tema';
+import { crearEstilos, hueco, radio, tuboGel, useTema } from '../tema';
 
 // Propiedades de la barra simple.
 interface PropsProgreso {
@@ -33,10 +34,10 @@ export function BarraProgreso({ proporcion, color, alto = 10 }: PropsProgreso) {
   const porcentaje = limitar(proporcion, 0, 1) * 100;
   // Devolvemos la barra.
   return (
-    // Hueco de cristal de la barra.
+    // Surco hundido de la barra.
     <View style={[estilos.fondo, { height: alto }]}>
-      {/* Parte llena de gel con el ancho proporcional y el color indicado. */}
-      <View style={[estilos.lleno, { width: `${porcentaje}%`, backgroundColor: color, backgroundImage: degradadoGel(color, oscuro) }]} />
+      {/* Tubo de gel con el ancho proporcional y el color indicado (sin nada si está vacía). */}
+      {porcentaje > 0 ? <View style={[estilos.lleno, { width: `${porcentaje}%` }, tuboGel(color, oscuro) as ViewStyle]} /> : null}
     </View>
   );
 }
@@ -51,16 +52,18 @@ interface PropsSegmentada {
 export function BarraSegmentada({ segmentos, alto = 14 }: PropsSegmentada) {
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // ¿Modo oscuro? (el brillo del gel es distinto).
+  const { oscuro } = useTema();
   // Devolvemos la barra.
   return (
-    // Fila con los trozos (separados por un hueco de 2 píxeles).
+    // Surco hundido con los trozos dentro (separados por un hueco de 2 píxeles).
     <View style={[estilos.fila, { height: alto }]}>
       {/* Cada trozo ocupa espacio según su valor (flex reparte el ancho proporcionalmente). */}
       {segmentos
         .filter((segmento) => segmento.valor > 0) // Ignoramos los trozos vacíos.
         .map((segmento, indice) => (
-          // Trozo con su color; flex = su valor.
-          <View key={indice} style={[estilos.trozo, { flex: segmento.valor, backgroundColor: segmento.color }]} />
+          // Trozo de gel con su color; flex = su valor.
+          <View key={indice} style={[estilos.trozo, { flex: segmento.valor }, tuboGel(segmento.color, oscuro) as ViewStyle]} />
         ))}
     </View>
   );
@@ -68,18 +71,25 @@ export function BarraSegmentada({ segmentos, alto = 14 }: PropsSegmentada) {
 
 // Estilos de las barras (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Hueco hundido con esquinas totalmente redondeadas; overflow oculta lo que se salga.
+  // Surco hundido con esquinas totalmente redondeadas; overflow oculta lo que se salga.
   fondo: {
+    ...hueco(c), // Hundido en el cristal.
     width: '100%', // Todo el ancho.
-    backgroundColor: c.borde, // Gris translúcido.
     borderRadius: radio.total, // Píldora.
     overflow: 'hidden', // Nada se sale.
-    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Sombra interior: parece un surco en el cristal.
   },
-  // Parte llena: píldora de gel.
+  // Parte llena: tubo de gel en forma de píldora.
   lleno: { height: '100%', borderRadius: radio.total },
-  // Trozos en fila con una separación entre ellos (se ve el fondo de la tarjeta) y extremos redondeados.
-  fila: { width: '100%', flexDirection: 'row', gap: 2, borderRadius: radio.total, overflow: 'hidden' },
-  // Cada trozo con esquinas ligeramente redondeadas.
-  trozo: { borderRadius: 3 },
+  // Surco con los trozos en fila, separados entre sí, y un relleno fino para que se vean dentro.
+  fila: {
+    ...hueco(c), // Hundido en el cristal.
+    width: '100%', // Todo el ancho.
+    flexDirection: 'row', // Trozos en fila.
+    gap: 2, // Separación entre trozos.
+    padding: 1.5, // Los trozos quedan dentro del surco.
+    borderRadius: radio.total, // Píldora.
+    overflow: 'hidden', // Nada se sale.
+  },
+  // Cada trozo con esquinas redondeadas.
+  trozo: { borderRadius: radio.total },
 }));

@@ -9,7 +9,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
@@ -17,7 +17,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Formato de porcentajes e importes.
 import { formatearPorcentaje, importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, REFLEJO_LENTE, sombraLente, sombraTecla, superficieCristal, tipografia, tuboGel, useTema } from '@/compartido/tema';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
 // Saber si una cuenta da intereses.
@@ -44,7 +44,7 @@ interface PropsFicha {
 // Recuadro con la información de una cuenta.
 export function FichaCuenta({ porcion, onPress }: PropsFicha) {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Separamos la cuenta y su proporción.
@@ -72,11 +72,11 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
       style={({ pressed }) => [estilos.ficha, pressed && estilos.pulsada]} // Estilo.
     >
       {/* Franja superior con el color de la cuenta. */}
-      <View style={[estilos.franja, { backgroundColor: cuenta.color }]} />
+      <View style={[estilos.franja, tuboGel(cuenta.color, oscuro) as ViewStyle]} />
       {/* Fila superior: icono a la izquierda y porcentaje a la derecha. */}
       <View style={estilos.filaSuperior}>
         {/* Círculo con el icono del tipo, en el color de la cuenta. */}
-        <View style={[estilos.circulo, { backgroundColor: cuenta.color + '1F' }]}>
+        <View style={[estilos.circulo, { backgroundColor: cuenta.color + '1F', borderColor: cuenta.color + '30', boxShadow: sombraLente(colores, cuenta.color) } as ViewStyle]}>
           {/* Icono del tipo de cuenta. */}
           <Icono nombre={tipo.icono} color={cuenta.color} tamano={20} />
         </View>
@@ -135,7 +135,7 @@ export function FichaNuevaCuenta({ onPress }: { onPress: () => void }) {
       style={({ pressed }) => [estilos.ficha, estilos.nueva, pressed && estilos.pulsada]} // Estilo.
     >
       {/* Círculo verde claro con un "+". */}
-      <View style={[estilos.circulo, { backgroundColor: colores.primarioSuave }]}>
+      <View style={[estilos.circulo, { backgroundColor: colores.primarioSuave, borderColor: colores.primario + '30', boxShadow: sombraLente(colores, colores.primario) } as ViewStyle]}>
         {/* Icono "+". */}
         <Icono nombre="add" color={colores.primario} tamano={24} />
       </View>
@@ -157,14 +157,14 @@ const useEstilos = crearEstilos((c) => ({
     gap: espacio.xs, // Separación entre elementos.
     overflow: 'hidden', // Recorta la franja de color con las esquinas redondeadas.
   },
-  // Franja de color pegada arriba, de lado a lado.
-  franja: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },
-  // Opacidad al pulsar.
-  pulsada: { transform: [{ scale: 0.97 }] },
+  // Franja de gel de color pegada arriba, de lado a lado.
+  franja: { position: 'absolute', top: 0, left: 0, right: 0, height: 5 },
+  // Al pulsar: se hunde (más pequeña y un poco más abajo).
+  pulsada: { transform: [{ scale: 0.97 }, { translateY: 2 }] },
   // Fila del icono y el porcentaje.
   filaSuperior: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: espacio.xs },
-  // Círculo del icono.
-  circulo: { width: 40, height: 40, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Círculo del icono: una lente de cristal del color de la cuenta.
+  circulo: { width: 40, height: 40, borderRadius: radio.total, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Porcentaje del total, en negrita suave.
   porcentaje: { fontWeight: '700' },
   // Nombre de la cuenta en seminegrita.
@@ -180,6 +180,8 @@ const useEstilos = crearEstilos((c) => ({
     alignSelf: 'flex-start', // Solo ocupa lo que necesita.
     gap: 4, // Separación.
     backgroundColor: c.ingresoSuave, // Verde muy suave.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
+    boxShadow: sombraTecla(c, c.ingreso), // Pequeña tecla con canto verde.
     borderRadius: radio.total, // Forma de píldora.
     paddingVertical: 2, // Relleno vertical.
     paddingHorizontal: espacio.s, // Relleno horizontal.
@@ -190,18 +192,17 @@ const useEstilos = crearEstilos((c) => ({
   huecoRendimiento: { height: 20, marginBottom: espacio.xs },
   // Texto de la pastilla de rendimiento.
   textoRendimiento: { color: c.ingreso, fontSize: 12, fontWeight: '700', flexShrink: 1 },
-  // Ficha de "añadir": borde discontinuo, sin fondo y con el contenido centrado.
+  // Ficha de "añadir": un hueco hundido en el cristal con borde discontinuo y el contenido centrado.
   nueva: {
+    ...hueco(c), // Hundida (fondo, sombras).
     width: 132, // Más estrecha que una ficha normal.
     borderStyle: 'dashed', // Borde discontinuo.
     borderColor: c.primario, // Color principal.
     paddingTop: espacio.l, // Sin hueco extra arriba (esta ficha no tiene franja).
-    backgroundColor: 'transparent', // Sin fondo.
     backgroundImage: 'none', // Sin reflejo.
     alignItems: 'center', // Centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
     gap: espacio.s, // Separación entre icono y texto.
-    boxShadow: 'none', // Sin sombra.
   },
   // Texto "Añadir cuenta" centrado.
   textoNueva: { textAlign: 'center' },

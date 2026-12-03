@@ -23,7 +23,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, REFLEJO_LENTE, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Utilidades.
 import { confirmar, crearId, limitar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -210,6 +210,8 @@ const useEstilos = crearEstilos((c) => ({
     height: 36, // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: c.primarioSuave, // Verde claro.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (botón de cristal).
+    boxShadow: sombraTecla(c, c.primario), // Relieve con canto verde.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },

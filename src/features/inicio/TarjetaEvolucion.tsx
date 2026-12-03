@@ -14,7 +14,7 @@
 // useMemo evita repetir cálculos; useState guarda el plazo elegido.
 import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
-import { Text, View } from 'react-native';
+import { Text, View, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { GraficoLineas } from '@/compartido/componentes/GraficoLineas';
@@ -26,7 +26,7 @@ import { mesActual, nombreMes, sumarMeses, mesEnFrase } from '@/compartido/fecha
 // Cifras abreviadas para el eje.
 import { formatearCompacto } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, tuboGel, useTema } from '@/compartido/tema';
 // Datos de la app (moneda).
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -66,7 +66,7 @@ interface Props {
 // Componente TarjetaEvolucion.
 export function TarjetaEvolucion({ cuentas }: Props) {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Función para mostrar importes.
@@ -105,9 +105,9 @@ export function TarjetaEvolucion({ cuentas }: Props) {
       <SelectorOpciones<number> opciones={PLAZOS} valor={plazo} onCambiar={setPlazo} />
       {/* Leyenda de las dos líneas. */}
       <View style={estilos.leyenda}>
-        <View style={[estilos.marca, { backgroundColor: colores.primario }]} />
+        <View style={[estilos.marca, tuboGel(colores.primario, oscuro) as ViewStyle]} />
         <Text style={texto.secundario}>{t('Con previsión')}</Text>
-        <View style={[estilos.marca, { backgroundColor: colores.textoSecundario }]} />
+        <View style={[estilos.marca, tuboGel(colores.textoSecundario, oscuro) as ViewStyle]} />
         <Text style={texto.secundario}>{t('Sin intereses ni rentabilidad')}</Text>
       </View>
       {/* Gráfico. */}
@@ -142,5 +142,5 @@ const useEstilos = crearEstilos(() => ({
   // Leyenda del gráfico.
   leyenda: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, flexWrap: 'wrap' },
   // Marca de color de la leyenda.
-  marca: { width: 12, height: 3, borderRadius: 2 },
+  marca: { width: 14, height: 5, borderRadius: 3 }, // Tubito de gel con el color de la línea.
 }));

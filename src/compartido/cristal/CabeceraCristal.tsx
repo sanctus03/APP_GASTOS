@@ -82,6 +82,10 @@ const useEstilos = crearEstilos((c) => ({
     backgroundColor: c.cristalBarra, // Cristal.
     borderBottomWidth: 1, // Línea fina abajo...
     borderBottomColor: c.cristalBorde, // ...del color del canto.
+    // Cristal grueso (1.6.6): luz que atraviesa por el borde de abajo y una sombra suave que la despega del contenido.
+    boxShadow: `inset 0 -1px 0 0 ${c.cristalCaustica}, 0 10px 24px -18px ${c.cristalSombra}`,
+    // Velo de luz arriba, como el reflejo del cielo en el cristal de iOS.
+    backgroundImage: `linear-gradient(180deg, ${c.cristalCaustica} 0%, rgba(255, 255, 255, 0) 70%)`,
     // En la web, el fundido lo hace el navegador (sin JavaScript).
     ...(Platform.OS === 'web' ? { transitionProperty: 'opacity', transitionDuration: '220ms' } : null),
   },

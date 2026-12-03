@@ -15,7 +15,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual: paletas, medidas y tipos.
-import { crearEstilos, espacio, paletaClara, paletaOscura, radio, useTema, type Apariencia, type Colores } from '@/compartido/tema';
+import { crearEstilos, espacio, paletaClara, paletaOscura, radio, relieveInterior, sombraTecla, useTema, type Apariencia, type Colores } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -93,18 +93,17 @@ const useEstilos = crearEstilos((c) => ({
   fila: { flexDirection: 'row', gap: espacio.s },
   // Cada opción ocupa un tercio.
   opcion: {
+    ...relieveInterior(c), // Lámina en relieve dentro de la tarjeta.
     flex: 1, // Mismo ancho para las tres.
     gap: espacio.s, // Separación interior.
     padding: espacio.s, // Relleno.
     borderRadius: radio.m + 2, // Esquinas.
     borderWidth: 1.5, // Borde.
-    borderColor: c.borde, // Color del borde.
-    backgroundColor: c.tarjetaSuave, // Fondo suave.
   },
-  // Opción elegida: borde del color principal.
-  elegida: { borderColor: c.primario },
-  // Opacidad al pulsar.
-  pulsada: { opacity: 0.7 },
+  // Opción elegida: borde y canto del color principal.
+  elegida: { borderColor: c.primario, boxShadow: sombraTecla(c, c.primario) },
+  // Al pulsar: se hunde un poco.
+  pulsada: { opacity: 0.85, transform: [{ translateY: 2 }] },
   // Muestra en miniatura.
   muestra: { flexDirection: 'row', height: 54, borderRadius: radio.s, overflow: 'hidden', borderWidth: 1, borderColor: c.borde },
   // Cada mitad de la muestra.

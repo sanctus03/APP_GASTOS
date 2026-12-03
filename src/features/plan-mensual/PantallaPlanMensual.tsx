@@ -30,7 +30,7 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorPeriodo } from '@/features/periodo/SelectorPeriodo';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, degradadoGel, espacio, esPaletaOscura, hueco, radio, sombraGel, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -230,17 +230,17 @@ const useEstilos = crearEstilos((c) => ({
   progresoTexto: { fontSize: tipografia.pequeno, color: c.textoSecundario, fontWeight: '600' },
   // Nota final centrada.
   nota: { textAlign: 'center', paddingHorizontal: espacio.m },
-  // Casilla vacía (círculo con borde).
+  // Casilla vacía: un hoyo redondo hundido en el cristal.
   casilla: {
+    ...hueco(c), // Hundida (fondo, sombras).
     width: 28, // Ancho.
     height: 28, // Alto.
     borderRadius: radio.total, // Redonda.
     borderWidth: 2, // Borde.
-    borderColor: c.borde, // Gris.
     alignItems: 'center', // Icono centrado.
     justifyContent: 'center', // Icono centrado.
     marginLeft: espacio.xs, // Separación del importe.
   },
-  // Casilla marcada (verde).
-  casillaMarcada: { backgroundColor: c.primario, borderColor: c.primario },
+  // Casilla marcada: una gota de gel verde que sobresale (con su canto 3D).
+  casillaMarcada: { backgroundColor: c.primario, borderColor: c.primario, backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), boxShadow: sombraGel(c.primario) },
 }));

@@ -9,7 +9,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { Icono } from '@/compartido/componentes/Icono';
@@ -17,7 +17,7 @@ import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 // Fecha corta ("3 nov 2026").
 import { fechaCorta } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, REFLEJO_LENTE, sombraGel, sombraLente, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Categorías de gastos e ingresos.
@@ -81,7 +81,7 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
           accessibilityRole="checkbox" // Es una casilla.
           accessibilityState={{ checked: incluida }} // Marcada o no.
           accessibilityLabel={incluida ? t('No añadir este movimiento') : t('Añadir este movimiento')} // Lectura.
-          style={[estilos.casilla, incluida && { backgroundColor: colores.primario, borderColor: colores.primario }]}
+          style={[estilos.casilla, incluida && { backgroundColor: colores.primario, borderColor: colores.primario, boxShadow: sombraGel(colores.primario) }]}
         >
           {/* Marca de "sí" cuando está incluida. */}
           {incluida ? <Icono nombre="checkmark" tamano={16} color={colores.sobrePrimario} /> : null}
@@ -89,7 +89,7 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
         {/* Resto de la fila: al tocarla se abre el editor. */}
         <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityLabel={t('Cambiar tipo o categoría de {0}', fila.concepto)} style={estilos.cuerpo}>
           {/* Icono de la categoría. */}
-          <View style={[estilos.circulo, { backgroundColor: categoria.color + '1F' }]}>
+          <View style={[estilos.circulo, { backgroundColor: categoria.color + '1F', boxShadow: sombraLente(colores, categoria.color) } as ViewStyle]}>
             <Icono nombre={categoria.icono} tamano={16} color={categoria.color} />
           </View>
           {/* Concepto y explicación. */}
@@ -136,7 +136,7 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
                   onPress={() => onCategoria(c.id)} // Elegir esta categoría.
                   accessibilityRole="button" // Es un botón.
                   accessibilityState={{ selected: elegida }} // Si está elegida.
-                  style={[estilos.pildora, elegida && { borderColor: c.color, backgroundColor: c.color + '1A' }]}
+                  style={[estilos.pildora, elegida && { borderColor: c.color, backgroundColor: c.color + '1A', boxShadow: sombraTecla(colores, c.color) }]}
                 >
                   {/* Icono de la categoría. */}
                   <Icono nombre={c.icono} tamano={14} color={c.color} />
@@ -157,7 +157,7 @@ const useEstilos = crearEstilos((c) => ({
   // Contenedor de la fila y su editor.
   contenedor: { borderRadius: radio.m },
   // Con el editor abierto, fondo suave.
-  contenedorAbierto: { backgroundColor: c.tarjetaSuave },
+  contenedorAbierto: { ...hueco(c) },
   // Fila principal.
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.xs, paddingHorizontal: espacio.xs },
   // Fila apagada (no se añadirá).
@@ -166,16 +166,16 @@ const useEstilos = crearEstilos((c) => ({
   casilla: {
     width: 22, // Ancho.
     height: 22, // Alto.
+    ...hueco(c), // Hundida en el cristal (fondo y sombras).
     borderRadius: 6, // Esquinas algo redondeadas.
     borderWidth: 2, // Borde.
-    borderColor: c.borde, // Color del borde.
     alignItems: 'center', // Icono centrado.
     justifyContent: 'center', // Icono centrado.
   },
   // Cuerpo pulsable de la fila.
   cuerpo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Circulito del icono de la categoría.
-  circulo: { width: 32, height: 32, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  circulo: { width: 32, height: 32, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Columna de textos.
   textos: { flex: 1, gap: 1 },
   // Concepto.
@@ -194,11 +194,14 @@ const useEstilos = crearEstilos((c) => ({
     alignItems: 'center', // Centrados.
     gap: 4, // Separación.
     borderWidth: 1, // Borde.
-    borderColor: c.borde, // Color del borde.
+    borderColor: c.cristalBorde, // Canto luminoso.
     borderRadius: radio.total, // Forma de píldora.
     paddingVertical: 6, // Relleno vertical.
     paddingHorizontal: espacio.s, // Relleno horizontal.
     backgroundColor: c.tarjeta, // Fondo.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
+    boxShadow: sombraTecla(c, c.textoSecundario), // Tecla en relieve.
+    marginBottom: 3, // Sitio para el canto.
   },
   // Texto de la píldora.
   textoPildora: { fontSize: tipografia.pequeno, color: c.texto },

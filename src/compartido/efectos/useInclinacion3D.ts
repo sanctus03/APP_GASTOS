@@ -3,7 +3,8 @@
 // -----------------------------------------------------------------------------
 // Hace que una tarjeta se incline hacia donde la tocas, como una lámina de
 // cristal que se hunde bajo el dedo, con un brillo que aparece en ese punto.
-// Al soltar vuelve a su sitio. Se usa en el bloque del "Dinero total".
+// Al soltar vuelve a su sitio. Se usa en el bloque del "Dinero total" y, desde
+// la 1.6.6, en todas las tarjetas que se pueden tocar (con menos inclinación).
 //
 // Devuelve:
 //   - ref: hay que ponerla en la tarjeta (para medir dónde está).
@@ -22,14 +23,14 @@ import type { GestureResponderEvent, HostInstance } from 'react-native';
 // ¿Hay que reducir el movimiento?
 import { useMovimientoReducido } from './efectos';
 
-// Inclinación máxima en grados (en cada eje).
+// Inclinación máxima por defecto en grados (en cada eje).
 const GRADOS = 7;
 
 // Estado de la inclinación: x e y van de -1 a 1 (centro = 0); null = sin tocar.
 type Inclinacion = { x: number; y: number } | null;
 
-// Hook de inclinación.
-export function useInclinacion3D() {
+// Hook de inclinación. "grados" es la inclinación máxima (7 en el dinero total; menos en las tarjetas normales).
+export function useInclinacion3D(grados: number = GRADOS) {
   // Referencia a la tarjeta.
   const ref = useRef<HostInstance>(null);
   // Inclinación actual.
@@ -65,8 +66,8 @@ export function useInclinacion3D() {
     inclinacion && !reducido
       ? [
           { perspective: 900 }, // Profundidad.
-          { rotateX: `${(-inclinacion.y * GRADOS).toFixed(2)}deg` }, // Tocar abajo inclina el borde de abajo hacia dentro.
-          { rotateY: `${(inclinacion.x * GRADOS).toFixed(2)}deg` }, // Tocar a la derecha inclina el borde derecho hacia dentro.
+          { rotateX: `${(-inclinacion.y * grados).toFixed(2)}deg` }, // Tocar abajo inclina el borde de abajo hacia dentro.
+          { rotateY: `${(inclinacion.x * grados).toFixed(2)}deg` }, // Tocar a la derecha inclina el borde derecho hacia dentro.
           { scale: 0.985 }, // Se hunde un poco.
         ]
       : inclinacion
