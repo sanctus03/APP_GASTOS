@@ -12,7 +12,7 @@ export const MOVIMIENTOS = conTema('movimientos', [
     id: 'gasto-apuntar',
     preguntas: ['¿Cómo apunto un gasto?', 'Movimientos', 'Añadir un gasto', 'He comprado algo, ¿dónde lo pongo?', 'Registrar una compra', 'Anotar lo que he gastado', 'Meter un gasto', 'Nuevo gasto', 'Apuntar la compra del súper'],
     claves: ['apuntar gasto', 'nuevo gasto', 'compra'],
-    respuesta: 'Ve a **Movimientos** y toca el botón redondo **+** (Apuntar gasto). Escribe el **importe**, elige la **categoría**, la **fecha** y con qué **cuenta** pagaste (si eliges una, su saldo baja solo). La nota es opcional, por ejemplo «Cena con amigos».',
+    respuesta: 'Toca **Gasto** en los accesos rápidos de **Inicio**, o el botón redondo **+** de **Movimientos** o **Plan** y elige **Gasto**. Escribe el **importe**, elige la **categoría**, la **fecha** y con qué **cuenta** pagaste (si eliges una, su saldo baja solo). La nota es opcional, por ejemplo «Cena con amigos».',
     ir: 'nuevoGasto',
     relacionadas: ['ingreso-extra', 'categorias-que-son', 'movimiento-editar'],
   },
@@ -21,7 +21,7 @@ export const MOVIMIENTOS = conTema('movimientos', [
     id: 'ingreso-extra',
     preguntas: ['¿Cómo apunto un ingreso?', 'Me han hecho un bizum', 'Añadir un ingreso extra', 'He vendido algo', 'Apuntar una paga extra', 'Me han devuelto dinero', 'Registrar un cobro puntual'],
     claves: ['ingreso extra', 'bizum', 'devolucion', 'vendido'],
-    respuesta: 'En **Movimientos**, toca **Ingreso extra**. Escribe el importe, la categoría (Paga extra, Ventas, Otros ingresos...), la fecha y en qué cuenta lo recibiste. Los ingresos extra **suben tu capacidad de gasto** del mes según tu reparto. El sueldo no se apunta aquí: se marca como cobrado en **Plan**.',
+    respuesta: 'Toca el botón **+** (abajo a la derecha en Movimientos o Plan) y elige **Ingreso**, o usa el acceso **Ingreso** de **Inicio**. Escribe el importe, la categoría (Paga extra, Ventas, Otros ingresos...), la fecha y en qué cuenta lo recibiste. Los ingresos extra **suben tu capacidad de gasto** del mes según tu reparto. El sueldo no se apunta aquí: se marca como cobrado en **Plan**.',
     ir: 'nuevoIngreso',
     relacionadas: ['sueldo-cobrado', 'devolucion'],
   },
@@ -30,8 +30,16 @@ export const MOVIMIENTOS = conTema('movimientos', [
     id: 'devolucion',
     preguntas: ['¿Cómo apunto una devolución?', 'Me han devuelto una compra', 'Reembolso de un pedido', 'Devolución de Amazon', 'Me devolvieron el dinero de un gasto'],
     claves: ['devolucion', 'reembolso', 'devuelto'],
-    respuesta: 'Si la devolución es de un gasto que ya apuntaste, lo más limpio es **editar ese gasto** (bajar el importe o eliminarlo) en **Movimientos**: así tus estadísticas de gasto son reales. Si prefieres dejar el gasto, apunta la devolución como **Ingreso extra** en «Otros ingresos».',
+    respuesta: 'Si la devolución es de un gasto que ya apuntaste, lo más limpio es **editar ese gasto** (bajar el importe o eliminarlo) en **Movimientos**: así tus estadísticas de gasto son reales. Si prefieres dejar el gasto, apunta la devolución como **Ingreso** (botón **+** → Ingreso) en «Otros ingresos».',
     relacionadas: ['movimiento-editar', 'ingreso-extra'],
+  },
+  // Qué hay en el botón "+".
+  {
+    id: 'boton-mas',
+    preguntas: ['¿Qué hace el botón +?', '¿Dónde se añade algo?', 'Añadir cosas a la app', '¿Qué puedo apuntar?', 'El botón redondo verde', 'Crear algo nuevo'],
+    claves: ['boton', 'mas', 'anadir', 'crear', 'nuevo'],
+    respuesta: 'El botón redondo **+** (abajo a la derecha en **Movimientos** y **Plan**, y «Más» en **Inicio**) abre el menú **¿Qué quieres apuntar?** con todo lo que se puede crear:\n• **Gasto** o **Ingreso** sueltos.\n• **Gasto fijo** o **Ingreso mensual** (se repiten cada mes, en Plan).\n• **Extracto del banco** (importar un PDF).\n• **Cuenta** nueva.',
+    relacionadas: ['gasto-apuntar', 'ingreso-extra', 'extracto-importar'],
   },
   // Editar o borrar un movimiento.
   {
@@ -45,9 +53,9 @@ export const MOVIMIENTOS = conTema('movimientos', [
   // Buscar un movimiento.
   {
     id: 'buscar-movimiento',
-    preguntas: ['¿Cómo busco un gasto?', 'Encontrar un movimiento antiguo', 'Ver los gastos de un día', 'Ver solo los ingresos', 'Filtrar los movimientos', 'Ver los gastos del mes pasado'],
-    claves: ['buscar', 'filtrar', 'filtro', 'encontrar'],
-    respuesta: 'En **Movimientos**:\n• Arriba, elige el **mes** (o varios) con las ruedas.\n• En el **calendario**, toca un día para ver solo sus movimientos (tócalo otra vez para ver todo).\n• Con los filtros **Todos / Gastos / Ingresos** ves solo lo que te interesa.\nEl historial va agrupado por días, del más reciente al más antiguo.',
+    preguntas: ['¿Cómo busco un gasto?', 'Encontrar un movimiento antiguo', 'Ver los gastos de un día', 'Ver solo los ingresos', 'Filtrar los movimientos', 'Ver los gastos del mes pasado', 'Buscar una compra', 'Buscar por importe', '¿Cuánto gasté en Mercadona?'],
+    claves: ['buscar', 'buscador', 'filtrar', 'filtro', 'encontrar'],
+    respuesta: 'En **Movimientos**:\n• Arriba, elige el **mes** (o varios) con las ruedas: se busca dentro de ese periodo.\n• En el **buscador** (debajo del calendario) escribe una palabra de la nota, la categoría o la cuenta, o un importe como «12,50».\n• En el **calendario**, toca un día para ver solo sus movimientos (tócalo otra vez para ver todo).\n• Con los filtros **Todos / Gastos / Ingresos** ves solo lo que te interesa.\nEl historial va agrupado por días, del más reciente al más antiguo.',
     ir: 'movimientos',
     relacionadas: ['calendario', 'periodo-elegir'],
   },
@@ -108,7 +116,7 @@ export const MOVIMIENTOS = conTema('movimientos', [
     id: 'extracto-importar',
     preguntas: ['¿Cómo importo el extracto del banco?', 'Subir el PDF del banco', 'Cargar movimientos del banco', 'Importar extracto', 'No quiero apuntar todo a mano', 'Leer el extracto en PDF', 'Importar movimientos automáticamente'],
     claves: ['extracto', 'pdf', 'importar'],
-    respuesta: 'En **Movimientos → Importar extracto** (o en la pantalla de una cuenta → **Importar extracto (PDF)**):\n1. Elige la cuenta (si su IBAN coincide, la app la elige sola) y el **PDF** que descargas de tu banco.\n2. La app lee los movimientos, les pone categoría, **no repite** lo que ya tenías, **no cuenta como gasto** los traspasos entre tus cuentas y marca como pagados los gastos fijos que encuentre.\n3. Al final ves lo añadido y el saldo nuevo, con un botón para **deshacer** todo.\nEl PDF se lee en tu móvil: no se envía a ningún sitio.',
+    respuesta: 'Toca el botón **+** → **Extracto del banco** (también está el acceso **Extracto** en **Inicio** y, en la pantalla de una cuenta, **Importar extracto (PDF)**):\n1. Elige la cuenta (si su IBAN coincide, la app la elige sola) y el **PDF** que descargas de tu banco.\n2. La app lee los movimientos, les pone categoría, **no repite** lo que ya tenías, **no cuenta como gasto** los traspasos entre tus cuentas y marca como pagados los gastos fijos que encuentre.\n3. Al final ves lo añadido y el saldo nuevo, con un botón para **deshacer** todo.\nEl PDF se lee en tu móvil: no se envía a ningún sitio.',
     ir: 'extracto',
     relacionadas: ['extracto-problemas', 'extracto-revisar', 'cuenta-iban'],
   },
@@ -151,7 +159,7 @@ export const MOVIMIENTOS = conTema('movimientos', [
     id: 'gastos-compartidos',
     preguntas: ['¿Cómo apunto un gasto compartido?', 'Pagué la cena de todos', 'Dividir un gasto con amigos', 'Gastos con mi pareja', 'Me van a devolver parte del gasto'],
     claves: ['compartido', 'dividir', 'amigos', 'pareja'],
-    respuesta: 'Apunta solo **tu parte** si quieres que tus estadísticas reflejen lo que gastas tú. Si pagaste todo y luego te lo devuelven (por ejemplo, por bizum), puedes apuntar el gasto completo y después el dinero recibido como **Ingreso extra**, o editar el gasto a tu parte cuando te paguen.',
+    respuesta: 'Apunta solo **tu parte** si quieres que tus estadísticas reflejen lo que gastas tú. Si pagaste todo y luego te lo devuelven (por ejemplo, por bizum), puedes apuntar el gasto completo y después el dinero recibido como **Ingreso** (botón **+** → Ingreso), o editar el gasto a tu parte cuando te paguen.',
     relacionadas: ['ingreso-extra', 'devolucion'],
   },
 ]);

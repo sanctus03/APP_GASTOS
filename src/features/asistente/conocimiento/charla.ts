@@ -86,7 +86,7 @@ export const CHARLA = conTema('charla', [
     id: 'asistente-idioma',
     preguntas: ['¿Hablas inglés?', 'Do you speak English?', '¿En qué idioma respondes?', 'Can you answer in English?', '¿Entiendes inglés?'],
     claves: ['speak', 'english'],
-    respuesta: 'Por ahora respondo en **español**, aunque entiendo algunas palabras en inglés. El resto de la app sí se puede poner en inglés desde **Ajustes → Accesibilidad → Idioma**.',
+    respuesta: 'Por ahora respondo en **español**, aunque entiendo algunas palabras en inglés. El resto de la app sí se puede poner en inglés desde **Ajustes → Apariencia → Idioma**.',
     ir: 'ajustes',
     relacionadas: ['idioma'],
   },

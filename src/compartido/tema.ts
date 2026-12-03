@@ -7,16 +7,25 @@
 // hook useTema() y así cambia sola cuando el usuario cambia el modo en
 // Configuración.
 //
+// Desde la 1.6.5 la app tiene estética de CRISTAL (como el "Liquid Glass" de
+// iOS): las tarjetas y barras son translúcidas, con un canto luminoso arriba y
+// una sombra suave que las despega del fondo, y detrás hay unas manchas de luz
+// de colores (el "aura") que se ven a través del cristal. Si el usuario elige
+// "Transparencia: sólida" en Ajustes, se usan las versiones SÓLIDAS de las
+// paletas (mismos nombres, superficies opacas y sin desenfoque).
+//
 // Cómo se usa en un componente:
 //   const { colores, texto } = useTema();      // Colores y estilos de texto del modo actual.
 //   const estilos = useEstilos();              // Estilos del componente (ver crearEstilos).
 // =============================================================================
 
-// StyleSheet crea estilos; useColorScheme dice si el móvil está en modo claro u oscuro.
-import { StyleSheet, useColorScheme } from 'react-native';
+// StyleSheet crea estilos; useColorScheme dice si el móvil está en modo claro u oscuro; Platform distingue la web.
+import { Platform, StyleSheet, useColorScheme } from 'react-native';
 
 // Almacén de datos: ahí se guarda la apariencia elegida por el usuario.
 import { useAlmacen } from '@/datos/almacen';
+// Preferencia de transparencia (cristal o sólida).
+import { useEfectos } from './efectos/efectos';
 
 // -----------------------------------------------------------------------------
 // Paletas de colores
@@ -45,16 +54,28 @@ export interface Colores {
   degradadoInicio: string; // Color de arriba a la izquierda del bloque del dinero total.
   degradadoFin: string; // Color de abajo a la derecha del bloque del dinero total.
   sombra: string; // Color de las sombras de las tarjetas.
+  // ----- Cristal (1.6.5) -----
+  cristal: string; // Relleno translúcido de las tarjetas de cristal.
+  cristalBarra: string; // Relleno algo más opaco de las barras flotantes (pestañas, cabecera) y de las hojas.
+  cristalBorde: string; // Canto fino del cristal.
+  cristalBrillo: string; // Reflejo de luz en el canto de arriba (da sensación de volumen).
+  cristalReflejo: string; // Reflejo diagonal sobre el cristal (brillo de la esquina de arriba a la izquierda).
+  cristalSombra: string; // Sombra que proyecta el cristal sobre el fondo.
+  aura1: string; // Mancha de luz de arriba a la izquierda (verde de la marca).
+  aura2: string; // Mancha de luz de arriba a la derecha (azul).
+  aura3: string; // Mancha de luz de abajo a la derecha (morado).
+  aura4: string; // Mancha de luz de abajo a la izquierda (ámbar).
+  velo: string; // Fondo oscurecido detrás de las ventanas que suben desde abajo.
 }
 
 // Paleta del MODO CLARO: fondos claros y texto oscuro.
 export const paletaClara: Colores = {
   fondo: '#F2F4F7', // Gris muy claro.
   tarjeta: '#FFFFFF', // Blanco.
-  tarjetaSuave: '#F6F8FA', // Gris casi blanco.
+  tarjetaSuave: 'rgba(241, 245, 249, 0.66)', // Hueco de cristal algo más gris (campos y zonas dentro de una tarjeta).
   texto: '#0F172A', // Azul pizarra casi negro.
-  textoSecundario: '#64748B', // Gris pizarra.
-  borde: '#E3E8EF', // Gris claro.
+  textoSecundario: '#5B6B82', // Gris pizarra (un punto más oscuro para leerse bien sobre el cristal).
+  borde: 'rgba(100, 116, 139, 0.2)', // Gris pizarra translúcido (líneas y bordes sobre el cristal).
   primario: '#0E7C66', // Verde azulado de la marca.
   primarioSuave: '#E2F3EF', // Verde azulado muy claro.
   sobrePrimario: '#FFFFFF', // Texto blanco sobre el verde.
@@ -71,6 +92,17 @@ export const paletaClara: Colores = {
   degradadoInicio: '#109A7E', // Verde azulado claro.
   degradadoFin: '#0A5A55', // Verde azulado oscuro.
   sombra: '#0F172A', // Sombra azulada muy suave (se usa con poca opacidad).
+  cristal: 'rgba(255, 255, 255, 0.55)', // Blanco translúcido.
+  cristalBarra: 'rgba(255, 255, 255, 0.72)', // Blanco translúcido algo más tapado.
+  cristalBorde: 'rgba(255, 255, 255, 0.85)', // Canto blanco casi opaco.
+  cristalBrillo: 'rgba(255, 255, 255, 0.95)', // Reflejo blanco.
+  cristalReflejo: 'rgba(255, 255, 255, 0.45)', // Brillo diagonal.
+  cristalSombra: 'rgba(30, 50, 80, 0.14)', // Sombra azulada suave.
+  aura1: 'rgba(45, 212, 191, 0.55)', // Verde agua.
+  aura2: 'rgba(96, 165, 250, 0.45)', // Azul cielo.
+  aura3: 'rgba(167, 139, 250, 0.42)', // Lavanda.
+  aura4: 'rgba(251, 191, 36, 0.28)', // Ámbar muy suave.
+  velo: 'rgba(15, 23, 42, 0.28)', // Gris azulado transparente.
 };
 
 // Paleta del MODO OSCURO: fondos oscuros y texto claro. Los colores de marca son
@@ -78,10 +110,10 @@ export const paletaClara: Colores = {
 export const paletaOscura: Colores = {
   fondo: '#0B1016', // Casi negro azulado.
   tarjeta: '#141B24', // Gris azulado muy oscuro.
-  tarjetaSuave: '#1A2330', // Un punto más claro que la tarjeta.
+  tarjetaSuave: 'rgba(8, 12, 20, 0.32)', // Hueco de cristal algo más oscuro (campos y zonas dentro de una tarjeta).
   texto: '#E8EDF3', // Blanco roto.
-  textoSecundario: '#94A3B8', // Gris azulado claro.
-  borde: '#243041', // Gris azulado oscuro.
+  textoSecundario: '#9AA9BD', // Gris azulado claro.
+  borde: 'rgba(148, 163, 184, 0.18)', // Gris azulado translúcido.
   primario: '#34C3A3', // Verde azulado luminoso.
   primarioSuave: '#12302B', // Verde azulado muy oscuro.
   sobrePrimario: '#04231C', // Texto casi negro sobre el verde luminoso (se lee mejor que el blanco).
@@ -98,7 +130,50 @@ export const paletaOscura: Colores = {
   degradadoInicio: '#11735F', // Verde azulado.
   degradadoFin: '#0A3B3A', // Verde azulado muy oscuro.
   sombra: '#000000', // Negro.
+  cristal: 'rgba(30, 41, 59, 0.42)', // Pizarra translúcida.
+  cristalBarra: 'rgba(17, 24, 34, 0.70)', // Pizarra muy oscura translúcida.
+  cristalBorde: 'rgba(255, 255, 255, 0.10)', // Canto blanco muy tenue.
+  cristalBrillo: 'rgba(255, 255, 255, 0.16)', // Reflejo tenue.
+  cristalReflejo: 'rgba(255, 255, 255, 0.06)', // Brillo diagonal muy tenue.
+  cristalSombra: 'rgba(0, 0, 0, 0.55)', // Sombra negra.
+  aura1: 'rgba(16, 185, 150, 0.36)', // Verde agua profundo.
+  aura2: 'rgba(37, 99, 235, 0.34)', // Azul profundo.
+  aura3: 'rgba(124, 58, 237, 0.32)', // Morado profundo.
+  aura4: 'rgba(217, 119, 6, 0.18)', // Ámbar muy tenue.
+  velo: 'rgba(0, 0, 0, 0.5)', // Negro transparente.
 };
+
+// Versión SÓLIDA de una paleta (opción "Transparencia: sólida"): el cristal pasa a ser opaco,
+// sin reflejos y con el fondo liso (sin manchas de luz). Se lee mejor y gasta menos.
+// "huecos" y "bordes" son los colores opacos de las zonas interiores y de las líneas.
+function paletaSolida(p: Colores, huecos: string, bordes: string): Colores {
+  // Copiamos la paleta y cambiamos solo lo del cristal.
+  return {
+    ...p, // Resto de colores igual.
+    tarjetaSuave: huecos, // Zonas interiores opacas.
+    borde: bordes, // Líneas opacas.
+    cristal: p.tarjeta, // Tarjetas opacas.
+    cristalBarra: p.tarjeta, // Barras opacas.
+    cristalBorde: bordes, // Borde gris normal.
+    cristalBrillo: 'rgba(255, 255, 255, 0)', // Sin reflejo.
+    cristalReflejo: 'rgba(255, 255, 255, 0)', // Sin brillo diagonal.
+    aura1: 'rgba(0, 0, 0, 0)', // Sin manchas de luz.
+    aura2: 'rgba(0, 0, 0, 0)', // Sin manchas de luz.
+    aura3: 'rgba(0, 0, 0, 0)', // Sin manchas de luz.
+    aura4: 'rgba(0, 0, 0, 0)', // Sin manchas de luz.
+  };
+}
+
+// Paleta clara sólida.
+export const paletaClaraSolida: Colores = paletaSolida(paletaClara, '#F6F8FA', '#E3E8EF');
+// Paleta oscura sólida.
+export const paletaOscuraSolida: Colores = paletaSolida(paletaOscura, '#1A2330', '#243041');
+
+// ¿Es una de las dos paletas oscuras? (para las sombras, que solo se notan en claro).
+export function esPaletaOscura(c: Colores): boolean {
+  // Comparamos con las dos versiones de la paleta oscura.
+  return c === paletaOscura || c === paletaOscuraSolida;
+}
 
 // -----------------------------------------------------------------------------
 // Medidas (iguales en los dos modos)
@@ -117,7 +192,7 @@ export const espacio = {
 export const radio = {
   s: 8, // Esquinas poco redondeadas (botones pequeños).
   m: 12, // Esquinas medianas (campos de texto).
-  l: 18, // Esquinas muy redondeadas (tarjetas).
+  l: 22, // Esquinas muy redondeadas (tarjetas de cristal).
   total: 999, // Círculo o "píldora" completa.
 } as const;
 
@@ -164,12 +239,25 @@ export interface Tema {
   colores: Colores; // Paleta de colores.
   texto: EstilosTexto; // Estilos de texto con esos colores.
   oscuro: boolean; // true si es el modo oscuro.
+  cristal: boolean; // true si las superficies son de cristal (false = sólidas).
 }
 
 // Tema claro ya preparado (se crea una sola vez al abrir la app).
-export const temaClaro: Tema = { colores: paletaClara, texto: crearEstilosTexto(paletaClara), oscuro: false };
+export const temaClaro: Tema = { colores: paletaClara, texto: crearEstilosTexto(paletaClara), oscuro: false, cristal: true };
 // Tema oscuro ya preparado.
-export const temaOscuro: Tema = { colores: paletaOscura, texto: crearEstilosTexto(paletaOscura), oscuro: true };
+export const temaOscuro: Tema = { colores: paletaOscura, texto: crearEstilosTexto(paletaOscura), oscuro: true, cristal: true };
+// Tema claro con superficies sólidas.
+const temaClaroSolido: Tema = { colores: paletaClaraSolida, texto: crearEstilosTexto(paletaClaraSolida), oscuro: false, cristal: false };
+// Tema oscuro con superficies sólidas.
+const temaOscuroSolido: Tema = { colores: paletaOscuraSolida, texto: crearEstilosTexto(paletaOscuraSolida), oscuro: true, cristal: false };
+
+// Elige uno de los cuatro temas ya preparados.
+export function elegirTema(oscuro: boolean, cristal: boolean): Tema {
+  // Oscuro o claro, con cristal o sólido.
+  if (oscuro) return cristal ? temaOscuro : temaOscuroSolido;
+  // Claro.
+  return cristal ? temaClaro : temaClaroSolido;
+}
 
 // -----------------------------------------------------------------------------
 // Apariencia elegida por el usuario
@@ -192,10 +280,12 @@ export function useTema(): Tema {
   // Idioma elegido: no se usa aquí, pero así todas las pantallas (que usan useTema) se
   // vuelven a dibujar con los textos traducidos en cuanto cambias el idioma.
   useAlmacen((estado) => estado.idioma);
+  // Transparencia elegida en Ajustes → Apariencia (cristal o sólida).
+  const transparencia = useEfectos((estado) => estado.transparencia);
   // Modo del móvil (o del navegador): 'light', 'dark' o null.
   const modoSistema = useColorScheme();
-  // Devolvemos el tema claro u oscuro.
-  return usarModoOscuro(apariencia, modoSistema) ? temaOscuro : temaClaro;
+  // Devolvemos el tema que toca (claro u oscuro, con cristal o sólido).
+  return elegirTema(usarModoOscuro(apariencia, modoSistema), transparencia === 'cristal');
 }
 
 // -----------------------------------------------------------------------------
@@ -239,9 +329,75 @@ export function sombraSuave(c: Colores, intensidad = 1) {
   // Devolvemos las propiedades de sombra para iOS, Android y web.
   return {
     shadowColor: c.sombra, // Color de la sombra.
-    shadowOpacity: c === paletaOscura ? 0 : 0.06 * intensidad, // Transparencia (sin sombra en modo oscuro).
+    shadowOpacity: esPaletaOscura(c) ? 0 : 0.06 * intensidad, // Transparencia (sin sombra en modo oscuro).
     shadowRadius: 12 * intensidad, // Difuminado.
     shadowOffset: { width: 0, height: 4 * intensidad }, // Desplazamiento hacia abajo.
-    elevation: c === paletaOscura ? 0 : 2 * intensidad, // Sombra en Android.
+    elevation: esPaletaOscura(c) ? 0 : 2 * intensidad, // Sombra en Android.
   };
+}
+
+// -----------------------------------------------------------------------------
+// Cristal y profundidad (1.6.5)
+// -----------------------------------------------------------------------------
+// ¿Estamos en la web? (allí se puede desenfocar lo que hay detrás de una superficie).
+const ES_WEB = Platform.OS === 'web';
+
+// Sombra de una superficie de cristal: el reflejo de luz del canto de arriba (por dentro),
+// una sombra pegada (contacto) y otra amplia y difusa que la "levanta" del fondo.
+// "altura" va de 1 (tarjeta) a 3 (botón flotante o ventana): cuanto más alta, más sombra.
+export function sombraCristal(c: Colores, altura: 1 | 2 | 3 = 1): string {
+  // Distancia y difuminado de la sombra amplia según la altura.
+  const y = [0, 10, 16, 24][altura]; // Desplazamiento hacia abajo.
+  const difuminado = [0, 30, 40, 56][altura]; // Difuminado.
+  // Reflejo de arriba, sombra de contacto y sombra amplia (formato CSS, válido en web y en el móvil).
+  return `inset 0 1px 0 0 ${c.cristalBrillo}, 0 1px 2px 0 ${c.cristalSombra}, 0 ${y}px ${difuminado}px -12px ${c.cristalSombra}`;
+}
+
+// Reflejo diagonal del cristal: un brillo que baja desde la esquina de arriba a la izquierda.
+export function reflejoCristal(c: Colores): string {
+  // Degradado de brillo a transparente.
+  return `linear-gradient(155deg, ${c.cristalReflejo} 0%, rgba(255, 255, 255, 0) 42%)`;
+}
+
+// Desenfoque de lo que hay detrás (solo web y solo con cristal). Se usa SOLO en lo que flota
+// encima del contenido (barra de pestañas, cabecera, ventanas): en las tarjetas no hace falta
+// porque detrás solo está el aura, que ya es borrosa, y así la app va más fluida.
+export function desenfoque(c: Colores, intensidad = 24): Record<string, string> {
+  // Sin cristal (sólida) o fuera de la web: nada.
+  if (!ES_WEB || c === paletaClaraSolida || c === paletaOscuraSolida) return {};
+  // Desenfoque y algo más de color (como el cristal de iOS).
+  return { backdropFilter: `blur(${intensidad}px) saturate(180%)` };
+}
+
+// Estilo completo de una superficie de cristal (tarjetas, fichas, campos...).
+export function superficieCristal(c: Colores, altura: 1 | 2 | 3 = 1) {
+  // Devolvemos relleno, canto, sombra y reflejo.
+  return {
+    backgroundColor: c.cristal, // Relleno translúcido.
+    borderWidth: 1, // Canto fino...
+    borderColor: c.cristalBorde, // ...luminoso.
+    boxShadow: sombraCristal(c, altura), // Reflejo y sombras.
+    backgroundImage: reflejoCristal(c), // Brillo diagonal.
+  } as const;
+}
+
+// Degradado de un botón "de gel" (relieve 3D): más claro arriba y más oscuro abajo.
+export function degradadoGel(color: string, oscuro: boolean): string {
+  // Brillo de arriba (más fuerte en claro).
+  const brillo = oscuro ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.35)';
+  // Sombra de abajo.
+  const fondo = oscuro ? 'rgba(0, 0, 0, 0.18)' : 'rgba(0, 0, 0, 0.12)';
+  // Degradado vertical sobre el color del botón.
+  return `linear-gradient(180deg, ${brillo} 0%, rgba(255, 255, 255, 0) 52%, ${fondo} 100%)`;
+}
+
+// Fondo de la app con las manchas de luz (aura) que se ven a través del cristal (formato CSS).
+export function fondoAura(c: Colores): string {
+  // Cuatro manchas difusas en las esquinas.
+  return [
+    `radial-gradient(70% 45% at 0% 0%, ${c.aura1} 0%, rgba(0, 0, 0, 0) 70%)`, // Arriba a la izquierda.
+    `radial-gradient(60% 40% at 100% 18%, ${c.aura2} 0%, rgba(0, 0, 0, 0) 70%)`, // Arriba a la derecha.
+    `radial-gradient(65% 45% at 100% 88%, ${c.aura3} 0%, rgba(0, 0, 0, 0) 70%)`, // Abajo a la derecha.
+    `radial-gradient(60% 40% at 0% 100%, ${c.aura4} 0%, rgba(0, 0, 0, 0) 70%)`, // Abajo a la izquierda.
+  ].join(', ');
 }

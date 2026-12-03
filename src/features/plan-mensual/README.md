@@ -5,13 +5,15 @@ Aquí se configura lo que **se repite cada mes**:
 - **Ingresos mensuales**: sueldo, pensión, alquiler que cobras, clases...
 - **Gastos fijos**: alquiler o hipoteca, luz, agua, internet, gimnasio, suscripciones...
 
+Desde la versión 1.6.5 la pestaña **Plan** empieza por **Tu mes fijo**: lo que te queda **libre tras los gastos fijos** en grande y dos barras de progreso, **Cobrados X de Y** (ingresos) y **Pagados X de Y · faltan N €** (gastos fijos). Debajo van las listas con su casilla. El botón **+** abre el menú «¿Qué quieres apuntar?» (ver `src/features/apuntar`).
+
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
 | `tipos.ts` | Define un `Recurrente`: nombre, importe mensual, categoría, cuenta y día del mes. |
 | `calculos.ts` | Total del mes mezclando lo **real** (marcado) y lo **previsto** (sin marcar), y creación del movimiento al marcar. |
-| `PantallaPlanMensual.tsx` | Pestaña **Plan**: listas de ingresos y gastos fijos con su casilla de cobrado/pagado. |
+| `PantallaPlanMensual.tsx` | Pestaña **Plan**: resumen «Tu mes fijo» con barras de progreso y listas de ingresos y gastos fijos con su casilla de cobrado/pagado. |
 | `FormularioRecurrente.tsx` | Crear, editar o eliminar un ingreso mensual o gasto fijo. |
 
 ## Previsto y real

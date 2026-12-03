@@ -5,17 +5,24 @@
 //     derecha. Se usa para cuentas, movimientos, ingresos y gastos fijos.
 //   - FilaDato: una fila sencilla "etiqueta ........ valor" para resúmenes.
 //   - EstadoVacio: mensaje amable cuando todavía no hay datos.
-//   - BotonFlotante: el botón redondo "+" de la esquina inferior.
+//   - BotonFlotante: el botón redondo "+" de gel (con relieve 3D) que flota
+//     en la esquina inferior, justo encima de la barra de pestañas.
 //   - Separador: una línea fina para separar bloques dentro de una tarjeta.
 // =============================================================================
 
-// Tipos de React.
-import type { ReactNode } from 'react';
+// useContext lee un contexto; ReactNode es "algo que se dibuja".
+import { useContext, type ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+// Márgenes que el móvil reserva abajo (barra de inicio del iPhone).
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// Contexto que solo existe dentro de las pestañas (para saber si hay barra de pestañas abajo).
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, sombraSuave, tipografia, useTema } from '../tema';
+import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, tipografia, useTema } from '../tema';
+// Hueco que ocupa la barra de pestañas flotante.
+import { huecoBarraPestanas } from '../cristal/BarraPestanas';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 
@@ -49,8 +56,8 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorVa
       accessibilityRole={onPress ? 'button' : undefined} // Botón solo si es pulsable.
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]} // Estilo.
     >
-      {/* Cuadro redondeado con el icono. El color + '1F' añade transparencia al fondo. */}
-      <View style={[estilos.circulo, { backgroundColor: colorIcono + '1F' }]}>
+      {/* Gema redondeada con el icono: el color + '22' es su tinte translúcido y el borde, su canto. */}
+      <View style={[estilos.circulo, { backgroundColor: colorIcono + '22', borderColor: colorIcono + '2E' }]}>
         {/* Icono con su color. */}
         <Icono nombre={icono} color={colorIcono} tamano={20} />
       </View>
@@ -173,14 +180,20 @@ export function BotonFlotante({ onPress, etiqueta, icono = 'add' }: PropsFlotant
   const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // Márgenes del móvil.
+  const margenes = useSafeAreaInsets();
+  // ¿Está en una pestaña? (entonces flota encima de la barra de pestañas).
+  const enPestanas = useContext(BottomTabBarHeightContext) !== undefined;
+  // Distancia al borde de abajo.
+  const abajo = (enPestanas ? huecoBarraPestanas(margenes.bottom) : margenes.bottom) + espacio.m;
   // Devolvemos el botón.
   return (
-    // Botón pulsable con sombra.
+    // Botón pulsable de gel.
     <Pressable
       onPress={onPress} // Acción.
       accessibilityRole="button" // Es un botón.
       accessibilityLabel={etiqueta} // Descripción.
-      style={({ pressed }) => [estilos.flotante, pressed && estilos.pulsada]} // Estilo.
+      style={({ pressed }) => [estilos.flotante, { bottom: abajo }, pressed && estilos.flotantePulsado]} // Estilo.
     >
       {/* Icono grande. */}
       <Icono nombre={icono} tamano={30} color={colores.sobrePrimario} />
@@ -190,12 +203,20 @@ export function BotonFlotante({ onPress, etiqueta, icono = 'add' }: PropsFlotant
 
 // Estilos de los componentes de este archivo (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Fila con icono, textos y valor.
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s },
-  // Opacidad al pulsar.
-  pulsada: { opacity: 0.6 },
-  // Cuadro redondeado del icono.
-  circulo: { width: 42, height: 42, borderRadius: radio.m + 2, alignItems: 'center', justifyContent: 'center' },
+  // Fila con icono, textos y valor (con esquinas para el resaltado al pulsar).
+  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.xs, marginHorizontal: -espacio.xs, borderRadius: radio.m },
+  // Al pulsar: un resaltado de cristal detrás de la fila.
+  pulsada: { backgroundColor: c.cristal },
+  // Gema redondeada del icono, con canto y reflejo de luz arriba (volumen).
+  circulo: {
+    width: 42, // Ancho.
+    height: 42, // Alto.
+    borderRadius: radio.m + 2, // Esquinas redondeadas.
+    borderWidth: 1, // Canto (su color va con el de la categoría).
+    alignItems: 'center', // Icono centrado.
+    justifyContent: 'center', // Icono centrado.
+    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+  },
   // Columna de textos que ocupa el espacio central.
   textos: { flex: 1, gap: 2 },
   // Título de la fila en seminegrita.
@@ -218,12 +239,15 @@ const useEstilos = crearEstilos((c) => ({
   separador: { height: 1, backgroundColor: c.borde },
   // Bloque vacío centrado con relleno.
   vacio: { alignItems: 'center', gap: espacio.s, paddingVertical: espacio.xl, paddingHorizontal: espacio.l },
-  // Círculo detrás del icono del estado vacío.
+  // Burbuja de cristal detrás del icono del estado vacío.
   circuloVacio: {
-    width: 68, // Ancho.
-    height: 68, // Alto.
+    width: 72, // Ancho.
+    height: 72, // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: c.primarioSuave, // Color principal suave.
+    borderWidth: 1, // Canto...
+    borderColor: c.cristalBorde, // ...luminoso.
+    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}, 0 10px 24px -10px ${c.primario}`, // Reflejo y sombra de color.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
     marginBottom: espacio.xs, // Separación con el título.
@@ -232,19 +256,23 @@ const useEstilos = crearEstilos((c) => ({
   botonesVacio: { alignSelf: 'stretch', gap: espacio.s, marginTop: espacio.s },
   // Texto centrado.
   centrado: { textAlign: 'center' },
-  // Botón flotante redondo, del color principal, en la esquina inferior derecha, con sombra.
+  // Botón flotante redondo de gel, del color principal, en la esquina inferior derecha.
   flotante: {
     position: 'absolute', // Posición fija sobre el contenido.
-    right: espacio.xl, // Separación del borde derecho.
-    bottom: espacio.xl, // Separación del borde inferior.
+    right: espacio.l + 2, // Separación del borde derecho.
     width: 60, // Ancho.
     height: 60, // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: c.primario, // Color principal.
+    backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), // Relieve (más claro arriba).
+    borderWidth: 1, // Canto...
+    borderColor: 'rgba(255, 255, 255, 0.25)', // ...claro.
+    boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 14px 28px -10px ${c.primario}, 0 4px 10px -4px ${c.cristalSombra}`, // Brillo y sombras.
     alignItems: 'center', // Icono centrado horizontalmente.
     justifyContent: 'center', // Y verticalmente.
-    ...sombraSuave(c, 2), // Sombra más marcada.
-    shadowOpacity: 0.25, // Sombra visible también en modo oscuro.
-    elevation: 6, // Sombra en Android.
+    // En la web, el hundimiento es una transición suave.
+    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '160ms', cursor: 'pointer' } as ViewStyle) : null),
   },
+  // Botón flotante pulsado: se hunde.
+  flotantePulsado: { transform: [{ scale: 0.92 }] },
 }));

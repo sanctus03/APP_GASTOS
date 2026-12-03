@@ -4,6 +4,8 @@
 //   - BarraProgreso: una barra que se llena según una proporción (0 a 1).
 //   - BarraSegmentada: una barra dividida en trozos de colores (el reparto),
 //     con una pequeña separación entre trozos.
+// Desde la 1.6.5 parecen de cristal: el hueco está hundido (sombra interior) y
+// la parte llena es de "gel" (un brillo arriba que da volumen).
 // =============================================================================
 
 // Componentes básicos de React Native.
@@ -12,7 +14,7 @@ import { View } from 'react-native';
 // Utilidad para limitar números.
 import { limitar } from '../utilidades';
 // Valores del tema visual.
-import { crearEstilos, radio } from '../tema';
+import { crearEstilos, degradadoGel, radio, useTema } from '../tema';
 
 // Propiedades de la barra simple.
 interface PropsProgreso {
@@ -25,14 +27,16 @@ interface PropsProgreso {
 export function BarraProgreso({ proporcion, color, alto = 10 }: PropsProgreso) {
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // ¿Modo oscuro? (el brillo del gel es distinto).
+  const { oscuro } = useTema();
   // Convertimos la proporción en porcentaje entre 0 y 100 (nunca se sale de la barra).
   const porcentaje = limitar(proporcion, 0, 1) * 100;
   // Devolvemos la barra.
   return (
-    // Fondo gris de la barra.
+    // Hueco de cristal de la barra.
     <View style={[estilos.fondo, { height: alto }]}>
-      {/* Parte llena con el ancho proporcional y el color indicado. */}
-      <View style={{ width: `${porcentaje}%`, backgroundColor: color, height: '100%', borderRadius: radio.total }} />
+      {/* Parte llena de gel con el ancho proporcional y el color indicado. */}
+      <View style={[estilos.lleno, { width: `${porcentaje}%`, backgroundColor: color, backgroundImage: degradadoGel(color, oscuro) }]} />
     </View>
   );
 }
@@ -64,8 +68,16 @@ export function BarraSegmentada({ segmentos, alto = 14 }: PropsSegmentada) {
 
 // Estilos de las barras (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Fondo gris con esquinas totalmente redondeadas; overflow oculta lo que se salga.
-  fondo: { width: '100%', backgroundColor: c.borde, borderRadius: radio.total, overflow: 'hidden' },
+  // Hueco hundido con esquinas totalmente redondeadas; overflow oculta lo que se salga.
+  fondo: {
+    width: '100%', // Todo el ancho.
+    backgroundColor: c.borde, // Gris translúcido.
+    borderRadius: radio.total, // Píldora.
+    overflow: 'hidden', // Nada se sale.
+    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Sombra interior: parece un surco en el cristal.
+  },
+  // Parte llena: píldora de gel.
+  lleno: { height: '100%', borderRadius: radio.total },
   // Trozos en fila con una separación entre ellos (se ve el fondo de la tarjeta) y extremos redondeados.
   fila: { width: '100%', flexDirection: 'row', gap: 2, borderRadius: radio.total, overflow: 'hidden' },
   // Cada trozo con esquinas ligeramente redondeadas.

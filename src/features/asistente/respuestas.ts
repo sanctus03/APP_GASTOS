@@ -443,7 +443,7 @@ function repartoActual(datos: DatosAsistente): string {
     lineas.push(`• ${nombreSeccion(s)}: ${numeroATexto(s.porcentaje, 2)} %${importe !== undefined && r.estado !== 'sin-ingresos' ? ` → ${datos.dinero(importe)} este mes` : ''}`);
   }
   // Consejo.
-  lineas.push('Lo cambias en **Ajustes → Plantillas**.');
+  lineas.push('Lo cambias en **Ajustes → Tu dinero → Plantillas del reparto**.');
   // Respuesta.
   return lineas.join('\n');
 }

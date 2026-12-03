@@ -15,7 +15,7 @@ export const FINANZAS = conTema('finanzas', [
     id: 'presupuesto',
     preguntas: ['¿Cómo hago un presupuesto?', '¿Qué es un presupuesto personal?', 'Organizar mis finanzas', 'Controlar mis gastos', '¿Cómo empiezo a controlar mi dinero?', 'Planificar mi dinero'],
     claves: ['presupuesto', 'organizar', 'controlar', 'planificar'],
-    respuesta: 'Un presupuesto es decidir **antes** a qué va cada euro. Con la app:\n1. Apunta lo que **ingresas** cada mes y tus **gastos fijos** (Plan).\n2. Elige un **reparto** de gasto, ahorro e inversión (Ajustes → Plantillas).\n3. **Apunta cada gasto** (o importa el extracto) para ver cuánto te queda.\n4. A fin de mes, mira en qué se fue el dinero y ajusta.\nLa clave no es que sea perfecto, sino **revisarlo cada mes**.',
+    respuesta: 'Un presupuesto es decidir **antes** a qué va cada euro. Con la app:\n1. Apunta lo que **ingresas** cada mes y tus **gastos fijos** (Plan).\n2. Elige un **reparto** de gasto, ahorro e inversión (Ajustes → Tu dinero → Plantillas del reparto).\n3. **Apunta cada gasto** (o importa el extracto) para ver cuánto te queda.\n4. A fin de mes, mira en qué se fue el dinero y ajusta.\nLa clave no es que sea perfecto, sino **revisarlo cada mes**.',
     relacionadas: ['regla-50-30-20', 'primeros-pasos', 'consejos-ahorrar'],
   },
   // Regla 50/30/20.
@@ -210,7 +210,7 @@ export const FINANZAS = conTema('finanzas', [
     id: 'objetivos-financieros',
     preguntas: ['¿Cómo me pongo objetivos de ahorro?', 'Ahorrar para un viaje', 'Ahorrar para un coche', 'Ahorrar para la entrada de un piso', 'Objetivo de ahorro a largo plazo'],
     claves: ['objetivo', 'viaje', 'coche', 'entrada'],
-    respuesta: 'Pon una cifra y una fecha: «3.000 € para un viaje en 12 meses» → **250 € al mes**. En la app puedes crear una **sección propia** en el reparto (Ajustes → Plantillas → Personalizada) para ese objetivo. Pregúntame «¿cuánto tengo que ahorrar al mes para 3000 € en 12 meses?» y te lo calculo.',
+    respuesta: 'Pon una cifra y una fecha: «3.000 € para un viaje en 12 meses» → **250 € al mes**. En la app puedes crear una **sección propia** en el reparto (Ajustes → Tu dinero → Plantillas del reparto → Personalizada) para ese objetivo. Pregúntame «¿cuánto tengo que ahorrar al mes para 3000 € en 12 meses?» y te lo calculo.',
     relacionadas: ['calc-objetivo', 'reparto-seccion-propia'],
   },
   // Gastos fijos vs variables.
@@ -226,7 +226,7 @@ export const FINANZAS = conTema('finanzas', [
     id: 'ingresos-irregulares',
     preguntas: ['Soy autónomo, ¿cómo uso la app?', 'Tengo ingresos irregulares', 'Mis ingresos cambian cada mes', 'Cobro distinto cada mes', 'Freelance'],
     claves: ['autonomo', 'irregulares', 'freelance', 'cambian'],
-    respuesta: 'Si tus ingresos varían, pon como ingreso mensual una **cifra prudente** (por ejemplo, lo que ganas en un mes flojo) y apunta lo que cobres de más como **Ingreso extra**. Ten un colchón más grande (6–12 meses de gastos) y **aparta el IVA y el IRPF** de cada factura en una cuenta aparte, porque no es tu dinero.',
+    respuesta: 'Si tus ingresos varían, pon como ingreso mensual una **cifra prudente** (por ejemplo, lo que ganas en un mes flojo) y apunta lo que cobres de más como **Ingreso** (botón **+** → Ingreso). Ten un colchón más grande (6–12 meses de gastos) y **aparta el IVA y el IRPF** de cada factura en una cuenta aparte, porque no es tu dinero.',
     relacionadas: ['ingreso-extra', 'fondo-emergencia', 'iva'],
   },
   // Préstamo personal.

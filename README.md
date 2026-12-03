@@ -39,7 +39,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 ### Tu dinero de un vistazo
 
-- **Inicio**: el dinero total entre todas tus cuentas (tócalo para ver **cómo evolucionaría** en 6 meses, 1, 3 o 5 años con los intereses y la rentabilidad previstos), tus cuentas en un bloque con su gráfico de anillo en 3D y tu **capacidad de gasto, ahorro e inversión** del mes con una barra que cambia de color según te acercas al límite.
+- **Inicio**: el dinero total entre todas tus cuentas en un bloque de cristal 3D que se inclina con el dedo (tócalo para ver **cómo evolucionaría** en 6 meses, 1, 3 o 5 años con los intereses y la rentabilidad previstos), **accesos rápidos** para apuntar un gasto, un ingreso o importar el extracto, tu **capacidad de gasto, ahorro e inversión** del mes con una barra que cambia de color según te acercas al límite y tus cuentas en un bloque con su gráfico de anillo en 3D.
 - **Cuentas bancarias** (corriente, ahorro, inversión, efectivo...) con 36 colores. Dentro de cada cuenta, toca el IBAN para verlo completo.
 - **Cuentas remuneradas con TAE**: la app suma los intereses el día en que los paga tu banco: cada día (como Revolut), cada mes, cada 3 o 6 meses o una vez al año.
 - **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con un **gráfico interactivo**: toca o arrastra el dedo para ver el valor de cada mes.
@@ -47,14 +47,14 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 ### Gastos e ingresos
 
-- **Apunta tus gastos e ingresos** por categorías, con un **calendario** que muestra qué días entró y salió dinero y, debajo, el historial del periodo.
+- **Apunta tus gastos e ingresos** por categorías desde el botón **+** (un solo menú para todo: gasto, ingreso, gasto fijo, ingreso mensual, extracto y cuenta), con un **calendario** que muestra qué días entró y salió dinero y, debajo, el historial del periodo con un **buscador** (por nota, categoría, cuenta o importe).
 - **Importa el extracto del banco en PDF**: sus movimientos se añaden solos a la cuenta, sin repetir lo que ya tenías ni contar como gasto los traspasos entre tus cuentas, y el saldo se pone al día (solo en la web app).
 - **Categorías propias** de gasto o de ingreso, con icono y color, al final de la pestaña *Movimientos*.
 - **Elige el periodo con ruedas como las del iPhone**: un mes o un rango de meses en Resumen y Movimientos.
 
 ### Planificación
 
-- **Ingresos mensuales** (sueldo...) y **gastos fijos** (alquiler, luz, gimnasio...) en la pestaña *Plan*.
+- **Ingresos mensuales** (sueldo...) y **gastos fijos** (alquiler, luz, gimnasio...) en la pestaña *Plan*, con lo que te queda libre y cuánto llevas cobrado y pagado arriba del todo.
 - **Reparto** de gasto, ahorro e inversión (por ejemplo 70 / 20 / 10) en porcentaje **o en euros**, con plantillas y **secciones propias** (por ejemplo, «Viajes» dentro del ahorro).
 - **Capacidad de gasto**: cuánto te queda este mes, cuánto puedes gastar al día y a qué ritmo vas.
 - **Resumen de cualquier periodo**: balance, reparto, en qué se fue el dinero (**gráfico de quesitos en 3D**: toca un quesito y se levanta) y lo que ganan tus ahorros e inversiones.
@@ -65,7 +65,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 ### Asistente
 
-- Un **chat de dudas** en *Inicio* (tarjeta **Asistente**): pregúntale cuánto puedes gastar hoy, en qué gastas más, cómo se usa cualquier parte de la app o dudas de **ahorro, inversión, impuestos, la declaración de la renta y seguridad**. Calcula el **IRPF y el neto de tu sueldo** y lo que pagas por tus inversiones. Unas 260 respuestas con más de 1.400 formas de preguntarlas; entiende faltas de ortografía, sinónimos y preguntas encadenadas («¿y el mes pasado?»).
+- Un **chat de dudas** en *Inicio* (baldosa **Asistente**): pregúntale cuánto puedes gastar hoy, en qué gastas más, cómo se usa cualquier parte de la app o dudas de **ahorro, inversión, impuestos, la declaración de la renta y seguridad**. Calcula el **IRPF y el neto de tu sueldo** y lo que pagas por tus inversiones. Unas 260 respuestas con más de 1.400 formas de preguntarlas; entiende faltas de ortografía, sinónimos y preguntas encadenadas («¿y el mes pasado?»).
 - Responde con **tus propios números** y tiene **calculadoras**: IRPF del ahorro, interés compuesto, cuánto apartar para un objetivo, porcentajes y años para duplicar el dinero.
 - Funciona **sin internet y sin inteligencia artificial externa**: nada de lo que preguntas sale del móvil, y la conversación no se guarda.
 
@@ -73,7 +73,8 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 - **Datos cifrados** (AES-256) y bloqueo con **código, contraseña o Face ID** (si lo activas, Face ID salta solo al abrir la app). Se bloquea sola al salir y tapa los saldos en el selector de apps.
 - **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada.
-- **Ajustes por apartados**: accesibilidad (modo claro, oscuro o automático e **idioma español o inglés**), seguridad, plantillas del reparto, **configuración de cuentas** (añadir o eliminar cuentas y la unidad monetaria) y sistema.
+- **Aspecto de cristal como iOS**: superficies translúcidas con luz de colores detrás, barra de pestañas flotante con burbuja que se desliza, botones de gel, relieve 3D y animaciones suaves. En *Efectos* puedes dejar las animaciones al mínimo o poner las superficies sólidas.
+- **Ajustes por apartados**: arriba la versión y el estado de la seguridad; después **tu dinero** (plantillas del reparto y **configuración de cuentas** con la unidad monetaria), **apariencia** (modo claro, oscuro o automático, efectos e **idioma español o inglés**), **seguridad y privacidad** y **datos**.
 
 ## Instalarla en el iPhone
 
@@ -85,14 +86,17 @@ Gratis, sin App Store ni ordenador:
 
 Las actualizaciones llegan solas al abrir la app con conexión. Más detalles en [`web-app/README.md`](web-app/README.md).
 
-> **Si ya tenías el icono antiguo** (*Auric finance*, en la dirección `…/APP_GASTOS/`): la app se ha mudado a la dirección de arriba. Guarda una **copia de seguridad** desde el icono antiguo (*Ajustes → Sistema*), añade la dirección nueva a la pantalla de inicio, recupera la copia y después borra el icono antiguo (al borrarlo se borran sus datos).
+> **Si ya tenías el icono antiguo** (*Auric finance*, en la dirección `…/APP_GASTOS/`): la app se ha mudado a la dirección de arriba. Guarda una **copia de seguridad** desde el icono antiguo (*Ajustes → Sistema*; en la versión nueva está en *Ajustes → Datos*), añade la dirección nueva a la pantalla de inicio, recupera la copia y después borra el icono antiguo (al borrarlo se borran sus datos).
 
 ## Versiones
 
-La versión se ve abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.6.0"`, que la app muestra como **1.6**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión. El próximo paquete grande será la **1.7**.
+La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.6.5"`; las que acaban en `.0` se muestran sin él: `1.6.0` → **1.6**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión. El próximo paquete grande será la **1.7**.
+
+El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANGELOG.md), y cada versión tiene su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases) (con su etiqueta `vX.Y` y el enlace para comparar con la anterior).
 
 | Versión | Qué trajo |
 | --- | --- |
+| 1.6.5 | **Cristal y orden**: aspecto de cristal tipo iOS en toda la app (fondo con luz, tarjetas translúcidas, barra de pestañas y cabecera flotantes con desenfoque, botones de gel), relieve 3D en el dinero total, animaciones de entrada y de cambio de pestaña, y ajustes de **Efectos** (animaciones mínimas y superficies sólidas). Reorganización: accesos rápidos en Inicio, un único botón **+** con todo lo que se puede apuntar, buscador en Movimientos, resumen del mes arriba en Plan y Ajustes agrupados (tu dinero, apariencia, seguridad y privacidad, datos) con la versión y el estado de la seguridad arriba. Textos más claros. |
 | 1.6 | **Seguridad y fluidez**: datos cifrados en el móvil, bloqueo con código, contraseña o Face ID, copias de seguridad cifradas con contraseña, protección de la web app (política de seguridad de contenido y contra ventanas incrustadas), protecciones del repositorio de GitHub (CodeQL, Dependabot, regla para la rama principal) y diseño de seguridad para futuras cuentas en un servidor; prueba de intrusión con sus arreglos. Pestañas que no se recalculan al estar ocultas y movimientos que se cargan por tandas. Idioma español o inglés. Gráficos de quesitos en 3D con animación al tocar. Nueva pantalla de inversión con mercados nacionales e internacionales. Ajustes con el desplegable «Configuración de cuentas» y categorías solo en Movimientos. Añadidos posteriores: la app pasa a llamarse **Auren Finance**; **asistente** de dudas sin internet en Inicio (con tus datos y calculadoras); Face ID salta solo al abrir la app; el asistente aprende la **renta** (tramos del IRPF, cómo declarar, modelos, impuestos de lo invertido) y calcula el IRPF de tu sueldo. |
 | 1.5 | Ruedas tipo iPhone para elegir mes, rango de meses y fechas; Resumen y Movimientos de cualquier periodo; balance, gastos por categoría y apartado de ahorro e inversión en Resumen; calendario con el historial debajo en Movimientos; Inicio con el logo centrado, evolución del dinero total, cuentas en un bloque y barra de capacidad que cambia de color; IBAN completo al tocarlo; Ajustes por apartados con plantillas desplegables; categorías propias con galería de iconos; logo nuevo y nombre «Auric finance» al guardar la web en la pantalla de inicio. |
 | 1.4 | Calendario de gastos, importar extractos en PDF, análisis anual, IBAN y 36 colores en las cuentas, frecuencia de abono de los intereses, bloque «Dinero total» más pequeño y número de versión en Ajustes. Arreglo posterior: en el iPhone (app de la pantalla de inicio) la barra de pestañas ya no queda cortada por las esquinas ni por la barra de inicio. |
@@ -114,7 +118,7 @@ Para cada mes la app hace estos pasos (el código está en [`src/features/resume
 
 1. **Ingresos** = ingresos mensuales (sueldo...) + ingresos extra que hayas apuntado.
 2. **Gastos fijos** = alquiler, luz, suscripciones...
-3. **Base del reparto**: en *Ajustes → Plantillas* eliges si los porcentajes se aplican sobre
+3. **Base del reparto**: en *Ajustes → Tu dinero → Plantillas del reparto* eliges si los porcentajes se aplican sobre
    - **todos tus ingresos** (opción por defecto), o
    - **lo que queda tras pagar los gastos fijos**.
 4. **Objetivos**: base × tus porcentajes → cuánto deberías gastar, ahorrar e invertir. Las secciones propias suman a su grupo (gasto, ahorro o inversión).
@@ -211,7 +215,8 @@ src/
 │   └── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │
 ├── features/             → FUNCIONALIDADES (una carpeta por cada una)
-│   ├── inicio/           → Página principal: logo, dinero total y su evolución, cuentas y capacidad del mes.
+│   ├── inicio/           → Página principal: logo, dinero total en 3D y su evolución, accesos rápidos, capacidad del mes y cuentas.
+│   ├── apuntar/          → El botón «+» y su menú «¿Qué quieres apuntar?» (gasto, ingreso, fijos, extracto, cuenta).
 │   ├── cuentas/          → Cuentas bancarias, saldos, intereses (TAE) y pantalla de cada cuenta.
 │   ├── prevision/        → Previsión a 3, 6 y 12 meses con gráfico interactivo.
 │   ├── impuestos/        → IRPF del ahorro: tramos y cálculo del impuesto sobre lo ganado.
@@ -227,7 +232,7 @@ src/
 │   ├── analisis/         → Análisis de un periodo: balance, mes a mes, ganancias de ahorro e inversión.
 │   ├── seguridad/        → Cifrado de los datos, bloqueo con código, contraseña o Face ID.
 │   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo cifrado.
-│   └── configuracion/    → Página de Ajustes: accesibilidad, idioma, seguridad, plantillas, cuentas, moneda y sistema.
+│   └── configuracion/    → Página de Ajustes: estado, tu dinero (reparto, cuentas, moneda), apariencia (modo, efectos, idioma), seguridad y datos.
 │
 ├── datos/                → Dónde y cómo se guardan los datos en el móvil.
 │   ├── almacen.ts        → Estado global de la app y sus acciones.
@@ -237,8 +242,10 @@ src/
 │
 └── compartido/           → Piezas reutilizables por todas las funcionalidades.
     ├── componentes/      → Botones, tarjetas, campos, ruedas tipo iPhone, selectores y gráficos (líneas, quesitos y anillo en 3D).
+    ├── cristal/          → Barra de pestañas, cabecera y fondo de luz de cristal.
+    ├── efectos/          → Animaciones (y su reducción), inclinación 3D y preferencias de efectos.
     ├── idioma/           → Traducción de la app al inglés.
-    ├── tema.ts           → Colores (paletas clara y oscura), tamaños y espacios.
+    ├── tema.ts           → Colores (paletas clara y oscura, de cristal y sólidas), tamaños, espacios y ayudas del cristal.
     ├── fechas.ts         → Utilidades de fechas y meses.
     ├── formato.ts        → Formato de dinero y lectura de importes.
     └── utilidades.ts     → Ids, confirmaciones y otras ayudas.

@@ -1,25 +1,25 @@
 # Configuración
 
-Página **Configuración**, en la pestaña **Ajustes** de la barra inferior (el nombre corto cabe mejor en móviles estrechos). Reúne todo lo que se puede ajustar, por apartados:
+Página **Configuración**, en la pestaña **Ajustes** de la barra inferior (el nombre corto cabe mejor en móviles estrechos). Desde la versión 1.6.5 se ordena así:
 
-1. **Accesibilidad**: modo claro, oscuro o automático (sigue al móvil) e **idioma** de la app, español o inglés (`TarjetaIdioma.tsx`).
-2. **Seguridad**: código (PIN o contraseña), Face ID y bloqueo automático (ver `src/features/seguridad`).
-3. **Plantillas**: el reparto de ingresos en una tarjeta desplegable. Dentro están las plantillas rápidas y la **Personalizada** (que despliega los porcentajes en % o en euros y las secciones propias) y, más abajo, sobre qué se aplican los porcentajes (ver `src/features/reparto`).
-4. **Cuentas**: el desplegable **Configuración de cuentas** (`src/features/cuentas/TarjetaConfigCuentas.tsx`), que reúne:
-   - **Gestión de cuentas**: la lista de cuentas con su saldo; al tocar una se abre (para verla, editarla o borrarla) y hay un botón para añadir otra.
-   - **Unidad monetaria**: la moneda con la que se muestran los importes.
-5. **Sistema**: copia de seguridad cifrada, cargar datos de ejemplo y borrar todos los datos.
+0. **Estado** (`TarjetaEstado.tsx`): el logo, el nombre, la **versión** y unas chapas que dicen de un vistazo cómo está protegida la app (**Datos cifrados**, **Con código** o **Sin código**, **Face ID** si está activado y **Solo en tu móvil**). Sin código, recuerda que conviene poner uno.
+1. **Tu dinero**: el reparto de ingresos en la tarjeta desplegable **Plantillas del reparto** (plantillas rápidas, la **Personalizada** con los porcentajes en % o en euros y las secciones propias y, más abajo, sobre qué se aplican los porcentajes; ver `src/features/reparto`) y el desplegable **Configuración de cuentas** (`src/features/cuentas/TarjetaConfigCuentas.tsx`), con la gestión de cuentas y la **unidad monetaria**.
+2. **Apariencia**: modo claro, oscuro o automático (`TarjetaApariencia.tsx`), **Efectos** (`TarjetaEfectos.tsx`: animaciones «Como el móvil», «Todas» o «Mínimas» y superficies de «Cristal» o «Sólidas») e **idioma**, español o inglés (`TarjetaIdioma.tsx`).
+3. **Seguridad y privacidad**: código (PIN o contraseña), Face ID y bloqueo automático (ver `src/features/seguridad`).
+4. **Datos**: copia de seguridad cifrada, cargar datos de ejemplo y borrar todos los datos.
 
-Las **categorías propias** ya no están aquí: desde la versión 1.6 se gestionan al final de la pestaña **Movimientos**, junto a los gastos e ingresos que clasifican.
+Las **categorías propias** no están aquí: desde la versión 1.6 se gestionan al final de la pestaña **Movimientos**, junto a los gastos e ingresos que clasifican.
 
-Al final aparece la versión de la app.
+Al final aparece otra vez la versión de la app.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
-| `PantallaConfiguracion.tsx` | La pantalla completa con sus cinco apartados. |
+| `PantallaConfiguracion.tsx` | La pantalla completa con la tarjeta de estado y sus cuatro apartados. |
+| `TarjetaEstado.tsx` | Logo, versión y chapas del estado de la seguridad. También exporta `versionCorta()` ('1.6.0' → '1.6'). |
 | `TarjetaApariencia.tsx` | Las tres opciones de apariencia, cada una con una muestra en miniatura. |
+| `TarjetaEfectos.tsx` | Animaciones y transparencia del cristal (se guardan con `useEfectos`, ver `src/compartido/efectos`). |
 | `TarjetaIdioma.tsx` | Español o inglés. El cambio es inmediato en toda la app (también fechas y pantalla de bloqueo). |
 
 ## Cómo funciona el modo oscuro

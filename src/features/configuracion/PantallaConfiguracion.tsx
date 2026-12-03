@@ -1,15 +1,13 @@
 // =============================================================================
 // PANTALLA "CONFIGURACIÓN" (PESTAÑA AJUSTES)
 // -----------------------------------------------------------------------------
-// Reúne todo lo que se puede ajustar en la app, por apartados:
-//   1. Accesibilidad: modo claro, oscuro o automático, e idioma.
-//   2. Seguridad: código de bloqueo, Face ID y cifrado de los datos.
-//   3. Plantillas: reparto de ingresos en una tarjeta desplegable (plantillas
-//      rápidas, "Personalizada" con sus porcentajes y, más abajo, sobre qué se
-//      aplican los porcentajes).
-//   4. Cuentas: un desplegable con la gestión de cuentas (añadir, abrir,
-//      editar o eliminar) y la unidad monetaria.
-//   5. Sistema: copia de seguridad cifrada, datos de ejemplo y borrar los datos.
+// Reúne todo lo que se puede ajustar en la app (reorganizada en la 1.6.5):
+//   0. Estado: logo, versión y cómo está protegida la app (cifrado, código).
+//   1. Tu dinero: el reparto de ingresos (plantillas) y las cuentas con la
+//      unidad monetaria.
+//   2. Apariencia: modo claro u oscuro, efectos (animaciones y cristal) e idioma.
+//   3. Seguridad y privacidad: código de bloqueo, Face ID y cifrado.
+//   4. Datos: copia de seguridad cifrada, datos de ejemplo y borrar los datos.
 // Las categorías propias se crean y editan en la pestaña Movimientos.
 // =============================================================================
 
@@ -39,6 +37,10 @@ import { ConfiguracionReparto } from '@/features/reparto/ConfiguracionReparto';
 import { TarjetaSeguridad } from '@/features/seguridad/TarjetaSeguridad';
 // Tarjeta del modo claro u oscuro.
 import { TarjetaApariencia } from './TarjetaApariencia';
+// Tarjeta de los efectos (animaciones y cristal).
+import { TarjetaEfectos } from './TarjetaEfectos';
+// Tarjeta de estado (logo, versión y protección) y la versión corta.
+import { TarjetaEstado, versionCorta } from './TarjetaEstado';
 // Tarjeta del idioma.
 import { TarjetaIdioma } from './TarjetaIdioma';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -59,13 +61,6 @@ function Apartado({ titulo, explicacion }: { titulo: string; explicacion?: strin
       {explicacion ? <Text style={texto.secundario}>{explicacion}</Text> : null}
     </View>
   );
-}
-
-// Versión de la app para mostrar: la de app.json sin el ".0" final ('1.5.0' → '1.5').
-// Se sube con cada entrega: 1.0, 1.1, 1.2... (ver "Versiones" en el README principal).
-function versionCorta(version: string | undefined): string {
-  // Si no se conoce, la primera; si acaba en ".0", se quita.
-  return (version ?? '1.0.0').replace(/\.0$/, '');
 }
 
 // Componente de la pantalla.
@@ -104,29 +99,30 @@ export default function PantallaConfiguracion() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla>
-      {/* ---------- 1. Accesibilidad ---------- */}
-      <Apartado titulo={t('Accesibilidad')} />
-      <TarjetaApariencia />
-      <TarjetaIdioma />
+    <Pantalla titulo={t('Ajustes')}>
+      {/* ---------- 0. Estado de la app ---------- */}
+      <TarjetaEstado />
 
-      {/* ---------- 2. Seguridad ---------- */}
-      <Apartado titulo={t('Seguridad')} explicacion={t('Protege la app con un código. Tus datos se guardan cifrados en este dispositivo.')} />
-      <TarjetaSeguridad />
-
-      {/* ---------- 3. Plantillas ---------- */}
+      {/* ---------- 1. Tu dinero ---------- */}
       <Apartado
-        titulo={t('Plantillas')}
-        explicacion={t('Decide qué parte de tus ingresos va a gastar, ahorrar e invertir. La app usa este reparto para calcular cuánto puedes gastar cada mes.')}
+        titulo={t('Tu dinero')}
+        explicacion={t('Cómo repartes tus ingresos entre gastar, ahorrar e invertir, y tus cuentas. La app usa el reparto para calcular cuánto puedes gastar.')}
       />
       <ConfiguracionReparto />
-
-      {/* ---------- 4. Cuentas (gestión de cuentas y unidad monetaria, en un desplegable) ---------- */}
-      <Apartado titulo={t('Cuentas')} />
       <TarjetaConfigCuentas />
 
-      {/* ---------- 5. Sistema ---------- */}
-      <Apartado titulo={t('Sistema')} />
+      {/* ---------- 2. Apariencia ---------- */}
+      <Apartado titulo={t('Apariencia')} />
+      <TarjetaApariencia />
+      <TarjetaEfectos />
+      <TarjetaIdioma />
+
+      {/* ---------- 3. Seguridad y privacidad ---------- */}
+      <Apartado titulo={t('Seguridad y privacidad')} explicacion={t('Protege la app con un código. Tus datos se guardan cifrados en este dispositivo.')} />
+      <TarjetaSeguridad />
+
+      {/* ---------- 4. Datos ---------- */}
+      <Apartado titulo={t('Datos')} />
       {/* Copia de seguridad: guardar y recuperar todos los datos. */}
       <TarjetaCopiaSeguridad />
 

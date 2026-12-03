@@ -10,7 +10,7 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 | `categorias.ts` | Lista de categorías de gasto e ingreso con su icono y color. Para añadir una, copia una línea. |
 | `calculos.ts` | Filtrar por mes, agrupar por día, sumar importes, totales por categoría, los quesitos del gráfico y los totales de cada día del calendario. |
 | `calculos.test.ts` | Pruebas automáticas de los totales por categoría, de los quesitos y del calendario. |
-| `PantallaMovimientos.tsx` | Pestaña **Movimientos**: arriba el periodo (ruedas estilo iPhone), justo debajo el calendario, los totales del periodo, filtros, botones de ingreso extra e **Importar extracto**, el historial del periodo agrupado por días y, al final, la tarjeta de **Categorías** propias (ver `src/features/categorias`). |
+| `PantallaMovimientos.tsx` | Pestaña **Movimientos** (reordenada en la 1.6.5): arriba el periodo (ruedas estilo iPhone), los totales del periodo, el calendario, el **buscador** (nota, categoría, cuenta o importe) con los filtros, el historial del periodo agrupado por días y, al final, la tarjeta de **Categorías** propias (ver `src/features/categorias`). El botón **+** abre el menú «¿Qué quieres apuntar?» (ver `src/features/apuntar`). |
 | `TarjetaGastosCategoria.tsx` | Tarjeta **¿En qué se va tu dinero?**: gráfico de quesitos con los gastos por categoría y su leyenda. La usa la pestaña Resumen para el periodo elegido. |
 | `CalendarioMes.tsx` | Tarjeta **Calendario**: cada día con lo que entró (verde) y salió (rojo); cuanto más gasto, más rojo. Si el periodo tiene varios meses, unas píldoras eligen cuál se ve. |
 | `FormularioMovimiento.tsx` | Apuntar, editar o eliminar un gasto o ingreso. |

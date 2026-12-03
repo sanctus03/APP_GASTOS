@@ -102,7 +102,7 @@ export const INVERSION = conTema('inversion', [
     id: 'dividendos',
     preguntas: ['¿Qué son los dividendos?', 'Cobrar dividendos', 'Apuntar dividendos en la app'],
     claves: ['dividendo', 'dividendos'],
-    respuesta: 'Los **dividendos** son la parte de los beneficios que una empresa reparte a sus accionistas. En España tributan en el IRPF del ahorro (19 % los primeros 6.000 €) y normalmente te retienen ese 19 % al cobrarlos. En la app, apúntalos como **Ingreso extra** en la categoría «Intereses y dividendos».',
+    respuesta: 'Los **dividendos** son la parte de los beneficios que una empresa reparte a sus accionistas. En España tributan en el IRPF del ahorro (19 % los primeros 6.000 €) y normalmente te retienen ese 19 % al cobrarlos. En la app, apúntalos como **Ingreso** (botón **+** → Ingreso) en la categoría «Intereses y dividendos».',
     relacionadas: ['dividendos-impuestos', 'ingreso-extra', 'acciones'],
   },
   // Renta fija y bonos.

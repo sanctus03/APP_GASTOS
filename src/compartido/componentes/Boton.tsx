@@ -2,17 +2,19 @@
 // BOTÓN
 // -----------------------------------------------------------------------------
 // Botón reutilizable con cuatro estilos:
-//   - primario:   fondo del color principal, para la acción principal (Guardar).
-//   - secundario: fondo suave del color principal, para acciones normales.
-//   - peligro:    texto rojo, para acciones que borran datos.
+//   - primario:   botón "de gel" del color de la marca, con relieve (más claro
+//                 arriba, más oscuro abajo) y brillo: la acción principal.
+//   - secundario: cristal tintado del color de la marca, para acciones normales.
+//   - peligro:    cristal tintado de rojo, para acciones que borran datos.
 //   - texto:      solo texto, para acciones discretas (enlaces).
+// Al pulsarlo se hunde un poco (efecto 3D); en la web, con una transición suave.
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '../tema';
+import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, tipografia, useTema, type Colores } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 
@@ -60,7 +62,8 @@ export function Boton({ titulo, onPress, variante = 'primario', icono, deshabili
         estilos.base, // Estilo común.
         compacto && estilos.compacto, // Más pequeño si es compacto.
         estilos[variante], // Estilo propio de la variante.
-        pressed && estilos.pulsado, // Algo transparente mientras se pulsa.
+        pressed && estilos.pulsado, // Hundido mientras se pulsa.
+        pressed && variante === 'primario' && estilos.primarioPulsado, // El gel pierde sombra al hundirse.
         deshabilitado && estilos.deshabilitado, // Muy transparente si está desactivado.
       ]}
     >
@@ -82,23 +85,42 @@ const useEstilos = crearEstilos((c) => ({
     gap: espacio.s, // Separación entre icono y texto.
     paddingVertical: espacio.m + 2, // Relleno arriba y abajo.
     paddingHorizontal: espacio.l, // Relleno a los lados.
-    borderRadius: radio.m + 2, // Esquinas redondeadas.
+    borderRadius: radio.total, // Forma de píldora (como los botones de iOS).
+    borderWidth: 1, // Canto fino (cada variante le da color).
+    borderColor: 'transparent', // Sin canto por defecto.
+    // En la web, el hundimiento y la sombra cambian con una transición suave.
+    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform, box-shadow, opacity', transitionDuration: '150ms', cursor: 'pointer' } as ViewStyle) : null),
   },
   // Versión pequeña.
-  compacto: { paddingVertical: espacio.s, paddingHorizontal: espacio.m, borderRadius: radio.m },
-  // Fondo del color principal.
-  primario: { backgroundColor: c.primario },
-  // Fondo suave del color principal.
-  secundario: { backgroundColor: c.primarioSuave },
-  // Fondo rojo muy suave.
-  peligro: { backgroundColor: c.gastoSuave },
+  compacto: { paddingVertical: espacio.s, paddingHorizontal: espacio.m },
+  // Gel del color de la marca: degradado de relieve, brillo arriba y sombra del mismo color.
+  primario: {
+    backgroundColor: c.primario, // Color de la marca.
+    backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), // Relieve.
+    borderColor: 'rgba(255, 255, 255, 0.18)', // Canto claro.
+    boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.35), 0 8px 20px -8px ${c.primario}`, // Brillo y sombra de color.
+  },
+  // Gel hundido: casi sin sombra.
+  primarioPulsado: { boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.2), 0 2px 6px -4px ${c.primario}` },
+  // Cristal tintado del color de la marca.
+  secundario: {
+    backgroundColor: c.primarioSuave, // Tinte suave.
+    borderColor: c.cristalBorde, // Canto luminoso.
+    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+  },
+  // Cristal tintado de rojo.
+  peligro: {
+    backgroundColor: c.gastoSuave, // Tinte rojo suave.
+    borderColor: c.cristalBorde, // Canto luminoso.
+    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+  },
   // Sin fondo.
   texto: { backgroundColor: 'transparent', paddingHorizontal: espacio.s },
-  // Mientras se pulsa.
-  pulsado: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  // Mientras se pulsa: se hunde (más pequeño y un poco más abajo).
+  pulsado: { transform: [{ scale: 0.97 }, { translateY: 1 }], opacity: 0.92 },
   // Desactivado.
   deshabilitado: { opacity: 0.4 },
-  // Estilo del texto del botón: tamaño normal y seminegrita.
+  // Estilo del texto del botón: tamaño normal y negrita.
   etiqueta: { fontSize: tipografia.normal, fontWeight: '700' },
   // Texto más pequeño para la versión compacta.
   textoCompacto: { fontSize: tipografia.pequeno },

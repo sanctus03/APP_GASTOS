@@ -72,6 +72,7 @@ const useEstilos = crearEstilos((c) => ({
     borderColor: c.borde, // Gris claro.
     borderRadius: radio.m, // Esquinas redondeadas.
     backgroundColor: c.tarjetaSuave, // Fondo un poco distinto del de la tarjeta.
+    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Hundido en el cristal (1.6.5).
     paddingHorizontal: espacio.m, // Relleno lateral.
   },
   // Borde rojo cuando hay error.

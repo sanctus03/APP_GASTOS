@@ -31,7 +31,7 @@ export const PROBLEMAS = conTema('problemas', [
     id: 'datos-perdidos',
     preguntas: ['He perdido mis datos', 'Se han borrado mis cuentas', 'La app está vacía', 'Mis datos han desaparecido', 'Al abrir la app no hay nada', 'Ha desaparecido todo'],
     claves: ['perdido', 'borrado', 'desaparecido', 'vacia'],
-    respuesta: 'Los datos viven en el navegador de tu móvil. Se pueden perder si se borra el icono, los datos de Safari o si abres la app desde **otra dirección** o desde otro navegador (cada uno guarda los suyos). Prueba a abrirla desde el icono de siempre. Si no aparecen, la solución es **recuperar tu última copia de seguridad** en Ajustes → Sistema.',
+    respuesta: 'Los datos viven en el navegador de tu móvil. Se pueden perder si se borra el icono, los datos de Safari o si abres la app desde **otra dirección** o desde otro navegador (cada uno guarda los suyos). Prueba a abrirla desde el icono de siempre. Si no aparecen, la solución es **recuperar tu última copia de seguridad** en Ajustes → Datos.',
     ir: 'ajustes',
     relacionadas: ['copia-recuperar', 'icono-antiguo', 'borrar-historial-safari'],
   },
@@ -40,7 +40,7 @@ export const PROBLEMAS = conTema('problemas', [
     id: 'icono-antiguo',
     preguntas: ['Tengo el icono antiguo de la app', 'La app antigua se llamaba Auric finance', 'Mis datos están en la app vieja', 'Cambió la dirección de la app', 'APP_GASTOS', 'Cuentas Claras'],
     claves: ['antiguo', 'auric', 'app_gastos', 'cuentas claras', 'vieja', 'direccion'],
-    respuesta: 'La app se ha mudado a **sanctus03.github.io/Auren_Finance**. Si aún usas el icono antiguo (*Auric finance*, de la dirección …/APP_GASTOS/): abre el antiguo, guarda una **copia de seguridad** (Ajustes → Sistema), añade la dirección nueva a la pantalla de inicio, **recupera la copia** ahí y luego borra el icono antiguo.',
+    respuesta: 'La app se ha mudado a **sanctus03.github.io/Auren_Finance**. Si aún usas el icono antiguo (*Auric finance*, de la dirección …/APP_GASTOS/): abre el antiguo, guarda una **copia de seguridad** (Ajustes → Datos), añade la dirección nueva a la pantalla de inicio, **recupera la copia** ahí y luego borra el icono antiguo.',
     relacionadas: ['copia-guardar', 'instalar-iphone'],
   },
   // No se actualiza.
@@ -56,8 +56,8 @@ export const PROBLEMAS = conTema('problemas', [
     id: 'app-lenta',
     preguntas: ['La app va lenta', 'Tarda mucho en abrir', 'Va a tirones', 'Se queda pensando', 'La app se congela', 'Va muy pesada'],
     claves: ['lenta', 'tarda', 'tirones', 'congela', 'pesada'],
-    respuesta: 'Prueba esto:\n• Cierra la app del todo y vuelve a abrirla.\n• Con código, el desbloqueo tarda medio segundo a propósito (es lo que hace difícil adivinarlo).\n• En **Movimientos**, elige un periodo más corto si tienes muchísimos movimientos.\n• Libera espacio en el móvil si está casi lleno.\nSi sigue lenta, avísalo como fallo en GitHub.',
-    relacionadas: ['sugerir-mejora'],
+    respuesta: 'Prueba esto:\n• Cierra la app del todo y vuelve a abrirla.\n• Con código, el desbloqueo tarda medio segundo a propósito (es lo que hace difícil adivinarlo).\n• En **Movimientos**, elige un periodo más corto si tienes muchísimos movimientos.\n• En un móvil antiguo, pon **Ajustes → Apariencia → Efectos** en «Mínimas» y «Sólidas».\n• Libera espacio en el móvil si está casi lleno.\nSi sigue lenta, avísalo como fallo en GitHub.',
+    relacionadas: ['efectos', 'sugerir-mejora'],
   },
   // Pantalla en blanco o error.
   {
@@ -105,7 +105,7 @@ export const PROBLEMAS = conTema('problemas', [
     id: 'capacidad-negativa',
     preguntas: ['¿Por qué me sale la capacidad en negativo?', 'Me queda dinero negativo', 'Disponible negativo', 'Me dice que me he pasado y no he gastado nada'],
     claves: ['negativo', 'no he gastado'],
-    respuesta: 'Si aún no has gastado nada y ya sale en negativo, es que tus **gastos fijos superan la parte de gasto** de tu reparto. Sube el % de gasto (Ajustes → Plantillas), cambia la base del reparto a **Lo que queda tras los gastos fijos** o revisa tus fijos en Plan. Si ya gastaste, significa que has superado lo previsto para el día a día este mes.',
+    respuesta: 'Si aún no has gastado nada y ya sale en negativo, es que tus **gastos fijos superan la parte de gasto** de tu reparto. Sube el % de gasto (Ajustes → Tu dinero → Plantillas del reparto), cambia la base del reparto a **Lo que queda tras los gastos fijos** o revisa tus fijos en Plan. Si ya gastaste, significa que has superado lo previsto para el día a día este mes.',
     relacionadas: ['fijos-superan', 'me-he-pasado'],
   },
   // Gasto contado dos veces.
@@ -121,7 +121,7 @@ export const PROBLEMAS = conTema('problemas', [
     id: 'se-bloquea-sola',
     preguntas: ['La app me pide el código todo el rato', 'Se bloquea cada vez que cambio de app', 'Es muy pesado poner el PIN siempre'],
     claves: ['todo el rato', 'cada vez'],
-    respuesta: 'Puedes darle más margen en **Ajustes → Seguridad → Bloqueo automático**: en vez de «al momento», elige 1, 5 o 15 minutos. Y si activas **Face ID**, se pedirá solo al abrir la app y no tendrás que escribir el código.',
+    respuesta: 'Puedes darle más margen en **Ajustes → Seguridad y privacidad → Bloqueo automático**: en vez de «al momento», elige 1, 5 o 15 minutos. Y si activas **Face ID**, se pedirá solo al abrir la app y no tendrás que escribir el código.',
     ir: 'ajustes',
     relacionadas: ['bloqueo-automatico', 'faceid-activar'],
   },

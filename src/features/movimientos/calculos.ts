@@ -170,3 +170,33 @@ export function casillasCalendario(mes: string): (string | null)[] {
     ...Array.from({ length: dias }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`), // Días.
   ];
 }
+
+// -----------------------------------------------------------------------------
+// Búsqueda de movimientos (1.6.5)
+// -----------------------------------------------------------------------------
+// Prepara un texto para comparar: minúsculas, sin tildes ni diéresis y sin espacios de sobra
+// ("Café  Málaga" → "cafe malaga"), para que buscar "cafe" encuentre "Café".
+export function textoComparable(texto: string): string {
+  // NFD separa las tildes de las letras; luego se quitan (rango de marcas diacríticas) y se pasa a minúsculas.
+  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// ¿El movimiento coincide con lo buscado? Mira la nota, la categoría, la cuenta y el importe.
+// Cada palabra buscada tiene que aparecer en alguno de esos datos (da igual el orden).
+export function coincideBusqueda(
+  movimiento: Movimiento, // Movimiento a revisar.
+  busqueda: string, // Texto escrito en el buscador.
+  nombreCategoria: string, // Nombre de su categoría.
+  nombreCuenta: string, // Nombre de su cuenta ('' si no tiene).
+): boolean {
+  // Palabras buscadas, ya preparadas.
+  const palabras = textoComparable(busqueda).split(' ').filter(Boolean);
+  // Sin nada escrito, todo coincide.
+  if (palabras.length === 0) return true;
+  // Importe en dos formatos ("12.5" y "12,50") para poder buscar por cantidad.
+  const importe = `${movimiento.importe} ${movimiento.importe.toFixed(2).replace('.', ',')}`;
+  // Todo el texto donde buscar, preparado.
+  const donde = textoComparable([movimiento.nota, nombreCategoria, nombreCuenta, importe].join(' '));
+  // Cada palabra debe estar en algún sitio.
+  return palabras.every((palabra) => donde.includes(palabra));
+}

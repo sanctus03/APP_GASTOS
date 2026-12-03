@@ -285,7 +285,7 @@ export function calcularObjetivo(texto: string, dinero: Dinero): string {
   // Respuesta completa.
   return [
     `Para reunir **${dinero(objetivo)}** en ${plazo} necesitas apartar unos **${dinero(alMes)} al mes** (${dinero(alMes / 4.345)} a la semana).`, // Resultado.
-    'Si ya tienes algo ahorrado, réstalo del objetivo. Puedes crear una sección propia en tu reparto (Ajustes → Plantillas → Personalizada) para ir apartándolo.', // Consejo.
+    'Si ya tienes algo ahorrado, réstalo del objetivo. Puedes crear una sección propia en tu reparto (Ajustes → Tu dinero → Plantillas del reparto → Personalizada) para ir apartándolo.', // Consejo.
   ].join('\n');
 }
 

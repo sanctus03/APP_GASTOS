@@ -17,7 +17,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Formato de porcentajes e importes.
 import { formatearPorcentaje, importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, sombraSuave, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, superficieCristal, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
 // Saber si una cuenta da intereses.
@@ -150,20 +150,17 @@ const useEstilos = crearEstilos((c) => ({
   // Recuadro base con ancho fijo (todas iguales en la fila deslizable).
   ficha: {
     width: ANCHO_FICHA, // Ancho fijo.
-    backgroundColor: c.tarjeta, // Fondo de tarjeta.
+    ...superficieCristal(c), // Lámina de cristal (relleno translúcido, canto, reflejo y sombra).
     borderRadius: radio.l, // Esquinas redondeadas.
-    borderWidth: 1, // Borde fino...
-    borderColor: c.borde, // ...del color de borde.
     padding: espacio.l, // Relleno interior.
     paddingTop: espacio.l + 4, // Algo más arriba para dejar sitio a la franja de color.
     gap: espacio.xs, // Separación entre elementos.
     overflow: 'hidden', // Recorta la franja de color con las esquinas redondeadas.
-    ...sombraSuave(c), // Sombra suave (solo en modo claro).
   },
   // Franja de color pegada arriba, de lado a lado.
   franja: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },
   // Opacidad al pulsar.
-  pulsada: { opacity: 0.75 },
+  pulsada: { transform: [{ scale: 0.97 }] },
   // Fila del icono y el porcentaje.
   filaSuperior: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: espacio.xs },
   // Círculo del icono.
@@ -200,11 +197,11 @@ const useEstilos = crearEstilos((c) => ({
     borderColor: c.primario, // Color principal.
     paddingTop: espacio.l, // Sin hueco extra arriba (esta ficha no tiene franja).
     backgroundColor: 'transparent', // Sin fondo.
+    backgroundImage: 'none', // Sin reflejo.
     alignItems: 'center', // Centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
     gap: espacio.s, // Separación entre icono y texto.
-    shadowOpacity: 0, // Sin sombra.
-    elevation: 0, // Sin sombra en Android.
+    boxShadow: 'none', // Sin sombra.
   },
   // Texto "Añadir cuenta" centrado.
   textoNueva: { textAlign: 'center' },

@@ -1,19 +1,22 @@
 // =============================================================================
 // PANTALLA "INICIO" (PÁGINA PRINCIPAL)
 // -----------------------------------------------------------------------------
-// Es lo primero que se ve al abrir la app (con el logo centrado arriba). De un
-// vistazo muestra:
-//   1. El dinero total entre todas las cuentas (bloque grande con degradado).
-//      Al tocarlo se abre debajo su evolución prevista con la previsión de las
-//      cuentas remuneradas y de inversión.
-//   2. "Tus cuentas", en un solo bloque: el gráfico de anillo con cómo se
+// Es lo primero que se ve al abrir la app (con el logo centrado en la cabecera
+// de cristal). Desde la 1.6.5 está ordenada de lo más útil a lo menos:
+//   1. El dinero total entre todas las cuentas (bloque de cristal de color que
+//      se inclina en 3D al tocarlo). Al tocarlo se abre debajo su evolución
+//      prevista con la previsión de las cuentas remuneradas y de inversión.
+//   2. Accesos rápidos: Gasto, Ingreso, Extracto y Más (el menú completo de
+//      "¿Qué quieres apuntar?").
+//   3. Tu mes: cuánto puedes gastar (con una barra que cambia de color al
+//      acercarte al límite), ahorrar e invertir. Va antes que las cuentas
+//      porque es la pregunta del día a día: "¿cuánto me queda?".
+//   4. "Tus cuentas", en un solo bloque: el gráfico de anillo con cómo se
 //      reparte el dinero y la fila deslizable con una ficha por cuenta,
 //      ordenadas solas de más a menos dinero. Tocar una abre la pantalla de la
 //      cuenta; la ficha "Añadir cuenta" del final crea una nueva.
-//   3. Debajo, la capacidad del mes: cuánto puedes gastar (con una barra que
-//      cambia de color al acercarte al límite), ahorrar e invertir.
-//   4. Los accesos a "Inversión y mercados" y al "Asistente" (el chat de dudas,
-//      que solo se abre desde aquí).
+//   5. Dos baldosas: "Inversión y mercados" y el "Asistente" (el chat de
+//      dudas, que solo se abre desde aquí).
 // Si todavía no hay cuentas, invita a crear la primera o a probar la app con
 // datos de ejemplo.
 // =============================================================================
@@ -23,7 +26,7 @@ import { router } from 'expo-router';
 // useMemo evita repetir cálculos si los datos no han cambiado; useState guarda si se ve la evolución.
 import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -31,7 +34,7 @@ import { EstadoVacio } from '@/compartido/componentes/Listas';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Pedir confirmación antes de sustituir datos.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -52,6 +55,10 @@ import { TarjetaCuentas } from './TarjetaCuentas';
 import { TarjetaEvolucion } from './TarjetaEvolucion';
 // Bloque con el total.
 import { TarjetaTotal } from './TarjetaTotal';
+// Logo de la cabecera.
+import { LogoCabecera } from './LogoCabecera';
+// Accesos rápidos (Gasto, Ingreso, Extracto y Más).
+import { AccionesRapidas } from './AccionesRapidas';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 // Acceso a la pantalla de inversión y mercados.
@@ -75,6 +82,8 @@ function nuevaCuenta() {
 export default function PantallaInicio() {
   // Textos del modo actual.
   const { texto } = useTema();
+  // Estilos de la pantalla.
+  const estilos = useEstilos();
   // ¿Se ve la evolución del dinero total?
   const [verEvolucion, setVerEvolucion] = useState(false);
   // Datos del almacén.
@@ -108,13 +117,13 @@ export default function PantallaInicio() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla>
+    <Pantalla centro={<LogoCabecera />}>
       {/* Bloque con el dinero total: al tocarlo se abre o cierra su evolución. */}
       <TarjetaTotal cuentas={cuentas} interesesMes={interesesMes} abierta={verEvolucion} onPress={() => setVerEvolucion((v) => !v)} />
       {/* Evolución prevista del dinero total (si se ha abierto y hay cuentas). */}
       {verEvolucion && cuentas.length > 0 ? <TarjetaEvolucion cuentas={cuentas} /> : null}
 
-      {/* Sin cuentas: mensaje de bienvenida. Con cuentas: gráfico y fichas. */}
+      {/* Sin cuentas: mensaje de bienvenida. Con cuentas: accesos, tu mes, cuentas y baldosas. */}
       {cuentas.length === 0 ? (
         <>
           {/* Tarjeta con el mensaje de "aún no hay cuentas". */}
@@ -122,8 +131,8 @@ export default function PantallaInicio() {
             {/* Mensaje vacío con botones. */}
             <EstadoVacio
               icono="card-outline"
-              titulo={t('Añade tus cuentas')}
-              mensaje={t('Apunta tus cuentas bancarias, de ahorro, de inversión o tu efectivo y verás aquí todo tu dinero de un vistazo.')}
+              titulo={t('Empieza por tus cuentas')}
+              mensaje={t('Añade tu cuenta del banco, tus ahorros, tus inversiones o tu efectivo y aquí verás todo tu dinero de un vistazo.')}
             >
               {/* Botón para crear la primera cuenta. */}
               <Boton titulo={t('Añadir mi primera cuenta')} icono="add" onPress={nuevaCuenta} />
@@ -133,27 +142,41 @@ export default function PantallaInicio() {
           </Tarjeta>
 
           {/* Acceso al asistente: también sin cuentas, para ayudar a empezar. */}
-          <TarjetaAccesoAsistente />
+          <View style={estilos.baldosas}>
+            <TarjetaAccesoAsistente />
+          </View>
         </>
       ) : (
         <>
+          {/* Accesos rápidos: Gasto, Ingreso, Extracto y Más. */}
+          <AccionesRapidas />
+
+          {/* Tu mes: capacidad de gasto, ahorro e inversión. */}
+          <TarjetaCapacidades resumen={resumen} reparto={reparto} />
+
           {/* Tus cuentas: gráfico de anillo y fichas en un solo bloque. */}
           <TarjetaCuentas porciones={porciones} hayDinero={hayDinero} onAbrir={abrirCuenta} onNueva={nuevaCuenta} />
 
-          {/* Capacidad de gasto, ahorro e inversión del mes. */}
-          <TarjetaCapacidades resumen={resumen} reparto={reparto} />
+          {/* Baldosas: inversión y mercados, y el asistente. */}
+          <View style={estilos.baldosas}>
+            <TarjetaAccesoInversion />
+            <TarjetaAccesoAsistente />
+          </View>
 
-          {/* Acceso a la pantalla de inversión y mercados. */}
-          <TarjetaAccesoInversion />
-
-          {/* Acceso al chat del asistente. */}
-          <TarjetaAccesoAsistente />
-
-          {/* Explicación de cómo se actualizan los saldos. */}
-          <Text style={texto.secundario}>
-            {t('La app no se conecta a tu banco: el saldo lo indicas tú. Cada vez que apuntas un gasto o un ingreso en una cuenta, su saldo se actualiza solo. Puedes corregirlo cuando quieras desde la cuenta, con «Editar».')}</Text>
+          {/* Recordatorio de cómo se actualizan los saldos. */}
+          <Text style={[texto.secundario, estilos.nota]}>
+            {t('Los saldos los pones tú: la app no se conecta a tu banco. Cada gasto o ingreso que apuntas actualiza su cuenta, y puedes corregir el saldo cuando quieras desde la cuenta.')}
+          </Text>
         </>
       )}
     </Pantalla>
   );
 }
+
+// Estilos de la pantalla.
+const useEstilos = crearEstilos(() => ({
+  // Fila de las dos baldosas (cada una ocupa la mitad).
+  baldosas: { flexDirection: 'row', gap: espacio.m },
+  // Nota final, centrada.
+  nota: { textAlign: 'center', paddingHorizontal: espacio.s },
+}));
