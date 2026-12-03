@@ -46,3 +46,9 @@ Docs: https://docs.expo.dev/eas/index.md
 - Cada versión nueva se apunta **al principio de `CHANGELOG.md`** (y en la tabla «Versiones» del `README.md`) y, al fusionar en `main`, se crea su etiqueta `vX.Y` (o `vX.Y.Z`) en ese commit y su **Release separada** en GitHub con las mismas notas y el enlace «compare» con la versión anterior.
 - Cada vez que se mejora algo visible, se **rehacen las capturas** de `docs/capturas` (390×844 a 2x = 780×1688, con los datos de ejemplo) y se suben con el mismo cambio.
 - Nunca cambies los nombres internos de almacenamiento (`cuentas-claras-datos`, `auric-boveda`, `auric-preferencias`, los contextos `auric-*-v1`, la marca `"app": "cuentas-claras"` de las copias ni `cuentasclaras` en `app.json`): los datos guardados de los usuarios dejarían de abrirse.
+
+## Plugins de Claude Code
+
+- `.claude/settings.json` activa el plugin `mattpocock-skills@claude-plugins-official` (las skills de Matt Pocock: `/grill-me`, `/tdd`, `/to-spec`, `/code-review`…) para todas las sesiones de Claude Code que trabajen en este repositorio.
+- En una terminal, si no se instala solo, se instala con `claude plugin install mattpocock-skills@claude-plugins-official --scope project`.
+- En Claude Code web, lo más fiable es activarlo también en la cuenta de claude.ai (directorio de plugins, «Skills For Real Engineers»), porque los plugins de la cuenta se cargan en las sesiones en la nube.
