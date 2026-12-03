@@ -110,7 +110,8 @@ El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANG
 ## Seguridad y privacidad
 
 - Tus datos se guardan **solo en tu móvil, cifrados**. La app no se conecta a ningún banco ni envía tus datos a ningún servidor.
-- La única conexión externa es la de la pantalla de *Inversión*, que muestra los mercados de TradingView sin enviarle nada tuyo. El **asistente** funciona sin internet: tus preguntas no salen del móvil.
+- Si tú la activas, la **copia automática en Dropbox** sube tus datos **ya cifrados** a la carpeta de la app en tu Dropbox: Dropbox no puede leerlos.
+- La otra conexión externa es la de la pantalla de *Inversión*, que muestra los mercados de TradingView sin enviarle nada tuyo. El **asistente** funciona sin internet: tus preguntas no salen del móvil.
 - Este repositorio solo contiene el **código**: nunca datos de nadie.
 
 Más detalles, la prueba de intrusión y lo que puedes configurar en GitHub: [`docs/seguridad`](docs/seguridad/README.md). Para avisar de un fallo de seguridad en privado: [`SECURITY.md`](SECURITY.md).

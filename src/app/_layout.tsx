@@ -51,9 +51,16 @@ import { useSeguridad } from '@/features/seguridad/seguridad';
 import { useBloqueoAutomatico } from '@/features/seguridad/useBloqueoAutomatico';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Copia automática en Dropbox: arranque y vuelta de la página de Dropbox.
+import { iniciarCopiaNube } from '@/features/copia-nube/copiaAutomatica';
+import { useVueltaDropbox } from '@/features/copia-nube/useVueltaDropbox';
 
 // Pedimos que la pantalla de carga no se oculte sola: la ocultaremos nosotros.
 SplashScreen.preventAutoHideAsync();
+
+// Preparamos la copia en la nube ANTES que la seguridad: así lee (y borra) de la dirección el código de
+// vuelta de Dropbox enseguida y se apunta al aviso de "app desbloqueada" antes de que llegue.
+iniciarCopiaNube();
 
 // Arrancamos la seguridad nada más abrir la app: lee si hay código y prepara la llave de los datos.
 if (SEGURIDAD_DISPONIBLE) useSeguridad.getState().iniciar();
@@ -70,6 +77,8 @@ export default function LayoutRaiz() {
   const estadoSeguridad = useSeguridad((s) => s.estado);
   // Bloqueo automático al salir; true = hay que tapar la app (está en segundo plano).
   const cortina = useBloqueoAutomatico();
+  // Al volver de conectar Dropbox, abrimos Ajustes para enseñar el resultado.
+  useVueltaDropbox(cargados && estadoSeguridad === 'abierta');
 
   // Fondo de las pantallas: en la web, transparente (se ve el aura de la página); en el móvil, el color del modo
   // (cada pantalla dibuja allí su aura).

@@ -21,9 +21,21 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 - Mientras la app está bloqueada, todo lo que hay detrás queda oculto del todo: no se ve y tampoco lo pueden leer VoiceOver ni otros lectores de pantalla.
 - **Copias de seguridad cifradas** con una contraseña que eliges tú. Al recuperar una copia, cada dato se comprueba y se limpia, así que un archivo trucado no puede colgar la app ni colar datos raros.
 
+### Copia automática en Dropbox (opcional, desde la 1.7)
+
+Solo si tú la activas en *Ajustes → Copia de seguridad → Conectar Dropbox*. Detalles en [`src/features/copia-nube`](../../src/features/copia-nube/README.md).
+
+- **Lo que sale del móvil ya va cifrado** con la contraseña de la copia (AES-256-GCM con PBKDF2-SHA256 de 600 000 vueltas y sal nueva en cada copia). Dropbox solo ve un bloque cifrado, su tamaño y su fecha.
+- **Permiso mínimo**: tipo *App folder* (la app solo ve `Aplicaciones/Auren Finance`, nunca el resto de tu Dropbox) y solo `files.metadata.read`, `files.content.read` y `files.content.write`.
+- **Sin secretos en el código**: inicio de sesión OAuth 2 con **PKCE** (S256) y `state` al azar comprobado a la vuelta, con caducidad de 15 minutos. La *App key* es pública por diseño; el *App secret* no existe en la app.
+- **La sesión de Dropbox** (token de renovación) se guarda **cifrada con la llave de datos** en la bóveda, con su propio contexto; se vuelve a cifrar al poner o quitar el código y se borra al desconectar o al borrar todos los datos. El token de acceso (unas 4 horas) solo vive en memoria.
+- **El código de vuelta se borra de la dirección** en cuanto la app la lee (no queda en el historial).
+- **Una app vacía nunca sube nada**, y *Borrar todos los datos* desconecta antes Dropbox: así no se puede pisar una copia buena con una vacía. Se guardan las 7 copias más recientes (una por día).
+- **CSP**: `connect-src` solo se abre a `https://api.dropboxapi.com` y `https://content.dropboxapi.com`.
+
 ### La web app
 
-- **Política de seguridad de contenido (CSP)**: la página solo puede ejecutar su propio código y **no puede conectarse a ningún otro servidor**. Aunque alguien consiguiera colar código, no podría enviar tus datos fuera. La única excepción es el marco de TradingView de la pantalla de *Inversión*, que vive aislado y no recibe ningún dato tuyo.
+- **Política de seguridad de contenido (CSP)**: la página solo puede ejecutar su propio código y **solo puede conectarse a Dropbox** (para la copia automática, que ya va cifrada). Aunque alguien consiguiera colar código, no podría enviar tus datos a ningún otro sitio. La otra excepción es el marco de TradingView de la pantalla de *Inversión*, que vive aislado y no recibe ningún dato tuyo.
 - **Protección contra ventanas incrustadas** (clickjacking): si otra web mete la app en un marco para engañarte, la app no se muestra.
 - **Sin referencias**: al abrir enlaces externos no se envía la dirección de la app.
 - **Almacenamiento persistente**: se pide al navegador que no borre los datos por falta de espacio.

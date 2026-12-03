@@ -16,7 +16,7 @@
 // Base de datos en memoria.
 import { baseDatos } from './baseDatosLocal';
 // Bóveda.
-import { CLAVES, leerContrasenaCopia, leerDatos, llaveActual, olvidarContrasenaCopia, olvidarLlave, recordarContrasenaCopia } from './boveda';
+import { CLAVES, leerContrasenaCopia, leerDatos, leerSecreto, llaveActual, olvidarContrasenaCopia, olvidarLlave, olvidarSecreto, recordarContrasenaCopia, recordarSecreto } from './boveda';
 // Almacenamiento cifrado.
 import { crearAlmacenamientoCifrado } from './almacenamientoCifrado';
 // Piezas criptográficas.
@@ -342,5 +342,29 @@ describe('contraseña de la última copia', () => {
     await expect(baseDatos.leer(CLAVES.contrasenaCopia)).resolves.toBeUndefined();
     // Y no se rellena.
     await expect(leerContrasenaCopia()).resolves.toBeNull();
+  });
+});
+
+// Pruebas de la sesión de Dropbox de la copia automática (otro de los secretos de la bóveda).
+describe('sesión de Dropbox', () => {
+  test('se guarda cifrada, sobrevive a poner el código y se olvida', async () => {
+    // Abrimos sin código.
+    await useSeguridad.getState().iniciar();
+    // Guardamos una sesión de prueba.
+    await recordarSecreto(CLAVES.sesionNube, '{"tokenRenovacion":"token-secreto"}');
+    // Lo guardado no contiene el token en claro.
+    const bloque = await baseDatos.leer<BloqueCifrado>(CLAVES.sesionNube);
+    // El texto cifrado no lo contiene.
+    expect(comoTexto(bloque!.datos)).not.toContain('token-secreto');
+    // Ponemos un PIN (la llave de datos cambia).
+    await useSeguridad.getState().activarCodigo('482915', 'pin');
+    // Se sigue leyendo con la llave nueva.
+    await expect(leerSecreto(CLAVES.sesionNube)).resolves.toBe('{"tokenRenovacion":"token-secreto"}');
+    // La contraseña de la copia y la sesión no se confunden (cada una tiene su sitio y su contexto).
+    await expect(leerContrasenaCopia()).resolves.toBeNull();
+    // Al desconectar se olvida.
+    await olvidarSecreto(CLAVES.sesionNube);
+    // Ya no está.
+    await expect(leerSecreto(CLAVES.sesionNube)).resolves.toBeNull();
   });
 });

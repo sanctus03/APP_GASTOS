@@ -126,7 +126,7 @@ export const APP = conTema('app', [
     id: 'sincronizar',
     preguntas: ['¿Se sincroniza entre dispositivos?', '¿Puedo usar la app en dos móviles?', 'Compartir la app con mi pareja', 'Usar la misma cuenta en el iPad', '¿Hay sincronización en la nube?', 'Varios usuarios'],
     claves: ['sincronizar', 'sincronizacion', 'nube', 'pareja', 'compartir', 'usuarios'],
-    respuesta: 'Por ahora **no**: no hay servidor ni cuentas de usuario, así tus datos nunca salen de tu móvil. Cada dispositivo tiene los suyos. Si quieres llevar tus datos a otro dispositivo, guarda una **copia de seguridad cifrada** en uno y recupérala en el otro. Las cuentas con sincronización están pensadas para más adelante.',
+    respuesta: 'Por ahora **no**: no hay servidor ni cuentas de usuario, así tus datos nunca salen de tu móvil. Cada dispositivo tiene los suyos. Si quieres llevar tus datos a otro dispositivo, guarda una **copia de seguridad cifrada** en uno y recupérala en el otro, o activa la **copia automática en Dropbox** y recupera la última copia en el otro conectando el mismo Dropbox. Las cuentas con sincronización están pensadas para más adelante.',
     relacionadas: ['copia-guardar', 'cambiar-movil'],
   },
   // Conectar con el banco.

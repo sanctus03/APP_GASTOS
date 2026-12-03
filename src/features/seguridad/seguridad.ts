@@ -26,16 +26,15 @@ import { biometriaDisponible, obtenerSecreto, registrarBiometria } from './biome
 // Bóveda: llave en memoria, cola de escrituras y datos cifrados.
 import {
   CLAVES,
-  cifrarContrasenaCopia,
   cifrarDatos,
   descartarPendientes,
   enCola,
   fijarLlave,
   leerConfig,
-  leerContrasenaCopia,
   leerDatos,
   llaveActual,
   olvidarLlave,
+  secretosConLlaveNueva,
   vaciarPendientes,
   type ConfigSeguridad,
 } from './boveda';
@@ -161,10 +160,8 @@ async function rotarLlave(anterior: CryptoKey, nueva: CryptoKey, config: ConfigS
   const entradas: Record<string, unknown> = { [CLAVES.config]: config, ...extra };
   // Si había datos, los volvemos a cifrar con la llave nueva.
   if (texto !== null) entradas[CLAVES.datos] = await cifrarDatos(nueva, texto);
-  // Contraseña recordada de la última copia (null si no hay).
-  const contrasenaCopia = await leerContrasenaCopia(anterior);
-  // Si la había, también la volvemos a cifrar con la llave nueva (si no, dejaría de servir).
-  if (contrasenaCopia !== null) entradas[CLAVES.contrasenaCopia] = await cifrarContrasenaCopia(nueva, contrasenaCopia);
+  // Los secretos guardados (contraseña de la última copia, sesión de Dropbox) también pasan a la llave nueva.
+  Object.assign(entradas, await secretosConLlaveNueva(anterior, nueva));
   // Guardamos todo de una vez (todo o nada).
   await baseDatos.guardar(entradas, borrar);
 }

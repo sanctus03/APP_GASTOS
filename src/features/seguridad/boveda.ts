@@ -6,8 +6,10 @@
 // cifrados. Cuando la app se bloquea, la llave se olvida: sin ella, nadie
 // puede leer lo que hay guardado.
 //
-// También guarda, cifrada con la misma llave, la contraseña de la última copia
-// de seguridad, para rellenarla sola la próxima vez (nunca va en la copia).
+// También guarda, cifrados con la misma llave, unos pocos "secretos" pequeños:
+//   - la contraseña de la última copia de seguridad, para rellenarla sola la
+//     próxima vez y para cifrar las copias automáticas (nunca va en la copia);
+//   - la sesión de Dropbox de la copia automática en la nube.
 //
 // También tiene una "cola": todas las escrituras de datos y llaves pasan por
 // ella una detrás de otra, para que dos guardados a la vez nunca se pisen
@@ -21,8 +23,6 @@ import { cifrarTexto, descifrarTexto, type BloqueCifrado, type EnvolturaCodigo }
 
 // Contexto del cifrado de los datos (si alguien cambia los datos de sitio, el descifrado falla).
 const CONTEXTO_DATOS = 'auric-datos-v1';
-// Contexto del cifrado de la contraseña de la última copia (distinto: un bloque no sirve en el sitio del otro).
-const CONTEXTO_CONTRASENA_COPIA = 'auric-contrasena-copia-v1';
 
 // Claves con las que se guardan las cosas en la base de datos local.
 export const CLAVES = {
@@ -30,7 +30,18 @@ export const CLAVES = {
   llaveDispositivo: 'llaveDispositivo', // Llave no exportable del dispositivo (solo si no hay código).
   datos: 'datos', // Todos los datos del usuario, cifrados.
   contrasenaCopia: 'contrasenaCopia', // Contraseña de la última copia de seguridad, cifrada con la llave de datos.
+  sesionNube: 'sesionNube', // Sesión de Dropbox de la copia automática, cifrada con la llave de datos.
 } as const;
+
+// Secretos pequeños que se guardan cifrados con la llave de datos, cada uno con su propio contexto
+// (así un bloque copiado al sitio de otro no se descifra).
+const SECRETOS = {
+  [CLAVES.contrasenaCopia]: 'auric-contrasena-copia-v1', // Contraseña de la última copia.
+  [CLAVES.sesionNube]: 'auric-sesion-nube-v1', // Sesión de Dropbox.
+} as const;
+
+// Nombre de uno de esos secretos.
+export type ClaveSecreto = keyof typeof SECRETOS;
 
 // Datos de Face ID / huella: la llave de acceso creada y la llave de datos envuelta con su secreto.
 export interface ConfigBiometria {
@@ -176,35 +187,29 @@ export function leerConfig(): Promise<ConfigSeguridad | undefined> {
 }
 
 // -----------------------------------------------------------------------------
-// Contraseña de la última copia de seguridad
+// Secretos pequeños (contraseña de la última copia, sesión de Dropbox)
 // -----------------------------------------------------------------------------
-// Lee la contraseña de la última copia. Devuelve null si no hay, si la app está bloqueada o si no se
-// puede descifrar (por ejemplo, guardada con una llave que ya no existe): entonces solo no se rellena.
-export async function leerContrasenaCopia(conLlave: CryptoKey | null = llave): Promise<string | null> {
+// Lee un secreto. Devuelve null si no hay, si la app está bloqueada o si no se puede descifrar
+// (por ejemplo, guardado con una llave que ya no existe): entonces es como si no lo hubiera.
+export async function leerSecreto(clave: ClaveSecreto, conLlave: CryptoKey | null = llave): Promise<string | null> {
   // Sin llave (app bloqueada) no se puede leer.
   if (!conLlave) return null;
   // Bloque cifrado guardado.
-  const bloque = await baseDatos.leer<BloqueCifrado>(CLAVES.contrasenaCopia);
+  const bloque = await baseDatos.leer<BloqueCifrado>(clave);
   // Si no hay, null.
   if (!bloque) return null;
-  // Intentamos descifrarla.
+  // Intentamos descifrarlo.
   try {
-    // Contraseña en claro (solo en memoria).
-    return await descifrarTexto(conLlave, bloque, CONTEXTO_CONTRASENA_COPIA);
+    // Secreto en claro (solo en memoria).
+    return await descifrarTexto(conLlave, bloque, SECRETOS[clave]);
   } catch {
     // No se puede descifrar: como si no hubiera.
     return null;
   }
 }
 
-// Cifra la contraseña de la copia con una llave de datos (sin guardarla).
-export function cifrarContrasenaCopia(conLlave: CryptoKey, contrasena: string): Promise<BloqueCifrado> {
-  // Ciframos con su propio contexto.
-  return cifrarTexto(conLlave, contrasena, CONTEXTO_CONTRASENA_COPIA);
-}
-
-// Guarda, cifrada con la llave de datos, la contraseña de la última copia. Con la app bloqueada no guarda nada.
-export function recordarContrasenaCopia(contrasena: string): Promise<void> {
+// Guarda un secreto cifrado con la llave de datos. Con la app bloqueada no guarda nada.
+export function recordarSecreto(clave: ClaveSecreto, texto: string): Promise<void> {
   // Por la cola: así usa siempre la llave vigente aunque justo se esté cambiando el código.
   return enCola(async () => {
     // Llave actual (la de después de cualquier cambio de código anterior en la cola).
@@ -212,12 +217,49 @@ export function recordarContrasenaCopia(contrasena: string): Promise<void> {
     // Sin llave, nada.
     if (!actual) return;
     // Ciframos y guardamos.
-    await baseDatos.guardar({ [CLAVES.contrasenaCopia]: await cifrarContrasenaCopia(actual, contrasena) });
+    await baseDatos.guardar({ [clave]: await cifrarTexto(actual, texto, SECRETOS[clave]) });
   });
+}
+
+// Olvida un secreto.
+export function olvidarSecreto(clave: ClaveSecreto): Promise<void> {
+  // Por la cola, para no pisar otras escrituras.
+  return enCola(() => baseDatos.guardar({}, [clave]));
+}
+
+// Vuelve a cifrar con la llave nueva todos los secretos guardados (al poner o quitar el código).
+// Devuelve las entradas listas para guardar junto con los datos (todo o nada).
+export async function secretosConLlaveNueva(anterior: CryptoKey, nueva: CryptoKey): Promise<Record<string, BloqueCifrado>> {
+  // Entradas a guardar.
+  const entradas: Record<string, BloqueCifrado> = {};
+  // Recorremos cada secreto.
+  for (const clave of Object.keys(SECRETOS) as ClaveSecreto[]) {
+    // Lo leemos con la llave anterior (null si no hay).
+    const texto = await leerSecreto(clave, anterior);
+    // Si lo había, lo ciframos con la nueva (si no, dejaría de servir).
+    if (texto !== null) entradas[clave] = await cifrarTexto(nueva, texto, SECRETOS[clave]);
+  }
+  // Devolvemos las entradas.
+  return entradas;
+}
+
+// -----------------------------------------------------------------------------
+// Contraseña de la última copia de seguridad (atajos con nombre propio)
+// -----------------------------------------------------------------------------
+// Lee la contraseña de la última copia (null si no hay o la app está bloqueada).
+export function leerContrasenaCopia(conLlave: CryptoKey | null = llave): Promise<string | null> {
+  // Es uno de los secretos.
+  return leerSecreto(CLAVES.contrasenaCopia, conLlave);
+}
+
+// Guarda, cifrada con la llave de datos, la contraseña de la última copia. Con la app bloqueada no guarda nada.
+export function recordarContrasenaCopia(contrasena: string): Promise<void> {
+  // Es uno de los secretos.
+  return recordarSecreto(CLAVES.contrasenaCopia, contrasena);
 }
 
 // Olvida la contraseña de la última copia (por ejemplo, al borrar todos los datos).
 export function olvidarContrasenaCopia(): Promise<void> {
-  // Por la cola, para no pisar otras escrituras.
-  return enCola(() => baseDatos.guardar({}, [CLAVES.contrasenaCopia]));
+  // Es uno de los secretos.
+  return olvidarSecreto(CLAVES.contrasenaCopia);
 }
