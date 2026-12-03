@@ -25,7 +25,7 @@ import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { crearEstilos, desenfoque, espacio, radio, superficieCristal, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, superficieCristal, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Cuentas del arrastre.
@@ -263,7 +263,6 @@ function FilaBloque({ id, visible, primero, ultimo, levantado, desplazamiento, a
         estilos.fila, // Forma.
         !visible && estilos.apagada, // Más apagada si está oculta.
         levantado && estilos.levantada, // Levantada mientras se arrastra.
-        levantado && (desenfoque(colores, 18) as ViewStyle), // Desenfoca lo que queda debajo.
         { transform: [{ translateY: desplazamiento }, { scale: levantado ? 1.03 : 1 }] }, // Sigue al dedo o se aparta.
       ]}
     >
@@ -346,8 +345,9 @@ const useEstilos = crearEstilos((c) => ({
   lista: { gap: SEPARACION },
   // Fila de un bloque (con esquinas redondeadas para cuando se levanta).
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.xs, paddingLeft: espacio.xs, borderRadius: radio.m, borderWidth: 1, borderColor: 'transparent' },
-  // Fila levantada: cristal con sombra alta y casi opaco (no deja ver las filas de debajo), por encima de las demás.
-  levantada: { ...superficieCristal(c, 3), backgroundColor: c.cristalBarra, zIndex: 10 },
+  // Fila levantada: tarjeta opaca con sombra alta (no deja ver las filas de debajo y, sin desenfoque, se mueve
+  // sin esfuerzo en móviles antiguos), por encima de las demás.
+  levantada: { ...superficieCristal(c, 3), backgroundColor: c.tarjeta, zIndex: 10 },
   // Fila de un bloque oculto: más apagada.
   apagada: { opacity: 0.55 },
   // Ocupa el espacio sobrante.
