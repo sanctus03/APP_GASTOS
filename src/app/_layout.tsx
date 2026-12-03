@@ -51,9 +51,23 @@ import { useSeguridad } from '@/features/seguridad/seguridad';
 import { useBloqueoAutomatico } from '@/features/seguridad/useBloqueoAutomatico';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Copia automática en Dropbox: arranque y vuelta de la página de Dropbox.
+import { iniciarCopiaNube } from '@/features/copia-nube/copiaAutomatica';
+import { useVueltaDropbox } from '@/features/copia-nube/useVueltaDropbox';
+// Tickets adjuntos: borra las fotos cifradas que ya no usa ningún movimiento (al importarlo y al abrir la app).
+import { limpiarTicketsHuerfanos } from '@/features/tickets/sincronizar';
+// Modo privado: al salir de la app, si se eligió, se ocultan las cifras.
+import { iniciarModoPrivadoAlSalir } from '@/features/privacidad/privacidad';
 
 // Pedimos que la pantalla de carga no se oculte sola: la ocultaremos nosotros.
 SplashScreen.preventAutoHideAsync();
+
+// Preparamos la copia en la nube ANTES que la seguridad: así lee (y borra) de la dirección el código de
+// vuelta de Dropbox enseguida y se apunta al aviso de "app desbloqueada" antes de que llegue.
+iniciarCopiaNube();
+
+// Modo privado al volver a la app (si se eligió en Ajustes).
+iniciarModoPrivadoAlSalir();
 
 // Arrancamos la seguridad nada más abrir la app: lee si hay código y prepara la llave de los datos.
 if (SEGURIDAD_DISPONIBLE) useSeguridad.getState().iniciar();
@@ -70,6 +84,8 @@ export default function LayoutRaiz() {
   const estadoSeguridad = useSeguridad((s) => s.estado);
   // Bloqueo automático al salir; true = hay que tapar la app (está en segundo plano).
   const cortina = useBloqueoAutomatico();
+  // Al volver de conectar Dropbox, abrimos Ajustes para enseñar el resultado.
+  useVueltaDropbox(cargados && estadoSeguridad === 'abierta');
 
   // Fondo de las pantallas: en la web, transparente (se ve el aura de la página); en el móvil, el color del modo
   // (cada pantalla dibuja allí su aura).
@@ -116,6 +132,8 @@ export default function LayoutRaiz() {
     if (!cargados) return;
     // Calculamos los intereses hasta ayer.
     useAlmacen.getState().aplicarIntereses(hoyTexto());
+    // Borramos las fotos de tickets que se quedaron sin movimiento.
+    limpiarTicketsHuerfanos();
     // Si la app se queda abierta en segundo plano y vuelve otro día, también los calculamos.
     const suscripcion = AppState.addEventListener('change', (estado) => {
       // Solo cuando la app vuelve a primer plano.
@@ -165,6 +183,12 @@ export default function LayoutRaiz() {
         <Stack.Screen name="categoria/[id]" options={{ presentation: 'modal', title: t('Categoría') }} />
         {/* Importar el extracto del banco en PDF (ventana que sube desde abajo). */}
         <Stack.Screen name="importar-extracto" options={{ presentation: 'modal', title: t('Importar extracto') }} />
+        {/* Objetivos de ahorro, como pantalla normal. */}
+        <Stack.Screen name="objetivos" options={{ title: t('Objetivos de ahorro') }} />
+        {/* Formulario de objetivo de ahorro, como ventana modal. */}
+        <Stack.Screen name="objetivo/[id]" options={{ presentation: 'modal', title: t('Objetivo') }} />
+        {/* Presupuestos por categoría, como pantalla normal. */}
+        <Stack.Screen name="presupuestos" options={{ title: t('Presupuestos') }} />
         {/* Inversión y mercados, como pantalla normal. */}
         <Stack.Screen name="inversion" options={{ title: t('Inversión y mercados') }} />
         {/* Chat del asistente (solo se abre desde Inicio), como pantalla normal. */}

@@ -1,10 +1,72 @@
 # Registro de versiones
 
-Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.6.8`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
+Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.7`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
 
 La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con el logo, y abajo del todo).
 
 > **Cómo se añade una versión nueva**: se sube `version` en `app.json` y `package.json`, se añade su apartado al principio de este archivo (con el mismo formato) y a la tabla «Versiones» del README, y se rehacen las capturas de `docs/capturas`. Al fusionar en `main`, GitHub crea **solo** la etiqueta `vX.Y` en ese commit y su *Release* con estas mismas notas (ver [`.github/workflows/versiones.yml`](.github/workflows/versiones.yml)). Las versiones antiguas llevan su commit en un comentario invisible (`<!-- commit: … -->`).
+
+---
+
+## 1.7 · Objetivos, presupuestos y privacidad
+
+*3 de diciembre de 2026* · [Cambios respecto a la 1.6.8](https://github.com/sanctus03/Auren_Finance/compare/v1.6.8...v1.7)
+
+Seis funciones nuevas para planificar mejor y enseñar la app sin enseñar tu dinero, la copia automática en Dropbox y una prueba de intrusión de todo lo nuevo.
+
+### Objetivos de ahorro
+
+- Metas con **nombre, cantidad y fecha** («Viaje a Japón: 3.000 € para junio»), con icono y color. Se crean desde el botón **+**, el bloque de Inicio o la pantalla *Objetivos de ahorro*.
+- La app calcula **cuánto apartar cada mes** y te dice si **te llega con tu reparto**: suma lo que piden tus metas y lo compara con lo que el reparto dedica a ahorrar este mes.
+- **Celebraciones** al llegar al 25, 50, 75 y 100 % de cada meta.
+- El dinero puede vivir **en una cuenta** (su saldo cuenta como ahorrado; si varias metas comparten cuenta, se reparte empezando por la de fecha más cercana) o **a mano**, con los botones *Añadir* y *Retirar*.
+- Borrar un objetivo no toca tu dinero.
+
+### Presupuestos por categoría
+
+- Un **límite al mes** para las categorías que quieras vigilar (restaurantes, súper, ocio…), desde el botón **+** o la pantalla *Presupuestos*.
+- **Barras en Resumen** con lo que llevas de cada límite y **avisos en Movimientos** al llegar al 80 % y al pasarte.
+- Se **suman** a tu capacidad de gasto del mes, no la sustituyen.
+
+### Suscripciones detectadas
+
+- La app busca en tus movimientos los **cargos que se repiten cada mes** con el mismo comercio (Netflix, Spotify, el gimnasio…) y los enseña en la pestaña *Plan* y al terminar de importar un extracto.
+- **Añadir como gasto fijo** los pasa al Plan con un toque (y enlaza sus cargos, para no contarlos dos veces); **Ignorar** no los vuelve a proponer.
+- **Aviso de subida de precio** («Spotify ha subido de 10,99 € a 11,99 €») en las suscripciones y en los gastos fijos que salieron de ellas, con un botón para actualizar el importe.
+- Todo se calcula en el móvil: nada sale de él.
+
+### Modo privado
+
+- Un **ojo en la cabecera de Inicio** cambia todas las cifras por «•••• €» en todas las pantallas, gráficos y textos para lectores de pantalla. Útil para enseñar la app o usarla en público.
+- El **asistente** deja de decir cifras mientras está activado.
+- En *Ajustes → Seguridad y privacidad* puedes hacer que la app **se abra siempre con las cifras ocultas**.
+
+### Inicio a tu gusto
+
+- Elige **qué bloques ves en Inicio y en qué orden** (dinero total, accesos rápidos, tu mes, cuentas, objetivos y la nota de los saldos). Se abre en *Ajustes*, al final de Inicio o **manteniendo pulsada la pestaña Inicio**. Se guarda en el dispositivo.
+- El bloque del asistente siempre se ve: es su único acceso.
+
+### Fotos de tickets
+
+- Hasta **3 fotos por movimiento** (un ticket, una factura…), en la web app. Se reducen (1600 px como mucho) y se les **quitan los datos ocultos** de la cámara, como la ubicación GPS.
+- Se guardan **cifradas con la llave de tus datos** y van **dentro de la copia de seguridad cifrada**. Con la app bloqueada no se pueden ver.
+
+### Copia automática cifrada en Dropbox
+
+- Conectas tu Dropbox una vez en *Ajustes → Copia de seguridad* y la app sube sola una copia cifrada unos segundos después de cada cambio (una por día, se guardan las 7 últimas). Dropbox no puede leerla y la app solo ve su carpeta *Aplicaciones/Auren Finance*.
+- Puedes guardar al momento, recuperar cualquiera de las copias y, en un móvil nuevo, recuperar la más reciente al conectar.
+- Inicio de sesión con PKCE, sin secretos en el código; la sesión se guarda cifrada en el dispositivo.
+
+### Seguridad
+
+- **Prueba de intrusión de la 1.7** ([`docs/seguridad/pentest-1.7.md`](docs/seguridad/pentest-1.7.md)): modo privado sin ninguna cifra a la vista, fotos cifradas y sin datos ocultos, la vuelta de Dropbox falsificada rechazada y la CSP sin huecos.
+- Arreglos: una copia con una foto "bomba" (16000 × 16000 píxeles en solo 1 MB) ya no se acepta; las fotos de más de 100 megapíxeles se rechazan antes de dibujarlas; las bajadas de Dropbox y los archivos de copia tienen un tamaño máximo; las fotos que no usa ningún movimiento se borran solas.
+- Exportar a CSV o PDF se dejó fuera a propósito: sacaría tus datos sin cifrar del móvil.
+
+### Por dentro
+
+- Revisión de arquitectura de la versión ([`docs/arquitectura`](docs/arquitectura/README.md)): las reglas del formulario de objetivos salen de la pantalla a `prepararObjetivo` y el gasto fijo de una suscripción se monta junto a quien lo lee (`fijoDeSuscripcion`), con 6 pruebas nuevas; selectores de icono y color compartidos entre categorías y objetivos.
+- Los datos guardados pasan a la versión 5 y las copias al formato 4 (con fotos). Las copias anteriores se siguen abriendo y los nombres internos no cambian.
 
 ---
 

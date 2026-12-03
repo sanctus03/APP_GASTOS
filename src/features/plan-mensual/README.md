@@ -23,3 +23,7 @@ Desde la versión 1.6.5 la pestaña **Plan** empieza por **Tu mes fijo**: lo que
 2. Al marcar la casilla (*cobrado* / *pagado*) se crea un **movimiento real** con ese importe y se actualiza el saldo de su cuenta.
 3. Si el importe real fue distinto (por ejemplo, una nómina con horas extra), edita ese movimiento en la pestaña Movimientos: el cálculo usará el importe real.
 4. Si desmarcas la casilla, el movimiento se borra y el saldo se corrige.
+
+## Novedades de la 1.7: suscripciones detectadas
+
+Encima de «Gastos fijos» aparece, solo si hay algo, la tarjeta **«Suscripciones detectadas»**: cargos del mismo comercio que se repiten cada mes y aún no son gasto fijo («Añadir como gasto fijo» o «Ignorar»), y **subidas de precio** de tus gastos fijos («Actualizar a 13,99 €» o «Ignorar»). Un gasto fijo creado así guarda su `comercio` (el formulario lo conserva al editarlo). Ver [`../suscripciones`](../suscripciones/README.md).

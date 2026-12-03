@@ -67,6 +67,8 @@ import type { MovimientoExtracto } from './tipos';
 import { t } from '@/compartido/idioma/traducir';
 // Burbuja de cristal de color con un icono.
 import { GemaIcono } from '@/compartido/componentes/GemaIcono';
+// Aviso de suscripciones detectadas (1.7).
+import { AvisoSuscripciones } from '@/features/suscripciones/AvisoSuscripciones';
 
 // Fases de la pantalla.
 type Fase = 'inicio' | 'leyendo' | 'revision' | 'hecho';
@@ -377,6 +379,8 @@ export default function PantallaImportarExtracto() {
             <FilaDato etiqueta={t('Traspasos entre tus cuentas (no son gastos)')} valor={String(importacion.traspasos)} />
           ) : null}
           {importacion.fijos > 0 ? <FilaDato etiqueta={t('Pagos y cobros de tus fijos')} valor={String(importacion.fijos)} /> : null}
+          {/* Suscripciones detectadas en lo importado (1.7). */}
+          <AvisoSuscripciones />
           {/* Botones para ver el resultado. */}
           <Boton titulo={t('Ver el resumen de {0}', mesEnFrase(nombreMes(ultimo)))} icono="pie-chart-outline" onPress={() => verMes('/resumen', ultimo)} />
           <Boton titulo={t('Ver los movimientos')} icono="list-outline" variante="secundario" onPress={() => verMes('/movimientos', ultimo)} />

@@ -69,7 +69,8 @@ export const CSP = [
   "style-src 'self' 'unsafe-inline'", // Estilos: React Native Web los crea al vuelo (los estilos no ejecutan código).
   "img-src 'self' data: blob:", // Imágenes: de esta web o creadas en el propio móvil.
   "font-src 'self' data:", // Tipos de letra e iconos.
-  "connect-src 'self'", // Conexiones: solo con esta web (la app no envía tus datos a ningún servidor).
+  // Conexiones: con esta web y, solo para la copia automática (ya cifrada) si la activas, con Dropbox.
+  "connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com",
   "worker-src 'self'", // Service worker: solo el nuestro.
   "manifest-src 'self'", // Manifiesto de la web app.
   "frame-src https://www.tradingview-widget.com https://s.tradingview.com", // Marcos: solo los gráficos de mercados de TradingView.

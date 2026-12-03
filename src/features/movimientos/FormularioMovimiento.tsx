@@ -6,6 +6,8 @@
 //   - Ruta /movimiento/nuevo?tipo=ingreso → apuntar un ingreso extra.
 //   - Ruta /movimiento/<id>               → editar ese movimiento.
 // Al guardar, si el movimiento tiene una cuenta, su saldo se actualiza solo.
+// En la web app se pueden adjuntar hasta 3 fotos del ticket o la factura: se
+// cifran y se guardan justo antes de guardar el movimiento.
 // =============================================================================
 
 // Navegación.
@@ -35,6 +37,9 @@ import { confirmar, crearId } from '@/compartido/utilidades';
 import { useAlmacen } from '@/datos/almacen';
 // Botón "Nueva categoría" que deja elegida la categoría creada.
 import { useNuevaCategoria } from '@/features/categorias/useNuevaCategoria';
+// Fotos de los tickets: guardarlas cifradas y su tarjeta.
+import { guardarTickets } from '@/features/tickets/almacenTickets';
+import { TarjetaTickets, type FotoFormulario } from '@/features/tickets/TarjetaTickets';
 // Categorías.
 import { categoriaPorDefecto, categoriasDeTipo } from './categorias';
 // Tipos.
@@ -80,6 +85,10 @@ export default function FormularioMovimiento() {
   const [fecha, setFecha] = useState(existente?.fecha ?? fechaPropuesta); // Fecha.
   const [nota, setNota] = useState(existente?.nota ?? ''); // Nota.
   const [intentado, setIntentado] = useState(false); // ¿Se intentó guardar?
+  // Fotos del ticket: las ya guardadas (solo id) y las nuevas (con sus bytes, aún sin guardar).
+  const [fotos, setFotos] = useState<FotoFormulario[]>(() => (existente?.tickets ?? []).map((id) => ({ id })));
+  const [guardando, setGuardando] = useState(false); // ¿Se están cifrando las fotos?
+  const [errorFotos, setErrorFotos] = useState<string | null>(null); // Error al guardar las fotos (o null).
   // Botón "Nueva categoría": al crearla, queda elegida.
   const nuevaCategoria = useNuevaCategoria(tipo, setCategoriaId);
 
@@ -101,11 +110,34 @@ export default function FormularioMovimiento() {
   }
 
   // Se ejecuta al pulsar "Guardar".
-  function guardar() {
+  async function guardar() {
     // Marcamos el intento para mostrar errores.
     setIntentado(true);
-    // Si hay error en el importe, no guardamos.
-    if (errorImporte || importeNumero === null) return;
+    // Si hay error en el importe (o ya se está guardando), no guardamos.
+    if (errorImporte || importeNumero === null || guardando) return;
+    // Fotos nuevas (las que traen bytes): primero se cifran y se guardan.
+    const nuevas = fotos.flatMap((f) => (f.bytes ? [{ id: f.id, bytes: f.bytes }] : []));
+    // Si hay alguna, las guardamos.
+    if (nuevas.length > 0) {
+      // Avisamos de que se está guardando.
+      setGuardando(true);
+      // Sin errores anteriores.
+      setErrorFotos(null);
+      // Intentamos guardarlas.
+      try {
+        // Cifradas con la llave de datos.
+        await guardarTickets(nuevas);
+      } catch (e) {
+        // No se han podido guardar: avisamos y no guardamos el movimiento.
+        setErrorFotos(e instanceof Error ? e.message : t('No se han podido guardar las fotos.'));
+        // Ya no se está guardando.
+        setGuardando(false);
+        // Terminamos.
+        return;
+      }
+    }
+    // Ids de las fotos del movimiento.
+    const tickets = fotos.map((f) => f.id);
     // Guardamos el movimiento (el almacén actualiza el saldo de la cuenta).
     guardarMovimiento({
       id: existente?.id ?? crearId(), // Id existente o uno nuevo.
@@ -119,6 +151,8 @@ export default function FormularioMovimiento() {
       // Mantiene de dónde viene (importado de un extracto o creado por la app), si lo tenía.
       ...(existente?.origen ? { origen: existente.origen } : {}),
       ...(existente?.automatico ? { automatico: existente.automatico } : {}),
+      // Fotos del ticket (solo si hay alguna).
+      ...(tickets.length > 0 ? { tickets } : {}),
     });
     // Cerramos el formulario.
     router.back();
@@ -217,8 +251,12 @@ export default function FormularioMovimiento() {
         {/* Campo de nota. */}
         <CampoTexto etiqueta={t('Nota (opcional)')} valor={nota} onCambiar={setNota} placeholder={t('Ej.: Cena con amigos')} />
       </Tarjeta>
+      {/* Fotos del ticket o la factura (solo en la web app con cifrado). */}
+      <TarjetaTickets fotos={fotos} onCambiar={setFotos} />
+      {/* Error al guardar las fotos. */}
+      {errorFotos ? <Text style={[texto.secundario, { color: colores.gasto }]}>{errorFotos}</Text> : null}
       {/* Botón de guardar. */}
-      <Boton titulo={t('Guardar')} icono="checkmark" onPress={guardar} />
+      <Boton titulo={guardando ? t('Guardando…') : t('Guardar')} icono="checkmark" deshabilitado={guardando} onPress={guardar} />
       {/* Botón de eliminar si estamos editando. */}
       {existente ? <Boton titulo={t('Eliminar movimiento')} icono="trash-outline" variante="peligro" onPress={eliminar} /> : null}
     </Pantalla>

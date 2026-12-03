@@ -45,6 +45,8 @@ import { TarjetaReparto } from './TarjetasResumen';
 import { t } from '@/compartido/idioma/traducir';
 // Idioma elegido (para volver a dibujar los textos al cambiarlo).
 import { useIdioma } from '@/compartido/idioma/useIdioma';
+// Presupuestos por categoría del mes (1.7).
+import { TarjetaPresupuestos } from '@/features/presupuestos/TarjetaPresupuestos';
 
 // Componente de la pantalla.
 export default function PantallaResumen() {
@@ -126,6 +128,8 @@ export default function PantallaResumen() {
               pistas={{ normal: t('Toca un sector del gráfico para ver sus datos en el centro.'), elegido: t('Toca otra vez para ver el total.') }}
             />
           ) : null}
+          {/* 4 bis. Presupuestos por categoría (con un solo mes y si hay alguno). */}
+          {unMes ? <TarjetaPresupuestos mes={mes} frase={frase} /> : null}
           {/* 5. Ahorro e inversión. */}
           <TarjetaAhorroInversion
             ganancias={ganancias} // Ganancias del periodo.

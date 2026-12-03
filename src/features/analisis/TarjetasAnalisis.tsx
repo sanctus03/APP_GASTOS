@@ -24,13 +24,11 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas legibles y nombres de meses.
 import { fechaLegible, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Formatos de porcentaje y cifras abreviadas.
-import { formatearCompacto, formatearPorcentaje } from '@/compartido/formato';
+import { formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, radio, relieveInterior, relieveTintado, tipografia, useTema } from '@/compartido/tema';
-// Datos de la app (moneda).
-import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
-import { useMoneda } from '@/datos/useMoneda';
+import { useMoneda, useMonedaCompacta } from '@/datos/useMoneda';
 // Funciones del periodo.
 import { esUnMes, nombreMesSolo, nombrePeriodo, type RangoMeses } from '@/features/periodo/periodo';
 // Cálculos del análisis.
@@ -67,8 +65,8 @@ export function TarjetaBalancePeriodo({ periodo, cifras, meses, mesesConDatos, d
   const estilos = useEstilos();
   // Función para mostrar importes.
   const dinero = useMoneda();
-  // Moneda elegida (para las cifras abreviadas del eje).
-  const moneda = useAlmacen((estado) => estado.moneda);
+  // Formato corto de los ejes (oculto en modo privado).
+  const compacto = useMonedaCompacta();
   // ¿Es un solo mes?
   const unMes = esUnMes(periodo);
   // ¿Sobró dinero?
@@ -117,7 +115,7 @@ export function TarjetaBalancePeriodo({ periodo, cifras, meses, mesesConDatos, d
             })}
             titulosPunto={diario.dias.map((d) => fechaLegible(d))}
             formatearValor={dinero}
-            formatearEje={(valor) => formatearCompacto(valor, moneda)}
+            formatearEje={compacto}
             filasExtra={(indice) => {
               // Balance hasta ese día.
               const balance = diario.ingresos[indice] - diario.gastos[indice];
@@ -188,8 +186,8 @@ function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; me
   const estilos = useEstilos();
   // Función para mostrar importes.
   const dinero = useMoneda();
-  // Moneda elegida (para las cifras abreviadas).
-  const moneda = useAlmacen((estado) => estado.moneda);
+  // Formato corto de los ejes (oculto en modo privado).
+  const compacto = useMonedaCompacta();
   // Importe sin céntimos para que la tabla quepa: 2340,00 € → 2340 €.
   const redondo = (importe: number) => dinero(Math.round(importe)).replace(',00', '');
   // Meses del gráfico: desde el primero con datos hasta el último que ha empezado.
@@ -226,7 +224,7 @@ function MesAMes({ meses, mesesConDatos, onVerMes }: { meses: MesAnalizado[]; me
             etiquetasEje={delGrafico.map((m, i) => (!saltar || i % 2 === 0 ? mesCorto(m.mes) : ''))}
             titulosPunto={delGrafico.map((m) => nombreMes(m.mes))}
             formatearValor={dinero}
-            formatearEje={(valor) => formatearCompacto(valor, moneda)}
+            formatearEje={compacto}
             filasExtra={(indice) =>
               delGrafico[indice].conDatos
                 ? [{ etiqueta: delGrafico[indice].ahorro >= 0 ? t('Sobró') : t('Faltó'), valor: dinero(Math.abs(delGrafico[indice].ahorro)) }]
@@ -302,8 +300,8 @@ export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy
   const estilos = useEstilos();
   // Función para mostrar importes.
   const dinero = useMoneda();
-  // Moneda elegida (para las cifras abreviadas).
-  const moneda = useAlmacen((estado) => estado.moneda);
+  // Formato corto de los ejes (oculto en modo privado).
+  const compacto = useMonedaCompacta();
   // Lo que sobró (sin bajar de 0).
   const ahorrado = Math.max(0, sobrante);
   // Parte del objetivo cumplida.
@@ -341,7 +339,7 @@ export function TarjetaAhorroInversion({ ganancias, objetivo, sobrante, saldoHoy
           etiquetasEje={ganancias.meses.map((m, i) => (ganancias.meses.length <= 6 || i % 2 === 0 ? mesCorto(m.mes) : ''))}
           titulosPunto={ganancias.meses.map((m) => nombreMes(m.mes))}
           formatearValor={dinero}
-          formatearEje={(valor) => formatearCompacto(valor, moneda)}
+          formatearEje={compacto}
           filasExtra={(indice) => [
             { etiqueta: ganancias.meses[indice].tipo === 'cobrado' ? t('Cobrado ese mes') : t('Previsto ese mes'), valor: `+${dinero(ganancias.meses[indice].importe)}` },
           ]}

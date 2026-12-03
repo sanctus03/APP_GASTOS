@@ -19,4 +19,7 @@ export interface Recurrente {
   categoriaId: string; // Categoría para clasificarlo.
   cuentaId: string | null; // Cuenta donde se cobra o desde la que se paga.
   diaDelMes: number; // Día aproximado del mes en que se cobra o se paga (1 a 31).
+  // Si el gasto fijo se creó desde una suscripción detectada (1.7), la clave de su comercio
+  // («netflix»): así la app reconoce sus cargos y avisa si sube de precio.
+  comercio?: string;
 }

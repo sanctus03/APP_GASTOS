@@ -4,6 +4,11 @@
 import { seccionesBasicas } from '@/features/reparto/tipos';
 // Funciones a probar.
 import { leerApariencia, migrarDatos, VERSION_DATOS } from './migraciones';
+// Diseño de Inicio de siempre (para comparar).
+import { DISENO_INICIAL } from '@/features/inicio/diseno';
+
+// Lo que la migración a la versión 5 (app 1.7) añade a cualquier dato anterior.
+const NOVEDADES_17 = { objetivos: [], presupuestos: [], suscripcionesIgnoradas: [], inicio: DISENO_INICIAL, privadoAlAbrir: false };
 
 // Pruebas de la migración de los datos guardados.
 describe('migrarDatos', () => {
@@ -30,19 +35,33 @@ describe('migrarDatos', () => {
     // Datos de la versión 2.
     const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro' };
     // Se conserva todo y se añade la lista vacía (y el idioma, que llega en la versión 4).
-    expect(migrarDatos(datos, 2)).toEqual({ ...datos, categoriasPropias: [], idioma: 'es' });
+    expect(migrarDatos(datos, 2)).toEqual({ ...datos, categoriasPropias: [], idioma: 'es', ...NOVEDADES_17 });
   });
   // De la versión 3 a la 4 se añade el idioma (se conserva si ya era válido).
   it('añade el idioma a los datos de la versión 3', () => {
     // Datos de la versión 3 sin idioma.
-    expect(migrarDatos({ categoriasPropias: [] }, 3)).toEqual({ categoriasPropias: [], idioma: 'es' });
+    expect(migrarDatos({ categoriasPropias: [] }, 3)).toEqual({ categoriasPropias: [], idioma: 'es', ...NOVEDADES_17 });
     // Con un idioma válido se respeta.
-    expect(migrarDatos({ idioma: 'en' }, 3)).toEqual({ idioma: 'en' });
+    expect(migrarDatos({ idioma: 'en' }, 3)).toEqual({ idioma: 'en', ...NOVEDADES_17 });
+  });
+  // De la versión 4 a la 5 se añaden las novedades de la 1.7 (sin tocar lo que ya hubiera).
+  it('añade los objetivos, presupuestos, Inicio y modo privado a los datos de la versión 4', () => {
+    // Datos de la versión 4.
+    expect(migrarDatos({ idioma: 'es' }, 4)).toEqual({ idioma: 'es', ...NOVEDADES_17 });
+    // Un diseño de Inicio con un bloque desconocido se limpia y uno válido se respeta.
+    const guardado = { orden: ['nota', 'total', 'raro', 'accesos', 'mes', 'cuentas', 'baldosas'], ocultos: ['baldosas', 'mes'] };
+    // Migramos.
+    const migrados = migrarDatos({ inicio: guardado, privadoAlAbrir: true }, 4);
+    // Se respeta el orden elegido, se quita lo desconocido, el bloque que falta entra en su sitio
+    // (los objetivos, tras las cuentas) y el bloque del asistente no se puede ocultar.
+    expect(migrados.inicio).toEqual({ orden: ['nota', 'total', 'accesos', 'mes', 'cuentas', 'objetivos', 'baldosas'], ocultos: ['mes'] });
+    // El modo privado al abrir se conserva.
+    expect(migrados.privadoAlAbrir).toBe(true);
   });
   // Los datos que ya están en la versión actual no se tocan.
   it('no cambia los datos de la versión actual', () => {
     // Datos de la versión actual.
-    const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro', categoriasPropias: [], idioma: 'en' };
+    const datos = { reparto: seccionesBasicas(50, 25, 25), apariencia: 'oscuro', categoriasPropias: [], idioma: 'en', ...NOVEDADES_17 };
     // Se devuelven iguales.
     expect(migrarDatos(datos, VERSION_DATOS)).toEqual(datos);
   });

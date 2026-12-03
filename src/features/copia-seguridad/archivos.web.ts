@@ -10,6 +10,11 @@
 // La versión para iOS y Android nativos está en archivos.ts.
 // =============================================================================
 
+// Traducción de los mensajes.
+import { t } from '@/compartido/idioma/traducir';
+// Tamaño máximo de una copia (para no leer archivos enormes).
+import { TAMANO_MAXIMO_COPIA } from './copia';
+
 // En la web sí se puede elegir un archivo para recuperar una copia.
 export const PUEDE_RECUPERAR = true;
 
@@ -72,6 +77,8 @@ export function elegirArchivo(): Promise<string | null> {
       const archivo = entrada.files?.[0];
       // Si no hay ninguno, devolvemos null.
       if (!archivo) return resolver(null);
+      // Un archivo más grande que la copia más grande posible no es una copia: no lo leemos (no llenar la memoria).
+      if (archivo.size > TAMANO_MAXIMO_COPIA) return rechazar(new Error(t('El archivo elegido no es una copia de seguridad de Auren Finance.')));
       // Leemos su contenido como texto y lo devolvemos.
       archivo.text().then(resolver, rechazar);
     });

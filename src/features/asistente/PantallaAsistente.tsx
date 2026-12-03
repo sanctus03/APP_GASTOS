@@ -36,6 +36,8 @@ import { anchoMaximo, BRILLO_TECLA, crearEstilos, degradadoGel, espacio, esPalet
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
+// Modo privado: el asistente no dice tus cifras.
+import { usePrivado } from '@/features/privacidad/privacidad';
 // Motor del asistente.
 import { LONGITUD_MAXIMA, responder, sugerenciasIniciales, type Contexto } from './asistente';
 // Burbuja de un mensaje.
@@ -67,8 +69,18 @@ function bienvenida(): Mensaje {
   };
 }
 
-// Componente de la pantalla.
+// Componente de la pantalla. Si se enciende (o se apaga) el modo privado con el chat abierto
+// (por ejemplo, al bloquearse la app), la conversación empieza de cero: las respuestas
+// anteriores podían llevar cifras. Se consigue dándole al chat una "clave" distinta.
 export default function PantallaAsistente() {
+  // ¿Modo privado? (las cifras de las respuestas salen como «•••• €»).
+  const privado = usePrivado();
+  // El chat, con una clave que cambia con el modo privado.
+  return <ChatAsistente key={privado ? 'privado' : 'normal'} privado={privado} />;
+}
+
+// El chat en sí.
+function ChatAsistente({ privado }: { privado: boolean }) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.
@@ -155,6 +167,8 @@ export default function PantallaAsistente() {
         <View style={estilos.columna}>
           {/* En inglés, aviso de que las respuestas van en español. */}
           {idiomaDeLaApp() === 'en' ? <Text style={estilos.aviso}>{t('El asistente responde en español.')}</Text> : null}
+          {/* Con el modo privado, aviso de que no dice cifras. */}
+          {privado ? <Text style={estilos.aviso}>{t('Modo privado: el asistente no dice tus cifras. Apágalo con el ojo de Inicio.')}</Text> : null}
           {/* Mensajes. */}
           {mensajes.map((mensaje) => (
             // Burbuja de cada mensaje.

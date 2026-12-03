@@ -59,6 +59,8 @@ import type { Movimiento, TipoMovimiento } from './tipos';
 import { t } from '@/compartido/idioma/traducir';
 // Burbuja de cristal de color con un icono.
 import { GemaIcono } from '@/compartido/componentes/GemaIcono';
+// Avisos de los presupuestos por categoría (1.7).
+import { AvisosPresupuesto } from '@/features/presupuestos/AvisosPresupuesto';
 
 // Filtros posibles de la lista.
 type Filtro = 'todos' | TipoMovimiento;
@@ -160,6 +162,8 @@ export default function PantallaMovimientos() {
     <Pantalla titulo={t('Movimientos')} flotante={<BotonApuntar />}>
       {/* Periodo que se ve. */}
       <SelectorPeriodo />
+      {/* Avisos de los presupuestos de este mes (80 % y pasados). */}
+      <AvisosPresupuesto />
       {/* Fila con los totales de ingresos y gastos del periodo. */}
       <View style={estilos.totales}>
         {/* Total de ingresos. */}
@@ -271,6 +275,8 @@ export default function PantallaMovimientos() {
                   subtitulo={subtitulo(movimiento)} // Detalles.
                   valor={`${esGasto ? '−' : '+'}${dinero(movimiento.importe)}`} // Importe con signo.
                   colorValor={esGasto ? colores.gasto : colores.ingreso} // Rojo o verde.
+                  // Icono de ticket si tiene fotos adjuntas.
+                  extra={movimiento.tickets?.length ? <Icono nombre="receipt-outline" tamano={16} color={colores.textoSecundario} /> : undefined}
                   onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: movimiento.id } })} // Editar.
                 />
               );

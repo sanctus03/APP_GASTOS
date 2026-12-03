@@ -17,17 +17,19 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 // useState guarda lo que se va escribiendo.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
 import { CampoTexto } from '@/compartido/componentes/CampoTexto';
-import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
+import { type NombreIcono } from '@/compartido/componentes/Icono';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
+import { SelectorColor } from '@/compartido/componentes/SelectorColor';
+import { SelectorIcono } from '@/compartido/componentes/SelectorIcono';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { BRILLO_TECLA, canica, crearEstilos, espacio, radio, sombraTecla, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Confirmación antes de borrar.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -48,7 +50,7 @@ export default function FormularioCategoria() {
   // Id de la categoría ('nueva' para crear) y tipo propuesto.
   const { id, tipo: tipoInicial } = useLocalSearchParams<{ id: string; tipo?: string }>();
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Categorías propias guardadas.
@@ -147,52 +149,12 @@ export default function FormularioCategoria() {
       {/* Galería de iconos libres. */}
       <Tarjeta titulo={t('Icono')} icono="apps-outline">
         <Text style={texto.secundario}>{t('Solo aparecen los iconos que no usa ninguna otra categoría.')}</Text>
-        <View style={estilos.rejilla}>
-          {libres.map((opcion) => {
-            // ¿Es el elegido?
-            const elegido = opcion === icono;
-            // Botón del icono.
-            return (
-              <Pressable
-                key={opcion} // Clave única.
-                onPress={() => setIcono(opcion)} // Elegirlo.
-                accessibilityRole="button" // Botón.
-                accessibilityLabel={t('Icono {0}', opcion.replace('mi:', ''))} // Texto leído.
-                accessibilityState={{ selected: elegido }} // ¿Elegido?
-                style={({ pressed }) => [
-                  estilos.opcionIcono, // Base.
-                  elegido && { borderColor: color, backgroundColor: color + '1F', boxShadow: sombraTecla(colores, color) }, // Resaltado con el color elegido (canto teñido).
-                  pressed && estilos.pulsado, // Al pulsar.
-                ]}
-              >
-                <Icono nombre={opcion} tamano={22} color={elegido ? color : colores.textoSecundario} />
-              </Pressable>
-            );
-          })}
-        </View>
+        <SelectorIcono iconos={libres} valor={icono} color={color} onCambiar={setIcono} />
       </Tarjeta>
 
       {/* Colores. */}
       <Tarjeta titulo={t('Color')} icono="color-palette-outline">
-        <View style={estilos.rejilla}>
-          {COLORES_CATEGORIA.map((opcion) => {
-            // ¿Es el elegido?
-            const elegido = opcion === color;
-            // Círculo de color.
-            return (
-              <Pressable
-                key={opcion} // Clave única.
-                onPress={() => setColor(opcion)} // Elegirlo.
-                accessibilityRole="button" // Botón.
-                accessibilityLabel={t('Color {0}', opcion)} // Texto leído.
-                accessibilityState={{ selected: elegido }} // ¿Elegido?
-                style={[estilos.opcionColor, { backgroundColor: opcion }, elegido && { borderColor: colores.texto }]} // Estilo.
-              >
-                {elegido ? <Icono nombre="checkmark" tamano={18} color={colores.blanco} /> : null}
-              </Pressable>
-            );
-          })}
-        </View>
+        <SelectorColor colores={COLORES_CATEGORIA} valor={color} onCambiar={setColor} />
       </Tarjeta>
 
       {/* Guardar y borrar. */}
@@ -203,37 +165,9 @@ export default function FormularioCategoria() {
 }
 
 // Estilos del formulario (cambian con el modo claro u oscuro).
-const useEstilos = crearEstilos((c) => ({
+const useEstilos = crearEstilos(() => ({
   // Vista previa centrada.
   vista: { alignItems: 'center', gap: espacio.xs, paddingVertical: espacio.s },
   // Texto centrado.
   centrado: { textAlign: 'center' },
-  // Rejilla que salta de línea.
-  rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Botón de un icono: una tecla de cristal en relieve.
-  opcionIcono: {
-    width: 46, // Ancho.
-    height: 46, // Alto.
-    borderRadius: radio.m, // Esquinas.
-    borderWidth: 1.5, // Borde.
-    borderColor: c.cristalBorde, // Canto luminoso.
-    backgroundColor: c.cristal, // Cristal.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-  },
-  // Al pulsar: se hunde.
-  pulsado: { opacity: 0.85, transform: [{ translateY: 2 }] },
-  // Círculo de un color: una canica de cristal de ese color (reflejo arriba y sombra corta).
-  opcionColor: {
-    width: 36, // Ancho.
-    height: 36, // Alto.
-    borderRadius: radio.total, // Redondo.
-    borderWidth: 3, // Aro (se ve al elegirlo).
-    borderColor: 'transparent', // Sin aro si no está elegido.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-    ...canica(c), // Reflejo de canica, borde de abajo oscuro y sombra.
-  },
 }));

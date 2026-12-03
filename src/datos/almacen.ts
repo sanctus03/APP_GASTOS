@@ -43,6 +43,13 @@ import { ordenarRango, type RangoMeses } from '@/features/periodo/periodo';
 import { crearMovimientoDeRecurrente, movimientosDeRecurrente } from '@/features/plan-mensual/calculos';
 // Tipo Recurrente.
 import type { Recurrente } from '@/features/plan-mensual/tipos';
+// Diseño de Inicio (qué bloques se ven y en qué orden) y su valor de siempre.
+import { DISENO_INICIAL, type DisenoInicio } from '@/features/inicio/diseno';
+// Tipo Objetivo (metas de ahorro).
+import type { Objetivo } from '@/features/objetivos/tipos';
+// Presupuestos por categoría: tipo y función que pone o quita un límite.
+import { cambiarLimite } from '@/features/presupuestos/calculos';
+import type { Presupuesto } from '@/features/presupuestos/tipos';
 // Tipos y valor inicial del reparto.
 import { REPARTO_INICIAL, type BaseReparto, type Reparto } from '@/features/reparto/tipos';
 // Tipo de la apariencia (modo claro, oscuro o automático). Solo el tipo, para no crear dependencias circulares.
@@ -75,6 +82,12 @@ export interface DatosGuardados {
   apariencia: Apariencia; // Modo claro, oscuro o automático (sigue al móvil).
   idioma: Idioma; // Idioma de la app (español o inglés).
   categoriasPropias: Categoria[]; // Categorías de gasto o ingreso creadas por el usuario.
+  // ----- Novedades de la 1.7 -----
+  objetivos: Objetivo[]; // Objetivos de ahorro (metas con cantidad y fecha).
+  presupuestos: Presupuesto[]; // Límites al mes por categoría de gasto.
+  suscripcionesIgnoradas: string[]; // Suscripciones detectadas (y avisos de subida) que el usuario ha descartado.
+  inicio: DisenoInicio; // Qué bloques de Inicio se ven y en qué orden.
+  privadoAlAbrir: boolean; // Si es true, la app se abre con las cifras ocultas (modo privado).
 }
 
 // -----------------------------------------------------------------------------
@@ -110,14 +123,26 @@ interface Acciones {
   cambiarRango: (desde: string, hasta: string) => void; // Elige varios meses seguidos (de "desde" a "hasta").
   guardarCategoria: (categoria: Categoria) => void; // Crea o actualiza una categoría propia.
   eliminarCategoria: (id: string) => void; // Borra una categoría propia (sus movimientos pasan a "Otros").
+  guardarObjetivo: (objetivo: Objetivo) => void; // Crea o actualiza un objetivo de ahorro.
+  eliminarObjetivo: (id: string) => void; // Borra un objetivo de ahorro.
+  apartarEnObjetivo: (id: string, importe: number) => void; // Suma (o resta, si es negativo) dinero apartado a un objetivo.
+  celebrarHito: (id: string, hito: number) => void; // Apunta que ya se celebró un hito (25 %, 50 %...) del objetivo.
+  cambiarPresupuesto: (categoriaId: string, limite: number | null) => void; // Pone, cambia o quita el límite de una categoría.
+  ignorarSuscripcion: (clave: string) => void; // Descarta una suscripción detectada (o un aviso de subida).
+  convertirEnFijo: (recurrente: Recurrente, movimientoIds: string[]) => void; // Crea un gasto fijo desde una suscripción y le enlaza sus cargos.
+  cambiarDisenoInicio: (diseno: DisenoInicio) => void; // Cambia qué bloques de Inicio se ven y su orden.
+  cambiarModoPrivado: (privado: boolean) => void; // Oculta o muestra las cifras ahora mismo.
+  cambiarPrivadoAlAbrir: (privado: boolean) => void; // Elige si la app se abre con las cifras ocultas.
   cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
   restaurarDatos: (datos: DatosGuardados) => void; // Sustituye todo por los datos de una copia de seguridad.
   borrarTodo: () => void; // Elimina todos los datos.
 }
 
-// El estado completo: datos guardados + periodo que se está viendo + acciones.
+// El estado completo: datos guardados + periodo que se está viendo + modo privado + acciones.
 // mesSeleccionado es el mes elegido; rango, si se eligieron varios meses (null = un solo mes).
-export type EstadoApp = DatosGuardados & { mesSeleccionado: string; rango: RangoMeses | null } & Acciones;
+// modoPrivado indica si las cifras están ocultas ahora mismo (no se guarda: al abrir la app
+// vale lo que diga privadoAlAbrir).
+export type EstadoApp = DatosGuardados & { mesSeleccionado: string; rango: RangoMeses | null; modoPrivado: boolean } & Acciones;
 
 // Datos con los que arranca la app la primera vez (todo vacío).
 export const DATOS_INICIALES: DatosGuardados = {
@@ -130,6 +155,11 @@ export const DATOS_INICIALES: DatosGuardados = {
   apariencia: 'sistema', // Automático: sigue el modo claro u oscuro del móvil.
   idioma: leerIdioma(undefined), // El idioma del móvil si es uno de los disponibles (si no, español).
   categoriasPropias: [], // Sin categorías propias.
+  objetivos: [], // Sin objetivos de ahorro.
+  presupuestos: [], // Sin límites por categoría.
+  suscripcionesIgnoradas: [], // Ninguna suscripción descartada.
+  inicio: DISENO_INICIAL, // Inicio con todos sus bloques en el orden de siempre.
+  privadoAlAbrir: false, // La app se abre con las cifras a la vista.
 };
 
 // Copia de la apariencia y el idioma guardada aparte (para la pantalla de bloqueo, antes de descifrar).
@@ -162,6 +192,8 @@ export const useAlmacen = create<EstadoApp>()(
       mesSeleccionado: mesActual(),
       // Sin rango: se ve un solo mes.
       rango: null,
+      // Cifras a la vista hasta que se carguen los datos (entonces manda privadoAlAbrir).
+      modoPrivado: false,
 
       // ----- CUENTAS -----
       // Guarda una cuenta nueva o los cambios de una existente.
@@ -176,6 +208,8 @@ export const useAlmacen = create<EstadoApp>()(
           movimientos: estado.movimientos.map((m) => (m.cuentaId === id ? { ...m, cuentaId: null } : m)),
           // Desvinculamos los ingresos mensuales y gastos fijos que la usaban.
           recurrentes: estado.recurrentes.map((r) => (r.cuentaId === id ? { ...r, cuentaId: null } : r)),
+          // Los objetivos que vivían en esa cuenta pasan a contar solo lo apartado a mano.
+          objetivos: estado.objetivos.map((o) => (o.cuentaId === id ? { ...o, cuentaId: null } : o)),
         })),
 
       // Suma a las cuentas remuneradas los intereses de los días que faltan (hasta ayer).
@@ -342,15 +376,67 @@ export const useAlmacen = create<EstadoApp>()(
             categoriasPropias: estado.categoriasPropias.filter((c) => c.id !== id), // Lista sin ella.
             movimientos: estado.movimientos.map((m) => (m.categoriaId === id ? { ...m, categoriaId: sustituta } : m)), // Movimientos.
             recurrentes: estado.recurrentes.map((r) => (r.categoriaId === id ? { ...r, categoriaId: sustituta } : r)), // Fijos.
+            presupuestos: estado.presupuestos.filter((p) => p.categoriaId !== id), // Su límite desaparece.
           };
         }),
 
-      // Sustituye todos los datos por un ejemplo realista para explorar la app (se mantienen la apariencia y el idioma).
+      // ----- OBJETIVOS DE AHORRO -----
+      // Guarda un objetivo nuevo o los cambios de uno existente.
+      guardarObjetivo: (objetivo) => set((estado) => ({ objetivos: reemplazarOAnadir(estado.objetivos, objetivo) })),
+      // Borra un objetivo (el dinero sigue donde estaba: en su cuenta o donde lo tuvieras).
+      eliminarObjetivo: (id) => set((estado) => ({ objetivos: estado.objetivos.filter((o) => o.id !== id) })),
+      // Suma (o resta) dinero apartado a mano; nunca baja de 0.
+      apartarEnObjetivo: (id, importe) =>
+        set((estado) => ({
+          // Solo cambia ese objetivo.
+          objetivos: estado.objetivos.map((o) => (o.id === id ? { ...o, ahorrado: redondear(Math.max(0, o.ahorrado + importe)) } : o)),
+        })),
+      // Apunta el último hito celebrado (para no volver a celebrarlo).
+      celebrarHito: (id, hito) =>
+        set((estado) => ({ objetivos: estado.objetivos.map((o) => (o.id === id ? { ...o, hito: Math.max(o.hito, hito) } : o)) })),
+
+      // ----- PRESUPUESTOS POR CATEGORÍA -----
+      // Pone, cambia o quita (null) el límite al mes de una categoría de gasto.
+      cambiarPresupuesto: (categoriaId, limite) =>
+        set((estado) => ({ presupuestos: cambiarLimite(estado.presupuestos, categoriaId, limite) })),
+
+      // ----- SUSCRIPCIONES DETECTADAS -----
+      // Descarta una suscripción detectada (o un aviso de subida): no se vuelve a proponer.
+      ignorarSuscripcion: (clave) =>
+        set((estado) => ({
+          // La añadimos si no estaba (como mucho guardamos las 300 últimas).
+          suscripcionesIgnoradas: estado.suscripcionesIgnoradas.includes(clave)
+            ? estado.suscripcionesIgnoradas
+            : [...estado.suscripcionesIgnoradas, clave].slice(-300),
+        })),
+      // Crea el gasto fijo de una suscripción y enlaza con él sus cargos de cada mes: así esos
+      // meses cuentan como "pagado" y el cargo no se suma dos veces (como fijo y como gasto suelto).
+      // Enlazar no cambia ningún saldo.
+      convertirEnFijo: (recurrente, movimientoIds) =>
+        set((estado) => ({
+          // Añadimos el gasto fijo.
+          recurrentes: reemplazarOAnadir(estado.recurrentes, recurrente),
+          // Enlazamos sus cargos.
+          movimientos: estado.movimientos.map((m) => (movimientoIds.includes(m.id) ? { ...m, recurrenteId: recurrente.id } : m)),
+        })),
+
+      // ----- INICIO A TU GUSTO Y MODO PRIVADO -----
+      // Cambia los bloques de Inicio que se ven y su orden.
+      cambiarDisenoInicio: (inicio) => set({ inicio }),
+      // Oculta o muestra las cifras ahora mismo.
+      cambiarModoPrivado: (modoPrivado) => set({ modoPrivado }),
+      // Elige si la app se abre con las cifras ocultas (y lo aplica ya si se activa).
+      cambiarPrivadoAlAbrir: (privadoAlAbrir) => set((estado) => ({ privadoAlAbrir, modoPrivado: privadoAlAbrir || estado.modoPrivado })),
+
+      // Sustituye todos los datos por un ejemplo realista para explorar la app (se mantienen la apariencia,
+      // el idioma, el diseño de Inicio y el modo privado, que son ajustes de este dispositivo).
       cargarDatosEjemplo: () =>
         set((estado) => ({
           ...crearDatosEjemplo(new Date()), // Datos de ejemplo.
           apariencia: estado.apariencia, // Misma apariencia.
           idioma: estado.idioma, // Mismo idioma.
+          inicio: estado.inicio, // Mismo diseño de Inicio.
+          privadoAlAbrir: estado.privadoAlAbrir, // Mismo modo privado al abrir.
           mesSeleccionado: mesActual(), // Mes actual.
           rango: null, // Sin rango.
         })),
@@ -367,9 +453,11 @@ export const useAlmacen = create<EstadoApp>()(
       storage: createJSONStorage(() => crearAlmacenamientoDatos()),
       // Si los datos guardados no se pueden leer (por ejemplo, cifrado dañado), mostramos la pantalla de error
       // en lugar de abrir la app vacía (que podría acabar sustituyendo los datos).
-      onRehydrateStorage: () => (_estado, error) => {
+      onRehydrateStorage: () => (estado, error) => {
         // Solo si hubo error.
         if (error) useSeguridad.getState().avisarError(t('No se han podido leer tus datos guardados.'));
+        // Modo privado: si se eligió abrir la app con las cifras ocultas, las ocultamos ya.
+        if (estado?.privadoAlAbrir) estado.cambiarModoPrivado(true);
       },
       // Versión del formato de los datos (sirve para adaptarlos cuando cambia).
       version: VERSION_DATOS,
@@ -386,6 +474,11 @@ export const useAlmacen = create<EstadoApp>()(
         apariencia: estado.apariencia, // Modo claro, oscuro o automático.
         idioma: estado.idioma, // Idioma.
         categoriasPropias: estado.categoriasPropias, // Categorías propias.
+        objetivos: estado.objetivos, // Objetivos de ahorro.
+        presupuestos: estado.presupuestos, // Presupuestos por categoría.
+        suscripcionesIgnoradas: estado.suscripcionesIgnoradas, // Suscripciones descartadas.
+        inicio: estado.inicio, // Diseño de Inicio.
+        privadoAlAbrir: estado.privadoAlAbrir, // Modo privado al abrir.
       }),
     },
   ),
@@ -407,6 +500,17 @@ useAlmacen.subscribe((estado, anterior) => {
     // Copia sin cifrar (no son datos sensibles).
     guardarPreferencias({ apariencia: estado.apariencia, idioma: estado.idioma });
   }
+});
+
+// Modo privado al abrir: cada vez que la app se bloquea, si se eligió, las cifras vuelven a ocultarse
+// (así, al desbloquearla otra vez, se abre igual que la primera vez: con las cifras tapadas).
+useSeguridad.subscribe((seguridad, anterior) => {
+  // Solo al pasar de abierta a bloqueada.
+  if (anterior.estado !== 'abierta' || seguridad.estado !== 'bloqueada') return;
+  // Estado actual de los datos.
+  const datos = useAlmacen.getState();
+  // Si se eligió abrir en privado, ocultamos las cifras.
+  if (datos.privadoAlAbrir) datos.cambiarModoPrivado(true);
 });
 
 // -----------------------------------------------------------------------------

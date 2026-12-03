@@ -19,13 +19,13 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Utilidades de fechas.
 import { mesActual, nombreMes, sumarMeses, mesEnFrase } from '@/compartido/fechas';
 // Formato de importes.
-import { formatearCompacto, importeATexto, redondear } from '@/compartido/formato';
+import { importeATexto, redondear } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, relieveInterior, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
-import { useMoneda } from '@/datos/useMoneda';
+import { useMoneda, useMonedaCompacta } from '@/datos/useMoneda';
 // Saber si una cuenta es remunerada.
 import { esRemunerada } from '@/features/cuentas/intereses';
 // Tipo Cuenta.
@@ -49,8 +49,8 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
   const estilos = useEstilos();
   // Función para mostrar importes.
   const dinero = useMoneda();
-  // Moneda elegida (para las cifras abreviadas del eje).
-  const moneda = useAlmacen((estado) => estado.moneda);
+  // Formato corto de los ejes (oculto en modo privado).
+  const compacto = useMonedaCompacta();
   // Acción para guardar la cuenta (al activar o desactivar el IRPF).
   const guardarCuenta = useAlmacen((estado) => estado.guardarCuenta);
   // Rentabilidad anual que se usa (TAE o rentabilidad esperada).
@@ -134,7 +134,7 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
           p.meses === 0 ? t('Hoy') : t('{0} · en {1} {2}', nombreMes(sumarMeses(mes, p.meses)), p.meses, p.meses === 1 ? t('mes') : t('meses')),
         )}
         formatearValor={dinero}
-        formatearEje={(valor) => formatearCompacto(valor, moneda)}
+        formatearEje={compacto}
         filasExtra={(indice) => {
           // Punto seleccionado.
           const punto = puntos[indice];

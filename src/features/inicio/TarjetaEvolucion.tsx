@@ -24,13 +24,10 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas: mes actual, suma de meses y nombres de meses.
 import { mesActual, nombreMes, sumarMeses, mesEnFrase } from '@/compartido/fechas';
 // Cifras abreviadas para el eje.
-import { formatearCompacto } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, tuboGel, useTema } from '@/compartido/tema';
-// Datos de la app (moneda).
-import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
-import { useMoneda } from '@/datos/useMoneda';
+import { useMoneda, useMonedaCompacta } from '@/datos/useMoneda';
 // Tipo Cuenta.
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Cuentas con previsión.
@@ -71,8 +68,8 @@ export function TarjetaEvolucion({ cuentas }: Props) {
   const estilos = useEstilos();
   // Función para mostrar importes.
   const dinero = useMoneda();
-  // Moneda elegida (para el eje).
-  const moneda = useAlmacen((estado) => estado.moneda);
+  // Formato corto de los ejes (oculto en modo privado).
+  const compacto = useMonedaCompacta();
   // Plazo elegido (empieza en 1 año).
   const [plazo, setPlazo] = useState(12);
   // Evolución del total (solo se recalcula si cambian las cuentas o el plazo).
@@ -119,7 +116,7 @@ export function TarjetaEvolucion({ cuentas }: Props) {
         etiquetasEje={evolucion.meses.map(etiquetaEje)}
         titulosPunto={evolucion.meses.map((i) => (i === 0 ? t('Hoy') : nombreMes(sumarMeses(hoy, i))))}
         formatearValor={dinero}
-        formatearEje={(valor) => formatearCompacto(valor, moneda)}
+        formatearEje={compacto}
         filasExtra={(i) => [{ etiqueta: t('Ganado'), valor: `+${dinero(evolucion.ganancia[i])}` }]}
       />
       {/* Cifras al final del plazo. */}

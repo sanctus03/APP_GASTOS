@@ -18,7 +18,7 @@ import type { Colores } from '@/compartido/tema';
 import { t } from '@/compartido/idioma/traducir';
 
 // Identificadores de las opciones.
-export type IdOpcionApuntar = 'gasto' | 'ingreso' | 'fijo' | 'mensual' | 'extracto' | 'cuenta';
+export type IdOpcionApuntar = 'gasto' | 'ingreso' | 'fijo' | 'mensual' | 'extracto' | 'cuenta' | 'objetivo' | 'presupuesto';
 
 // Una opción del menú.
 export interface OpcionApuntar {
@@ -79,6 +79,22 @@ export const OPCIONES_APUNTAR: OpcionApuntar[] = [
     icono: 'wallet', // Cartera.
     color: (c) => c.primario, // Color de la marca.
     abrir: () => router.push({ pathname: '/editar-cuenta/[id]', params: { id: 'nueva' } }), // Formulario de cuenta.
+  },
+  {
+    id: 'objetivo', // Objetivo de ahorro (1.7).
+    get titulo() { return t('Objetivo'); }, // Nombre.
+    get detalle() { return t('Una meta de ahorro'); }, // Explicación.
+    icono: 'flag', // Bandera.
+    color: (c) => c.ahorro, // Azul del ahorro.
+    abrir: () => router.push({ pathname: '/objetivo/[id]', params: { id: 'nuevo' } }), // Formulario de objetivo.
+  },
+  {
+    id: 'presupuesto', // Presupuestos por categoría (1.7).
+    get titulo() { return t('Presupuesto'); }, // Nombre.
+    get detalle() { return t('Límite al mes por categoría'); }, // Explicación.
+    icono: 'speedometer', // Velocímetro.
+    color: (c) => c.aviso, // Naranja.
+    abrir: () => router.push('/presupuestos'), // Pantalla de presupuestos.
   },
 ];
 

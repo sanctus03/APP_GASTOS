@@ -21,6 +21,8 @@ import { fechaLegible, hoyTexto, nombreMes } from '@/compartido/fechas';
 import { BRILLO_TECLA, crearEstilos, espacio, radio, relieveInterior, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
+// Modo privado (cifras ocultas).
+import { CIFRA_OCULTA, usePrivado } from '@/features/privacidad/privacidad';
 // Cálculos del calendario.
 import { casillasCalendario, totalesPorDia } from './calculos';
 // Tipo Movimiento.
@@ -69,6 +71,10 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
   const estilos = useEstilos();
   // Función para mostrar importes.
   const dinero = useMoneda();
+  // ¿Modo privado? (las cifras de las casillas también se ocultan).
+  const privado = usePrivado();
+  // Cifra corta de una casilla, u oculta.
+  const corta = (importe: number) => (privado ? CIFRA_OCULTA : abreviar(importe));
   // Totales de cada día.
   const totales = totalesPorDia(movimientos);
   // Casillas del mes (con huecos al principio).
@@ -157,13 +163,13 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
                 {/* Ingresos del día. */}
                 {total.ingresos > 0 ? (
                   <Text style={[estilos.cifra, { color: colores.ingreso }]} numberOfLines={1}>
-                    +{abreviar(total.ingresos)}
+                    +{corta(total.ingresos)}
                   </Text>
                 ) : null}
                 {/* Gastos del día. */}
                 {total.gastos > 0 ? (
                   <Text style={[estilos.cifra, { color: colores.gasto }]} numberOfLines={1}>
-                    −{abreviar(total.gastos)}
+                    −{corta(total.gastos)}
                   </Text>
                 ) : null}
               </Pressable>
