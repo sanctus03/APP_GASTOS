@@ -18,6 +18,7 @@ Piezas reutilizables que usan todas las funcionalidades.
 | `componentes/RuedaFecha.tsx` | `RuedasFecha` (ruedas Día · Mes · Año o Mes · Año juntas) y `HojaFecha` (ventana con esas ruedas, la fecha en palabras y "Hoy"/"Ayer"). |
 | `componentes/HojaInferior.tsx` | Ventana de cristal que sube desde abajo con "Cancelar", un título y "Hecho" (o solo una X si es un menú) y deja libre la barra de inicio del iPhone. |
 | `componentes/BaldosaAcceso.tsx` | Baldosa de cristal pequeña (gema, nombre, explicación y cifra) que abre otra pantalla. Se usan de dos en dos. |
+| `componentes/SelectorIcono.tsx` y `componentes/SelectorColor.tsx` | Rejilla de iconos (teclas de cristal) y fila de colores (canicas) para elegir uno. Los usan los formularios de categoría propia y de objetivo de ahorro (1.7). |
 | `componentes/CampoBusqueda.tsx` | Buscador en forma de píldora con lupa y una X para borrar (como el del iPhone). |
 
 ## Interfaz de cristal en 3D (versiones 1.6.5 a 1.6.8)

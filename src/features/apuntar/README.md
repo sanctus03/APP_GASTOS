@@ -17,6 +17,8 @@ Desde la versión 1.6.5, **todo lo que se puede crear en la app está en un solo
 | Ingreso mensual | El formulario del plan mensual, como ingreso mensual. |
 | Extracto del banco | La pantalla de importar el extracto en PDF. |
 | Cuenta | El formulario de cuenta nueva. |
+| Objetivo (1.7) | El formulario de objetivo de ahorro nuevo (ver [`../objetivos`](../objetivos/README.md)). |
+| Presupuesto (1.7) | La pantalla de presupuestos por categoría (ver [`../presupuestos`](../presupuestos/README.md)). |
 
 ## Archivos
 

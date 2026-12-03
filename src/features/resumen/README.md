@@ -12,6 +12,8 @@ Arriba del todo se elige el **periodo** con las ruedas estilo iPhone: un mes con
 
 Las tarjetas de varios meses y sus cálculos están en [`src/features/analisis`](../analisis/README.md) y usan este mismo cálculo para cada mes.
 
+Desde la **1.7**, con un solo mes elegido, después de «¿En qué se va tu dinero?» aparece **Presupuestos** (si tienes alguno): una barra por categoría con lo gastado frente a su límite (ver [`../presupuestos`](../presupuestos/README.md)).
+
 ## Archivos
 
 | Archivo | Qué hace |

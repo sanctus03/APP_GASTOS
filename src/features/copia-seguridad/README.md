@@ -56,11 +56,16 @@ Dentro de `datos`, una vez descifrado, está lo mismo que en las copias antiguas
 }
 ```
 
+Desde la **1.7 (formato 4)** dentro de `datos` van también los **objetivos de ahorro**, los **presupuestos**, las suscripciones ignoradas, el **diseño de Inicio** y si la app se abre en **modo privado**, y junto a `datos` una lista `adjuntos` con las **fotos de los tickets** (`{ "id": "…", "jpeg": "<Base64>" }`). Todo va dentro del bloque cifrado. Para que las copias con fotos no ocupen el doble, el JSON va sin sangrías cuando hay fotos. Una copia puede pesar como mucho 80 MB y llevar como mucho 2.000 fotos. `copiaCompleta.ts` junta los datos y las fotos al guardar y, al recuperar, guarda primero las fotos (cifradas) y después sustituye los datos.
+
 Las copias de los formatos 1 y 2 (sin cifrar) se siguen pudiendo recuperar.
 
 La marca `"app": "cuentas-claras"` viene del primer nombre de la app y no se cambia: así la app reconoce todas las copias, también las antiguas.
 
 ## Copias trucadas
+
+Desde la 1.7, además: objetivos con icono solo de la galería, color `#RRGGBB`, hito 0/25/50/75/100 y meta entre 0 y mil millones; presupuestos sin categorías repetidas y con límite mayor que 0; el comercio de un gasto fijo, solo letras minúsculas y espacios; el diseño de Inicio, limpio (sin poder ocultar el acceso al asistente); y las fotos, solo JPEG de tamaño razonable, sin repetir y usadas por algún movimiento (los ids de foto de un movimiento, como mucho 3 y con caracteres seguros).
+
 
 Un archivo de copia puede venir de cualquier sitio, así que al leerlo **no se copia tal cual**:
 

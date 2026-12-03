@@ -25,3 +25,8 @@ Al final aparece otra vez la versión de la app.
 ## Cómo funciona el modo oscuro
 
 Los colores de la app están en `src/compartido/tema.ts`, en dos paletas con los mismos nombres (clara y oscura). Cada pantalla pide los colores con `useTema()` y crea sus estilos con `crearEstilos(...)`, así que al cambiar la apariencia toda la app se vuelve a pintar con la otra paleta. La elección se guarda en el dispositivo junto al resto de datos.
+
+## Novedades de la 1.7
+
+- **Apariencia → Inicio a tu gusto** (`TarjetaPersonalizarInicio.tsx`, en `src/features/inicio`): abre «Personalizar Inicio».
+- **Seguridad y privacidad → Modo privado** (`TarjetaPrivacidad.tsx`, en `src/features/privacidad`): ocultar las cifras ahora y al abrir la app.

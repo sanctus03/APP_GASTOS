@@ -44,3 +44,9 @@ El historial no dibuja todo el periodo de golpe: enseña los **31 días con movi
 ## Categorías
 
 Desde la versión 1.6 las categorías propias se crean, editan y borran **aquí**, al final de la pestaña Movimientos (antes estaban en Ajustes).
+
+## Novedades de la 1.7
+
+- **Tickets adjuntos**: en el formulario de un gasto o ingreso se pueden guardar hasta 3 fotos del ticket o la factura, cifradas (ver [`../tickets`](../tickets/README.md)). Al guardar, primero se cifran las fotos nuevas y después se guarda el movimiento con sus ids (`tickets`). En la lista, los movimientos con foto llevan un icono de ticket.
+- **Avisos de presupuesto**: arriba de la pestaña, un aviso por cada categoría que llega al 80 % de su límite del mes o se pasa (ver [`../presupuestos`](../presupuestos/README.md)).
+- **Modo privado**: con el modo privado, también las casillas del calendario muestran «••••».
