@@ -22,7 +22,7 @@ import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 // Componente de icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { bloqueColor, crearEstilos, espacio, PASTILLA_SOBRE_COLOR, radio, REFLEJO_LENTE, tipografia } from '@/compartido/tema';
+import { bloqueColor, crearEstilos, espacio, PASTILLA_SOBRE_COLOR, radio, RAYA_BLOQUE, REFLEJO_LENTE, tipografia } from '@/compartido/tema';
 // Inclinación 3D al tocar.
 import { useInclinacion3D } from '@/compartido/efectos/useInclinacion3D';
 // Formato de dinero con la moneda elegida.
@@ -35,6 +35,9 @@ import { infoTipoCuenta, type Cuenta } from '@/features/cuentas/tipos';
 import { dineroNegativo } from './calculos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Destello de cristal al aparecer y rebote de gelatina al soltar.
+import { Destello } from '@/compartido/efectos/Destello';
+import { transicionGelatina } from '@/compartido/efectos/gelatina';
 
 // Propiedades: la lista de cuentas del usuario y los intereses cobrados este mes.
 interface Props {
@@ -165,6 +168,8 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
           ))}
         </View>
       ) : null}
+      {/* Destello de cristal que lo cruza una vez al aparecer. */}
+      <Destello esquinas={radio.l + 4} />
     </Pressable>
   );
 }
@@ -185,14 +190,14 @@ const useEstilos = crearEstilos((c) => ({
   tarjeta: {
     backgroundColor: c.degradadoFin, // Color de respaldo.
     ...bloqueColor(c.degradadoFin), // Bloque grueso: canto verde oscuro en dos tonos, abombado y sombra de color.
-    // Reflejo de luz arriba a la izquierda, sombra suave abajo y el degradado de la marca (de arriba a la izquierda a abajo a la derecha).
-    backgroundImage: `radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.12) 100%), linear-gradient(135deg, ${c.degradadoInicio} 0%, ${c.degradadoFin} 100%)`,
+    // Raya de luz a la derecha, reflejo de luz arriba a la izquierda, sombra suave abajo y el degradado de la marca (de arriba a la izquierda a abajo a la derecha).
+    backgroundImage: `${RAYA_BLOQUE}, radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.12) 100%), linear-gradient(135deg, ${c.degradadoInicio} 0%, ${c.degradadoFin} 100%)`,
     borderRadius: radio.l + 4, // Esquinas algo más redondeadas que una tarjeta normal.
     padding: r(espacio.xl), // Relleno interior.
     gap: r(espacio.s), // Separación entre elementos.
     overflow: 'hidden', // Recorta las esferas decorativas.
     // En la web, la inclinación se suaviza con una transición (la hace el navegador).
-    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '240ms', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)', cursor: 'pointer' } as ViewStyle) : null),
+    ...transicionGelatina(480),
   },
   // Brillo que sigue al dedo (ocupa toda la tarjeta).
   brillo: {

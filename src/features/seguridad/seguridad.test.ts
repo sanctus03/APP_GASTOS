@@ -8,13 +8,15 @@
 //     no guarda nada antes de leer y agrupa los guardados seguidos.
 //   - El bloqueo con código funciona: código correcto, incorrecto, esperas
 //     tras 5 fallos, cambiar y quitar el código (los datos se conservan).
+//   - La contraseña de la última copia se guarda cifrada, sobrevive a los
+//     cambios de código, no se lee con la app bloqueada y se puede olvidar.
 // Usan la base de datos en memoria (baseDatosLocal.ts) y el Web Crypto de Node.
 // =============================================================================
 
 // Base de datos en memoria.
 import { baseDatos } from './baseDatosLocal';
 // Bóveda.
-import { CLAVES, leerDatos, llaveActual, olvidarLlave } from './boveda';
+import { CLAVES, leerContrasenaCopia, leerDatos, llaveActual, olvidarContrasenaCopia, olvidarLlave, recordarContrasenaCopia } from './boveda';
 // Almacenamiento cifrado.
 import { crearAlmacenamientoCifrado } from './almacenamientoCifrado';
 // Piezas criptográficas.
@@ -280,5 +282,65 @@ describe('bloqueo con código', () => {
     await expect(useSeguridad.getState().desbloquearConCodigo('482915')).resolves.toBe(false);
     // Sigue bloqueada.
     expect(useSeguridad.getState().estado).toBe('bloqueada');
+  });
+});
+
+// Pruebas de la contraseña recordada de la última copia de seguridad.
+describe('contraseña de la última copia', () => {
+  test('se guarda cifrada y se vuelve a leer', async () => {
+    // Abrimos sin código.
+    await useSeguridad.getState().iniciar();
+    // Sin copia previa no hay nada que rellenar.
+    await expect(leerContrasenaCopia()).resolves.toBeNull();
+    // Recordamos una contraseña.
+    await recordarContrasenaCopia('mi-copia-segura');
+    // Lo guardado no contiene la contraseña en claro.
+    const bloque = await baseDatos.leer<BloqueCifrado>(CLAVES.contrasenaCopia);
+    // El texto cifrado no la contiene.
+    expect(comoTexto(bloque!.datos)).not.toContain('mi-copia-segura');
+    // Se vuelve a leer igual.
+    await expect(leerContrasenaCopia()).resolves.toBe('mi-copia-segura');
+    // La siguiente copia la sustituye.
+    await recordarContrasenaCopia('otra-copia-segura');
+    // Ahora sale la nueva.
+    await expect(leerContrasenaCopia()).resolves.toBe('otra-copia-segura');
+  });
+
+  test('sobrevive a poner y quitar el código y no se lee con la app bloqueada', async () => {
+    // Abrimos sin código y recordamos una contraseña.
+    await useSeguridad.getState().iniciar();
+    // Recordada.
+    await recordarContrasenaCopia('mi-copia-segura');
+    // Ponemos un PIN (la llave de datos cambia).
+    await useSeguridad.getState().activarCodigo('482915', 'pin');
+    // Sigue leyéndose con la llave nueva.
+    await expect(leerContrasenaCopia()).resolves.toBe('mi-copia-segura');
+    // Bloqueamos: sin llave no se puede leer.
+    await useSeguridad.getState().bloquear();
+    // Nada.
+    await expect(leerContrasenaCopia()).resolves.toBeNull();
+    // Con la app bloqueada tampoco se guarda nada nuevo.
+    await recordarContrasenaCopia('intento-bloqueado');
+    // Desbloqueamos.
+    await useSeguridad.getState().desbloquearConCodigo('482915');
+    // Sigue la de antes.
+    await expect(leerContrasenaCopia()).resolves.toBe('mi-copia-segura');
+    // Quitamos el código (la llave de datos vuelve a cambiar).
+    await useSeguridad.getState().quitarCodigo('482915');
+    // Sigue ahí.
+    await expect(leerContrasenaCopia()).resolves.toBe('mi-copia-segura');
+  });
+
+  test('se olvida al pedirlo', async () => {
+    // Abrimos y recordamos una contraseña.
+    await useSeguridad.getState().iniciar();
+    // Recordada.
+    await recordarContrasenaCopia('mi-copia-segura');
+    // La olvidamos.
+    await olvidarContrasenaCopia();
+    // Ya no está.
+    await expect(baseDatos.leer(CLAVES.contrasenaCopia)).resolves.toBeUndefined();
+    // Y no se rellena.
+    await expect(leerContrasenaCopia()).resolves.toBeNull();
   });
 });

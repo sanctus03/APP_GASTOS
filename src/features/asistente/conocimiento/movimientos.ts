@@ -105,9 +105,9 @@ export const MOVIMIENTOS = conTema('movimientos', [
   // Gráfico de quesitos.
   {
     id: 'grafico-quesitos',
-    preguntas: ['¿Dónde veo en qué gasto más?', 'Gráfico de quesitos', '¿En qué se va mi dinero?', 'Gráfico por categorías', 'Tarta de gastos', '¿Por qué se levanta un quesito?', 'Gráfico 3D'],
-    claves: ['quesitos', 'tarta', 'por categoria', '3d'],
-    respuesta: 'En **Resumen**, la tarjeta **¿En qué se va tu dinero?** muestra un gráfico de quesitos en 3D con tus gastos por categoría del periodo elegido. **Toca un quesito** y se levanta para mostrar su importe y porcentaje. Si quieres que te lo diga yo, pregúntame «¿en qué gasto más?».',
+    preguntas: ['¿Dónde veo en qué gasto más?', 'Gráfico circular', '¿En qué se va mi dinero?', 'Gráfico por categorías', 'Tarta de gastos', '¿Por qué se eleva un sector del gráfico?', 'Gráfico 3D'],
+    claves: ['grafico circular', 'sectores', 'quesitos', 'tarta', 'por categoria', '3d'], // Incluye las palabras que la gente usa al preguntar.
+    respuesta: 'En **Resumen**, la tarjeta **¿En qué se va tu dinero?** muestra un gráfico circular en 3D con tus gastos por categoría del periodo elegido. **Toca un sector** y se eleva para mostrar su importe y porcentaje. Si quieres que te lo diga yo, pregúntame «¿en qué gasto más?».',
     ir: 'resumen',
     relacionadas: ['categoria-top', 'periodo-elegir'],
   },

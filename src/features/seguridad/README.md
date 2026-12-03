@@ -30,7 +30,7 @@ Ni el código ni tu cara se guardan en ningún sitio. Si olvidas el código, **n
 | Archivo | Qué hace |
 | --- | --- |
 | `cifrado.ts` | Las piezas criptográficas (Web Crypto, sin librerías externas): cifrar, descifrar, derivar llaves del código, envolver llaves. También rechaza códigos y contraseñas demasiado fáciles. |
-| `boveda.ts` | Guarda en memoria la llave de datos mientras la app está abierta y la olvida al bloquear. Pone en cola los guardados para que nunca se pisen. |
+| `boveda.ts` | Guarda en memoria la llave de datos mientras la app está abierta y la olvida al bloquear. Pone en cola los guardados para que nunca se pisen. También guarda, cifrada con esa llave, la contraseña de la última copia de seguridad (`recordarContrasenaCopia`, `leerContrasenaCopia`, `olvidarContrasenaCopia`); al poner o quitar el código se vuelve a cifrar con la llave nueva. |
 | `seguridad.ts` | Estado del bloqueo (`useSeguridad`) y sus acciones: poner, cambiar o quitar el código, desbloquear, Face ID, esperas tras fallos. |
 | `almacenamientoCifrado.ts` | El "cajón" del almacén de datos: lee y guarda cifrado, pasa los datos antiguos al cifrado y agrupa los guardados. |
 | `almacenamiento.web.ts` / `almacenamiento.ts` | Qué almacenamiento usa el almacén: cifrado en la web; AsyncStorage en la app nativa. |

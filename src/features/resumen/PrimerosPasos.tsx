@@ -8,20 +8,22 @@
 // Navegación.
 import { router, type Href } from 'expo-router';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, REFLEJO_LENTE, sombraLente, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Utilidades.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Componente PrimerosPasos.
 export function PrimerosPasos() {
@@ -71,9 +73,9 @@ export function PrimerosPasos() {
           {paso.hecho ? (
             <Icono nombre="checkmark-circle" color={colores.ingreso} tamano={24} />
           ) : (
-            <View style={estilos.numero}>
+            <GemaIcono tamano={24}>
               <Text style={estilos.textoNumero}>{indice + 1}</Text>
-            </View>
+            </GemaIcono>
           )}
           {/* Texto del paso (tachado si está hecho). */}
           <Text style={[texto.normal, estilos.flexible, paso.hecho && estilos.hecho]}>{paso.texto}</Text>
@@ -93,19 +95,8 @@ const useEstilos = crearEstilos((c) => ({
   paso: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.xs },
   // Opacidad al pulsar.
   pulsado: { opacity: 0.6 },
-  // Círculo con el número del paso.
-  numero: {
-    width: 24, // Ancho.
-    height: 24, // Alto.
-    borderRadius: 12, // Redondo.
-    backgroundColor: c.primarioSuave, // Verde claro.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
-    boxShadow: sombraLente(c, c.primario), // Volumen de esfera.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-  },
-  // Número en verde y negrita.
-  textoNumero: { color: c.primario, fontWeight: '700', fontSize: 13 },
+  // Número en blanco y negrita.
+  textoNumero: { color: '#FFFFFF', fontWeight: '800', fontSize: 13 }, // Número en blanco sobre la burbuja de color.
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
   // Texto tachado y gris para pasos hechos.

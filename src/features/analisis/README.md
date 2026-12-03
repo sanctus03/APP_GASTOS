@@ -21,6 +21,6 @@ Cálculos y tarjetas de la pestaña **Resumen** que juntan varios meses: el peri
 
 | Archivo | Qué hace |
 | --- | --- |
-| `calculos.ts` | Meses que ya han empezado, resumen del periodo, ganancias de ahorro e inversión mes a mes y por cuenta, acumulado día a día de un mes, previsión a 12 meses, saldo en ahorro e inversión y **`calcularVistaPeriodo`**: todo lo que enseña Resumen (balance, reparto, quesitos, día a día, guía de inicio...) decidido en un solo sitio, tanto con un mes como con varios. La pantalla solo dibuja. |
+| `calculos.ts` | Meses que ya han empezado, resumen del periodo, ganancias de ahorro e inversión mes a mes y por cuenta, acumulado día a día de un mes, previsión a 12 meses, saldo en ahorro e inversión y **`calcularVistaPeriodo`**: todo lo que enseña Resumen (balance, reparto, gráfico circular, día a día, guía de inicio...) decidido en un solo sitio, tanto con un mes como con varios. La pantalla solo dibuja. |
 | `calculos.test.ts` | Pruebas automáticas de esos cálculos. |
 | `TarjetasAnalisis.tsx` | Tarjetas **Balance** y **Ahorro e inversión**. |

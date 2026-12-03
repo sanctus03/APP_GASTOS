@@ -15,6 +15,34 @@ Aquí queda apuntado qué se revisó, qué se aplicó y qué se descartó (y por
 | **Localidad** | Que una regla esté en un solo sitio: un cambio o un error se arregla ahí y en ningún otro. |
 | **Apalancamiento** | Cuántos sitios se benefician de un módulo (pantallas, asistente, tests). |
 
+## 1.6.8 · 3 de diciembre de 2026
+
+Revisión automática al cambiar de versión. Se miró sobre todo lo que más ha cambiado últimamente: el aspecto (`tema.ts` y los componentes), las cuentas (pantalla, formulario y fichas de Inicio), el almacén y los formularios.
+
+### Aplicado (sin cambiar nada de lo que se ve, salvo lo que pedía la versión)
+
+| Módulo nuevo | Antes | Ahora |
+| --- | --- | --- |
+| `componentes/GemaIcono.tsx` | Unas 15 pantallas dibujaban a mano su círculo de color con un icono dentro, cada una con su tamaño, su sombra y su reflejo. Cambiar el aspecto de los iconos obligaba a tocarlas todas. | Un solo componente (`icono`, `color`, `tamano`) dibuja todas las gemas con `burbujaColor` de `tema.ts`. El aspecto de los iconos se cambia en un sitio. |
+| `efectos/gelatina.ts` → `transicionGelatina()` | Cada botón y pastilla declaraba su propia transición de la web (o ninguna). | Una función da el rebote al pulsar (y nada en el móvil nativo): botones, pestañas, pastillas, días del calendario y tarjetas pulsables la comparten. |
+| `cuentas/formulario.ts` → `prepararCuenta` | La pantalla del formulario de cuenta validaba los campos, montaba la cuenta y decidía desde cuándo cuentan los intereses (al hacerla remunerada o al editarla). Era la otra mitad de `calcularIntereses` y no tenía pruebas: un despiste contaba los intereses dos veces o los perdía. `admiteTae`, una regla, vivía en un archivo de pantalla. | Una función recibe lo escrito y devuelve los errores y la cuenta lista para guardar. La pantalla solo guarda lo escrito y lo dibuja. 10 tests nuevos. Mismos datos guardados. |
+
+### Pendiente (cambia cifras que se ven)
+
+| Candidato | Por qué no ahora |
+| --- | --- |
+| `cuentas/rendimiento.ts` → `rendimientoDeCuenta`: la TAE o rentabilidad, los intereses del mes, el próximo abono y el IRPF de una cuenta, en un sitio | Cinco sitios (pantalla de la cuenta, fichas de Inicio, previsión, Inversión y asistente) combinan por su cuenta las mismas piezas. El asistente estima los intereses del mes con una fórmula simple y la pantalla de la cuenta con la compuesta (10.000 € al 2,27 %: 18,92 € frente a 18,72 €), e Inversión enseña el porcentaje sin formato. Unificarlo corrige esas diferencias, pero cambia lo que dicen el asistente e Inversión, así que va en una versión con cambios visibles. Es el primero de la lista. |
+| `cuentas/calculos.ts` → `resumenCuentas`: total, positivo, negativo, por tipo y porcentaje de cada cuenta | Con una cuenta en negativo (una tarjeta de crédito), el asistente y la ficha de Inicio dan un «% de tu dinero» distinto. Igual que el anterior: cambia cifras del asistente. Hoy son funciones de dos líneas (poca profundidad que ganar). |
+
+### Descartado por ahora
+
+| Candidato | Por qué no |
+| --- | --- |
+| Una `FilaMovimiento` común (título, signo y color de un movimiento) | Se repite en cuatro pantallas, pero son unas ocho líneas en cada una: poco que concentrar. Revisar si cambia el diseño de la fila. |
+| Partir `tema.ts` | Es un catálogo de colores y ayudas del cristal: partirlo solo movería código. Lo que sí se repetía (iconos y rebote) ya está en `GemaIcono` y `gelatina.ts`. |
+| `SelectorFecha`, `PantallaConfiguracion`, `PantallaPlanMensual` y el almacén | Ya son profundos o solo dibujan (el Plan ya usa `planDelMes`; el almacén pasa el trabajo a cálculos con pruebas). El reparto de movimientos al importar está junto a la configuración del guardado, que no se toca. |
+| Los descartes de la 1.6.7 (filtros de Movimientos, `useDatosResumen`, partir `seguridad.ts`) | Nada nuevo cambia aquellos motivos. La 1.6.8 sí añade algo a la bóveda (la contraseña recordada de la copia), pero es una función nueva con sus pruebas, no una reorganización. |
+
 ## 1.6.7 · 3 de diciembre de 2026
 
 Primera revisión. El código ya estaba bien separado: los cálculos puros (`capacidad.ts`, `reparto/calculos.ts`, `cuentas/intereses.ts`, `prevision/calculos.ts`, `copia-seguridad/copia.ts`) son módulos profundos con sus tests. Los problemas estaban en **pantallas que decidían reglas** que no se podían probar.

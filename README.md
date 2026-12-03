@@ -6,8 +6,8 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 <table>
   <tr>
-    <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio con el dinero total en cristal 3D y los accesos rápidos" /><br /><sub>Inicio</sub></td>
-    <td align="center"><img src="docs/capturas/resumen.png" width="180" alt="Resumen con un quesito levantado en 3D" /><br /><sub>Resumen con quesitos en 3D</sub></td>
+    <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio con el dinero total en cristal 3D y los accesos rápidos con iconos de cristal" /><br /><sub>Inicio</sub></td>
+    <td align="center"><img src="docs/capturas/resumen.png" width="180" alt="Resumen con un sector del gráfico circular elevado en 3D" /><br /><sub>Resumen con gráfico circular 3D</sub></td>
     <td align="center"><img src="docs/capturas/movimientos.png" width="180" alt="Movimientos con los totales y el calendario" /><br /><sub>Movimientos y calendario</sub></td>
     <td align="center"><img src="docs/capturas/plan.png" width="180" alt="Plan mensual con el resumen «Tu mes fijo»" /><br /><sub>Plan mensual</sub></td>
   </tr>
@@ -19,7 +19,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/inicio-oscuro.png" width="180" alt="Inicio en modo oscuro" /><br /><sub>Modo oscuro</sub></td>
-    <td align="center"><img src="docs/capturas/resumen-oscuro.png" width="180" alt="Resumen en modo oscuro" /><br /><sub>Quesitos 3D en oscuro</sub></td>
+    <td align="center"><img src="docs/capturas/resumen-oscuro.png" width="180" alt="Resumen en modo oscuro" /><br /><sub>Gráfico circular 3D en oscuro</sub></td>
     <td align="center"><img src="docs/capturas/inicio-ingles.png" width="180" alt="Inicio en inglés" /><br /><sub>En inglés</sub></td>
     <td align="center"><img src="docs/capturas/menu-mas.png" width="180" alt="Menú «¿Qué quieres apuntar?» del botón +" /><br /><sub>Menú «+»</sub></td>
   </tr>
@@ -57,7 +57,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 - **Ingresos mensuales** (sueldo...) y **gastos fijos** (alquiler, luz, gimnasio...) en la pestaña *Plan*, con lo que te queda libre y cuánto llevas cobrado y pagado arriba del todo.
 - **Reparto** de gasto, ahorro e inversión (por ejemplo 70 / 20 / 10) en porcentaje **o en euros**, con plantillas y **secciones propias** (por ejemplo, «Viajes» dentro del ahorro).
 - **Capacidad de gasto**: cuánto te queda este mes, cuánto puedes gastar al día y a qué ritmo vas.
-- **Resumen de cualquier periodo**: balance, reparto, en qué se fue el dinero (**gráfico de quesitos en 3D**: toca un quesito y se levanta) y lo que ganan tus ahorros e inversiones.
+- **Resumen de cualquier periodo**: balance, reparto, en qué se fue el dinero (**gráfico circular en 3D**: toca un sector y se eleva) y lo que ganan tus ahorros e inversiones.
 
 ### Inversión y mercados
 
@@ -72,8 +72,8 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 ### Seguridad y personalización
 
 - **Datos cifrados** (AES-256) y bloqueo con **código, contraseña o Face ID** (si lo activas, Face ID salta solo al abrir la app). Se bloquea sola al salir y tapa los saldos en el selector de apps.
-- **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada.
-- **Aspecto de cristal como iOS, en 3D**: burbujas de cristal translúcidas con los bordes redondeados y luz de colores detrás, cajas en relieve y campos hundidos, iconos en lentes de cristal, botones como teclas de gel, barra de pestañas flotante con burbuja que se desliza y animaciones suaves. En *Efectos* puedes dejar las animaciones al mínimo o poner las superficies sólidas.
+- **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada. La contraseña de la última copia sale ya puesta (guardada cifrada en el móvil).
+- **Interfaz de cristal 3D (glass design)**: superficies de cristal translúcido con volumen, bordes redondeados y luz de colores detrás; iconos como gemas de cristal brillantes; botones de gel que rebotan al tocarlos; tarjetas que se iluminan con un destello al aparecer; barra de pestañas flotante con burbuja que se desliza y transiciones fluidas. En *Efectos* puedes dejar las animaciones al mínimo o poner las superficies sólidas.
 - **Ajustes por apartados**: arriba la versión y el estado de la seguridad; después **tu dinero** (plantillas del reparto y **configuración de cuentas** con la unidad monetaria), **apariencia** (modo claro, oscuro o automático, efectos e **idioma español o inglés**), **seguridad y privacidad** y **datos**.
 
 ## Instalarla en el iPhone
@@ -90,16 +90,17 @@ Las actualizaciones llegan solas al abrir la app con conexión. Más detalles en
 
 ## Versiones
 
-La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.6.7"`; las que acaban en `.0` se muestran sin él: `1.6.0` → **1.6**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión. El próximo paquete grande será la **1.7**.
+La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.6.8"`; las que acaban en `.0` se muestran sin él: `1.6.0` → **1.6**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión. El próximo paquete grande será la **1.7**.
 
 El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANGELOG.md), y cada versión tiene su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases) (con su etiqueta `vX.Y` y el enlace para comparar con la anterior).
 
 | Versión | Qué trajo |
 | --- | --- |
-| 1.6.7 | **Cristal de burbuja**: todo pasa de lámina con canto plano a burbuja de cristal con los bordes redondeados (halo de luz en los bordes, brillo siguiendo la curva, reflejo en cúpula y sombras suaves), esquinas más redondas en toda la app y quesitos con los bordes de cada cara redondeados. Mismo rendimiento. |
-| 1.6.6 | **Cristal en 3D**: todos los cajetines, gráficos y quesitos en 3D manteniendo el cristal de iOS. Tarjetas de cristal grueso (canto, grosor y sombra), cajas de dentro en relieve, campos y barras hundidos, iconos en lentes de cristal y botones como teclas. Quesitos y anillo siempre en 3D (tarta inclinada con grosor y luz), gráfico de líneas en cintas con puntos en esfera y barras de gel. Cristal de iOS mejorado (reflejos, desenfoque más vivo, cabecera con reflejo) en claro, oscuro y sólido. Mismo rendimiento que la 1.6.5. |
-| 1.6.5 | **Cristal y orden**: aspecto de cristal tipo iOS en toda la app (fondo con luz, tarjetas translúcidas, barra de pestañas y cabecera flotantes con desenfoque, botones de gel), relieve 3D en el dinero total, animaciones de entrada y de cambio de pestaña, y ajustes de **Efectos** (animaciones mínimas y superficies sólidas). Reorganización: accesos rápidos en Inicio, un único botón **+** con todo lo que se puede apuntar, buscador en Movimientos, resumen del mes arriba en Plan y Ajustes agrupados (tu dinero, apariencia, seguridad y privacidad, datos) con la versión y el estado de la seguridad arriba. Textos más claros. |
-| 1.6 | **Seguridad y fluidez**: datos cifrados en el móvil, bloqueo con código, contraseña o Face ID, copias de seguridad cifradas con contraseña, protección de la web app (política de seguridad de contenido y contra ventanas incrustadas), protecciones del repositorio de GitHub (CodeQL, Dependabot, regla para la rama principal) y diseño de seguridad para futuras cuentas en un servidor; prueba de intrusión con sus arreglos. Pestañas que no se recalculan al estar ocultas y movimientos que se cargan por tandas. Idioma español o inglés. Gráficos de quesitos en 3D con animación al tocar. Nueva pantalla de inversión con mercados nacionales e internacionales. Ajustes con el desplegable «Configuración de cuentas» y categorías solo en Movimientos. Añadidos posteriores: la app pasa a llamarse **Auren Finance**; **asistente** de dudas sin internet en Inicio (con tus datos y calculadoras); Face ID salta solo al abrir la app; el asistente aprende la **renta** (tramos del IRPF, cómo declarar, modelos, impuestos de lo invertido) y calcula el IRPF de tu sueldo. |
+| 1.6.8 | **Cristal 3D animado**: los iconos pasan a ser gemas de cristal de color con brillo, reflejo en cúpula y una franja de luz lateral (como un icono de app en relieve); tarjetas, botones y pastillas con más volumen y la misma franja de luz; botones, pestañas y tarjetas que **rebotan** al tocarlos y un **destello de luz** que recorre cada tarjeta al aparecer (se desactiva con «animaciones mínimas»). La **copia de seguridad recuerda su última contraseña** (guardada cifrada en el móvil, nunca en la copia). Textos más profesionales (gráfico circular y sectores). Mismo rendimiento. |
+| 1.6.7 | **Cristal de burbuja**: todo pasa de lámina con canto plano a burbuja de cristal con los bordes redondeados (halo de luz en los bordes, brillo siguiendo la curva, reflejo en cúpula y sombras suaves), esquinas más redondas en toda la app y gráfico circular con los bordes de cada cara redondeados. Mismo rendimiento. |
+| 1.6.6 | **Cristal en 3D**: todas las tarjetas, cajas y gráficos en 3D sin perder la transparencia del cristal. Tarjetas de cristal grueso (canto, grosor y sombra), cajas interiores en relieve, campos y barras hundidos, iconos en lentes de cristal y botones como teclas. Gráfico circular y anillo siempre en 3D (disco inclinado con grosor y luz), gráfico de líneas en cintas con puntos en esfera y barras de gel. Cristal mejorado (reflejos, desenfoque más vivo, cabecera con reflejo) en claro, oscuro y sólido. Mismo rendimiento que la 1.6.5. |
+| 1.6.5 | **Cristal y orden**: interfaz de cristal (glass design) en toda la app (fondo con luz, tarjetas translúcidas, barra de pestañas y cabecera flotantes con desenfoque, botones de gel), relieve 3D en el dinero total, animaciones de entrada y de cambio de pestaña, y ajustes de **Efectos** (animaciones mínimas y superficies sólidas). Reorganización: accesos rápidos en Inicio, un único botón **+** con todo lo que se puede apuntar, buscador en Movimientos, resumen del mes arriba en Plan y Ajustes agrupados (tu dinero, apariencia, seguridad y privacidad, datos) con la versión y el estado de la seguridad arriba. Textos más claros. |
+| 1.6 | **Seguridad y fluidez**: datos cifrados en el móvil, bloqueo con código, contraseña o Face ID, copias de seguridad cifradas con contraseña, protección de la web app (política de seguridad de contenido y contra ventanas incrustadas), protecciones del repositorio de GitHub (CodeQL, Dependabot, regla para la rama principal) y diseño de seguridad para futuras cuentas en un servidor; prueba de intrusión con sus arreglos. Pestañas que no se recalculan al estar ocultas y movimientos que se cargan por tandas. Idioma español o inglés. Gráficos circulares en 3D con animación al tocar. Nueva pantalla de inversión con mercados nacionales e internacionales. Ajustes con el desplegable «Configuración de cuentas» y categorías solo en Movimientos. Añadidos posteriores: la app pasa a llamarse **Auren Finance**; **asistente** de dudas sin internet en Inicio (con tus datos y calculadoras); Face ID salta solo al abrir la app; el asistente aprende la **renta** (tramos del IRPF, cómo declarar, modelos, impuestos de lo invertido) y calcula el IRPF de tu sueldo. |
 | 1.5 | Ruedas tipo iPhone para elegir mes, rango de meses y fechas; Resumen y Movimientos de cualquier periodo; balance, gastos por categoría y apartado de ahorro e inversión en Resumen; calendario con el historial debajo en Movimientos; Inicio con el logo centrado, evolución del dinero total, cuentas en un bloque y barra de capacidad que cambia de color; IBAN completo al tocarlo; Ajustes por apartados con plantillas desplegables; categorías propias con galería de iconos; logo nuevo y nombre «Auric finance» al guardar la web en la pantalla de inicio. |
 | 1.4 | Calendario de gastos, importar extractos en PDF, análisis anual, IBAN y 36 colores en las cuentas, frecuencia de abono de los intereses, bloque «Dinero total» más pequeño y número de versión en Ajustes. Arreglo posterior: en el iPhone (app de la pantalla de inicio) la barra de pestañas ya no queda cortada por las esquinas ni por la barra de inicio. |
 | 1.3 | Modo oscuro, IRPF, gráficos interactivos, reparto por secciones y página de Configuración. |
@@ -175,7 +176,7 @@ Ejemplo: sueldo de 2.000 €, alquiler de 600 € y reparto 70 / 20 / 10 sobre t
   ```bash
   npx eas-cli@latest login                      # inicia sesión con tu cuenta de Expo (gratuita)
   npx eas-cli@latest build --platform android   # archivo para Google Play
-  npx eas-cli@latest build --platform ios       # archivo para App Store (requiere cuenta de Apple Developer)
+  npx eas-cli@latest build --platform all       # archivos para Google Play y App Store (la App Store requiere cuenta de Apple Developer)
   ```
 
   Los identificadores de la app (`com.sanctus03.cuentasclaras`) están en `app.json`. Son internos (vienen del primer nombre de la app) y se pueden cambiar antes de publicar en las tiendas.
@@ -227,7 +228,7 @@ src/
 │   ├── impuestos/        → IRPF del ahorro: tramos y cálculo del impuesto sobre lo ganado.
 │   ├── inversion/        → Mercados en directo y resumen de tus cuentas de inversión.
 │   ├── asistente/        → Chat de dudas sin internet: buscador, base de conocimiento, calculadoras y respuestas con tus datos.
-│   ├── movimientos/      → Gastos e ingresos del día a día, categorías, gráfico de quesitos y calendario.
+│   ├── movimientos/      → Gastos e ingresos del día a día, categorías, gráfico circular y calendario.
 │   ├── categorias/       → Categorías propias con su galería de iconos y colores.
 │   ├── periodo/          → Mes o rango de meses que se ve, con su selector de ruedas.
 │   ├── extractos/        → Importar el extracto del banco en PDF (lectura, duplicados, saldo).
@@ -246,7 +247,7 @@ src/
 │   └── useMoneda.ts      → Formato de dinero con la moneda elegida.
 │
 └── compartido/           → Piezas reutilizables por todas las funcionalidades.
-    ├── componentes/      → Botones, tarjetas, campos, ruedas tipo iPhone, selectores y gráficos (líneas, quesitos y anillo en 3D).
+    ├── componentes/      → Botones, tarjetas, campos, ruedas tipo iPhone, selectores y gráficos (líneas, circular y anillo en 3D).
     ├── cristal/          → Barra de pestañas, cabecera y fondo de luz de cristal.
     ├── efectos/          → Animaciones (y su reducción), inclinación 3D y preferencias de efectos.
     ├── rendimiento/      → Pestañas que se congelan al no verse y se precargan en los ratos libres.
@@ -272,7 +273,7 @@ Dentro de cada funcionalidad se repite la misma estructura:
 
 ### Tecnologías
 
-- [Expo](https://expo.dev) SDK 58 + React Native + TypeScript: una sola base de código para iOS, Android y web.
+- [Expo](https://expo.dev) SDK 58 + React Native + TypeScript: una sola base de código para iPhone, Android y web.
 - [Expo Router](https://docs.expo.dev/router/introduction/): navegación por archivos.
 - [Zustand](https://zustand.docs.pmnd.rs): estado de la app guardado en el dispositivo (cifrado en la web app con la Web Crypto API del navegador).
 - [Jest](https://jestjs.io): pruebas automáticas.

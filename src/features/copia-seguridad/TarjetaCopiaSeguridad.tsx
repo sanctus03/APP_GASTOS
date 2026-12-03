@@ -4,7 +4,8 @@
 // Tus datos solo viven en este dispositivo. Esta tarjeta permite:
 //   - Guardar una copia CIFRADA: pide una contraseña, cifra todos tus datos con
 //     ella y abre el menú "Compartir" para guardarla en Archivos, iCloud
-//     Drive... Sin la contraseña, el archivo no deja ver nada.
+//     Drive... Sin la contraseña, el archivo no deja ver nada. La contraseña
+//     se recuerda (cifrada en el dispositivo) y la próxima vez sale ya puesta.
 //   - Recuperar una copia: elige un archivo de copia (si está cifrada, pide su
 //     contraseña) y sustituye los datos actuales por los de la copia (pidiendo
 //     confirmación antes).
@@ -35,6 +36,8 @@ import { VentanaContrasena, type PasoFinal } from '@/features/seguridad/VentanaC
 import { copiaCifrada, crearTextoCopia, crearTextoCopiaCifrada, ErrorContrasenaCopia, leerCopia, nombreArchivoCopia, type CopiaLeida } from './copia';
 // ¿Se puede cifrar en este dispositivo?
 import { cifradoDisponible } from '@/features/seguridad/cifrado';
+// Contraseña de la última copia, guardada cifrada en el dispositivo.
+import { leerContrasenaCopia, recordarContrasenaCopia } from '@/features/seguridad/boveda';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -60,6 +63,8 @@ export function TarjetaCopiaSeguridad() {
   const [preparada, setPreparada] = useState<{ nombre: string; contenido: string } | null>(null);
   // Texto del archivo cifrado elegido para recuperar (a la espera de la contraseña).
   const [archivoCifrado, setArchivoCifrado] = useState<string | null>(null);
+  // Contraseña de la última copia (para rellenar la ventana al guardar), o null.
+  const [ultimaContrasena, setUltimaContrasena] = useState<string | null>(null);
 
   // Cierra la ventana de contraseña y olvida lo preparado.
   function cerrarVentana() {
@@ -69,6 +74,8 @@ export function TarjetaCopiaSeguridad() {
     setPreparada(null);
     // Sin archivo pendiente.
     setArchivoCifrado(null);
+    // Olvidamos de la memoria la contraseña recordada (sigue cifrada en el dispositivo).
+    setUltimaContrasena(null);
   }
 
   // Cifra la copia con la contraseña elegida (no la guarda aún: falta pulsar "Guardar archivo").
@@ -81,6 +88,8 @@ export function TarjetaCopiaSeguridad() {
       const contenido = await crearTextoCopiaCifrada(useAlmacen.getState(), ahora, contrasena);
       // La dejamos preparada.
       setPreparada({ nombre: nombreArchivoCopia(ahora), contenido });
+      // La recordamos (cifrada) para la próxima copia; si no se puede, la copia sigue adelante igual.
+      recordarContrasenaCopia(contrasena).catch(() => undefined);
       // Sin error.
       return null;
     } catch {
@@ -89,10 +98,16 @@ export function TarjetaCopiaSeguridad() {
     }
   }
 
-  // Al pulsar "Guardar copia": si se puede cifrar, pedimos la contraseña; si no (app nativa), copia sin cifrar.
-  function empezarGuardado() {
-    // Con cifrado: abrimos la ventana de la contraseña.
-    if (cifradoDisponible()) return setVentana('guardar');
+  // Al pulsar "Guardar copia": si se puede cifrar, pedimos la contraseña (ya puesta si hay una recordada);
+  // si no (app nativa), copia sin cifrar.
+  async function empezarGuardado() {
+    // Con cifrado: buscamos la contraseña de la última copia y abrimos la ventana.
+    if (cifradoDisponible()) {
+      // Contraseña recordada (null si no hay o no se puede leer).
+      setUltimaContrasena(await leerContrasenaCopia().catch(() => null));
+      // Abrimos la ventana.
+      return setVentana('guardar');
+    }
     // Sin cifrado: fecha actual.
     const ahora = new Date();
     // Guardamos la copia sin cifrar directamente.
@@ -229,6 +244,7 @@ export function TarjetaCopiaSeguridad() {
             : t('Elige una contraseña para cifrar la copia (al menos 8 caracteres). Si la olvidas, la copia no se podrá abrir: nadie puede recuperarla.')
         }
         crear={ventana === 'guardar'}
+        inicial={ventana === 'guardar' ? ultimaContrasena : null}
         textoBoton={ventana === 'abrir' ? t('Abrir') : t('Cifrar copia')}
         onEnviar={ventana === 'abrir' ? abrirCifrada : cifrarCopia}
         onCerrar={cerrarVentana}

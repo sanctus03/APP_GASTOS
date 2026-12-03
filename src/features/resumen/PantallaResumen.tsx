@@ -123,7 +123,7 @@ export default function PantallaResumen() {
               total={totalGastos}
               seleccionado={quesitoElegido}
               onSeleccionar={setCategoria}
-              pistas={{ normal: t('Toca un quesito para ver sus datos en el centro.'), elegido: t('Toca otra vez para ver el total.') }}
+              pistas={{ normal: t('Toca un sector del gráfico para ver sus datos en el centro.'), elegido: t('Toca otra vez para ver el total.') }}
             />
           ) : null}
           {/* 5. Ahorro e inversión. */}

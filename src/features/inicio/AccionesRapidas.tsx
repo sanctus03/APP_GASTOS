@@ -11,17 +11,21 @@
 // useState guarda si el menú está abierto.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Icono y su tipo.
-import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
+import { type NombreIcono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, REFLEJO_LENTE, sombraLente, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, superficieCristal, tipografia, useTema } from '@/compartido/tema';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Menú completo y sus opciones.
 import { MenuApuntar } from '@/features/apuntar/MenuApuntar';
 import { opcionApuntar } from '@/features/apuntar/opciones';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
+// Rebote de gelatina al soltar.
+import { transicionGelatina } from '@/compartido/efectos/gelatina';
 
 // Componente de la fila.
 export function AccionesRapidas() {
@@ -54,8 +58,6 @@ export function AccionesRapidas() {
 
 // Un botón redondo de cristal con su icono de color y su nombre debajo.
 function Accion({ icono, color, etiqueta, onPress }: { icono: NombreIcono; color: string; etiqueta: string; onPress: () => void }) {
-  // Colores del modo actual (para el volumen de la gema).
-  const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Botón pulsable.
@@ -68,10 +70,8 @@ function Accion({ icono, color, etiqueta, onPress }: { icono: NombreIcono; color
     >
       {/* Burbuja de cristal con el icono. */}
       <View style={estilos.burbuja}>
-        {/* Gema de color dentro de la burbuja. */}
-        <View style={[estilos.gema, { backgroundColor: color + '22', borderColor: color + '38', boxShadow: sombraLente(colores, color) } as ViewStyle]}>
-          <Icono nombre={icono} tamano={20} color={color} />
-        </View>
+        {/* Burbuja de cristal de color con el icono en blanco. */}
+        <GemaIcono icono={icono} color={color} tamano={42} tamanoIcono={21} />
       </View>
       {/* Nombre. */}
       <Text style={estilos.etiqueta} numberOfLines={1}>
@@ -90,8 +90,8 @@ const useEstilos = crearEstilos((c) => ({
     flex: 1, // Todos iguales.
     alignItems: 'center', // Centrados.
     gap: espacio.xs + 2, // Separación.
-    // En la web, el hundimiento es una transición suave.
-    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '140ms', cursor: 'pointer' } as ViewStyle) : null),
+    // Se hunde al pulsar y vuelve con un rebote de gelatina (en la web).
+    ...transicionGelatina(),
   },
   // Al pulsar se hunde (más pequeña y un poco más abajo, como una tecla).
   pulsada: { transform: [{ scale: 0.93 }, { translateY: 2 }] },
@@ -103,16 +103,6 @@ const useEstilos = crearEstilos((c) => ({
     borderRadius: radio.total, // Redonda.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
-  },
-  // Gema de color dentro de la burbuja.
-  gema: {
-    width: 40, // Ancho.
-    height: 40, // Alto.
-    borderRadius: radio.total, // Redonda.
-    borderWidth: 1, // Canto.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
   },
   // Nombre del botón.
   etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.texto },

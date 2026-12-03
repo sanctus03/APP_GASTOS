@@ -6,6 +6,9 @@
 // cifrados. Cuando la app se bloquea, la llave se olvida: sin ella, nadie
 // puede leer lo que hay guardado.
 //
+// También guarda, cifrada con la misma llave, la contraseña de la última copia
+// de seguridad, para rellenarla sola la próxima vez (nunca va en la copia).
+//
 // También tiene una "cola": todas las escrituras de datos y llaves pasan por
 // ella una detrás de otra, para que dos guardados a la vez nunca se pisen
 // (por ejemplo, un cambio de código mientras se guarda un movimiento).
@@ -18,12 +21,15 @@ import { cifrarTexto, descifrarTexto, type BloqueCifrado, type EnvolturaCodigo }
 
 // Contexto del cifrado de los datos (si alguien cambia los datos de sitio, el descifrado falla).
 const CONTEXTO_DATOS = 'auric-datos-v1';
+// Contexto del cifrado de la contraseña de la última copia (distinto: un bloque no sirve en el sitio del otro).
+const CONTEXTO_CONTRASENA_COPIA = 'auric-contrasena-copia-v1';
 
 // Claves con las que se guardan las cosas en la base de datos local.
 export const CLAVES = {
   config: 'config', // Configuración de la seguridad (llaves envueltas, código, Face ID...).
   llaveDispositivo: 'llaveDispositivo', // Llave no exportable del dispositivo (solo si no hay código).
   datos: 'datos', // Todos los datos del usuario, cifrados.
+  contrasenaCopia: 'contrasenaCopia', // Contraseña de la última copia de seguridad, cifrada con la llave de datos.
 } as const;
 
 // Datos de Face ID / huella: la llave de acceso creada y la llave de datos envuelta con su secreto.
@@ -167,4 +173,51 @@ export async function guardarDatos(conLlave: CryptoKey, texto: string): Promise<
 export function leerConfig(): Promise<ConfigSeguridad | undefined> {
   // La leemos de la base de datos local.
   return baseDatos.leer<ConfigSeguridad>(CLAVES.config);
+}
+
+// -----------------------------------------------------------------------------
+// Contraseña de la última copia de seguridad
+// -----------------------------------------------------------------------------
+// Lee la contraseña de la última copia. Devuelve null si no hay, si la app está bloqueada o si no se
+// puede descifrar (por ejemplo, guardada con una llave que ya no existe): entonces solo no se rellena.
+export async function leerContrasenaCopia(conLlave: CryptoKey | null = llave): Promise<string | null> {
+  // Sin llave (app bloqueada) no se puede leer.
+  if (!conLlave) return null;
+  // Bloque cifrado guardado.
+  const bloque = await baseDatos.leer<BloqueCifrado>(CLAVES.contrasenaCopia);
+  // Si no hay, null.
+  if (!bloque) return null;
+  // Intentamos descifrarla.
+  try {
+    // Contraseña en claro (solo en memoria).
+    return await descifrarTexto(conLlave, bloque, CONTEXTO_CONTRASENA_COPIA);
+  } catch {
+    // No se puede descifrar: como si no hubiera.
+    return null;
+  }
+}
+
+// Cifra la contraseña de la copia con una llave de datos (sin guardarla).
+export function cifrarContrasenaCopia(conLlave: CryptoKey, contrasena: string): Promise<BloqueCifrado> {
+  // Ciframos con su propio contexto.
+  return cifrarTexto(conLlave, contrasena, CONTEXTO_CONTRASENA_COPIA);
+}
+
+// Guarda, cifrada con la llave de datos, la contraseña de la última copia. Con la app bloqueada no guarda nada.
+export function recordarContrasenaCopia(contrasena: string): Promise<void> {
+  // Por la cola: así usa siempre la llave vigente aunque justo se esté cambiando el código.
+  return enCola(async () => {
+    // Llave actual (la de después de cualquier cambio de código anterior en la cola).
+    const actual = llave;
+    // Sin llave, nada.
+    if (!actual) return;
+    // Ciframos y guardamos.
+    await baseDatos.guardar({ [CLAVES.contrasenaCopia]: await cifrarContrasenaCopia(actual, contrasena) });
+  });
+}
+
+// Olvida la contraseña de la última copia (por ejemplo, al borrar todos los datos).
+export function olvidarContrasenaCopia(): Promise<void> {
+  // Por la cola, para no pisar otras escrituras.
+  return enCola(() => baseDatos.guardar({}, [CLAVES.contrasenaCopia]));
 }

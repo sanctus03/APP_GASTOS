@@ -410,13 +410,16 @@ export function sombraCristal(c: Colores, altura: 1 | 2 | 3 = 1): string {
 // Reflejos sobre el cristal (formato CSS, varias capas de degradado):
 //   - una cúpula de luz arriba (el reflejo curvo de una burbuja),
 //   - un reflejo amplio en la esquina de arriba a la izquierda (de donde viene la luz),
-//   - y un resplandor en la esquina de abajo a la derecha (la luz que atraviesa y sale).
+//   - un resplandor en la esquina de abajo a la derecha (la luz que atraviesa y sale),
+//   - y, desde la 1.6.8, una raya de luz vertical cerca del borde derecho (la luz que se
+//     refracta dentro del cristal curvo, como en un icono 3D de cristal).
 export function reflejoCristal(c: Colores): string {
   // Tres degradados apilados (el primero queda encima).
   return [
     `radial-gradient(95% 42% at 50% 0%, ${c.cristalReflejo} 0%, rgba(255, 255, 255, 0) 100%)`, // Cúpula de luz arriba.
     `radial-gradient(120% 80% at 0% 0%, ${c.cristalReflejo} 0%, rgba(255, 255, 255, 0) 50%)`, // Reflejo de la esquina.
     `radial-gradient(85% 55% at 100% 112%, ${c.cristalCaustica} 0%, rgba(255, 255, 255, 0) 70%)`, // Resplandor de abajo.
+    `linear-gradient(100deg, rgba(255, 255, 255, 0) 86%, ${c.cristalReflejo} 92%, rgba(255, 255, 255, 0) 97%)`, // Raya de luz a la derecha (1.6.8).
   ].join(', ');
 }
 
@@ -517,6 +520,38 @@ export function sombraLente(c: Colores, tinte: string): string {
   ].join(', ');
 }
 
+// BURBUJA DE CRISTAL DE COLOR (1.6.8): el aspecto de los iconos 3D "inflados". Una gota de
+// cristal macizo de un color vivo, como un caramelo:
+//   - el color va de más claro arriba a la izquierda (donde da la luz) a más profundo abajo
+//     a la derecha,
+//   - un brillo grande y suave arriba (el reflejo de una ventana sobre la superficie curva),
+//   - una raya de luz vertical a la derecha (la luz que atraviesa el cristal y se refracta),
+//   - un filo de luz arriba, un halo por dentro de todo el borde y la curva de abajo más oscura,
+//   - y una sombra de su color debajo, como si brillara sobre la tarjeta.
+// "color" es #RRGGBB. El icono de dentro va en blanco (ver GemaIcono).
+export function burbujaColor(color: string, oscuro = false) {
+  // Intensidad del brillo de arriba (algo menor en modo oscuro para no deslumbrar).
+  const brillo = oscuro ? 0.62 : 0.8;
+  // Devolvemos relleno, degradados, borde y sombras.
+  return {
+    backgroundColor: color, // Color de base (por si no se pintan los degradados).
+    backgroundImage: [
+      `radial-gradient(70% 46% at 42% 14%, rgba(255, 255, 255, ${brillo}) 0%, rgba(255, 255, 255, 0.2) 60%, rgba(255, 255, 255, 0) 82%)`, // Brillo grande arriba.
+      'linear-gradient(105deg, rgba(255, 255, 255, 0) 66%, rgba(255, 255, 255, 0.3) 77%, rgba(255, 255, 255, 0) 86%)', // Raya de luz a la derecha.
+      `linear-gradient(150deg, ${sombrear(color, -0.5)} 0%, ${sombrear(color, -0.12)} 40%, ${color} 72%, ${sombrear(color, 0.16)} 100%)`, // Color: claro arriba a la izquierda, profundo abajo a la derecha.
+    ].join(', '),
+    borderWidth: 1, // Filo del cristal...
+    borderColor: 'rgba(255, 255, 255, 0.45)', // ...claro.
+    boxShadow: [
+      'inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.8)', // Filo de luz en la curva de arriba.
+      'inset 0 0 7px 1px rgba(255, 255, 255, 0.32)', // Halo por dentro del borde (está "inflada").
+      `inset 0 -3px 6px -1px ${sombrear(color, 0.26)}`, // La curva de abajo, algo más profunda.
+      `0 3px 6px -2px ${sombrear(color, 0.3)}`, // Sombra pegada.
+      `0 8px 16px -8px ${color}`, // Resplandor de su color.
+    ].join(', '),
+  } as const;
+}
+
 // Reflejo de una lente: un brillo redondo arriba a la izquierda, como en una canica de cristal.
 export const REFLEJO_LENTE = 'radial-gradient(75% 55% at 35% 18%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 62%)';
 
@@ -527,8 +562,13 @@ export function degradadoGel(color: string, oscuro: boolean): string {
   const brillo = oscuro ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.46)';
   // Sombra de abajo.
   const fondo = oscuro ? 'rgba(0, 0, 0, 0.22)' : 'rgba(0, 0, 0, 0.14)';
-  // Cúpula de brillo arriba (sin bordes duros) y oscurecido suave abajo.
-  return `radial-gradient(90% 62% at 50% 0%, ${brillo} 0%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, ${fondo} 100%)`;
+  // Cúpula de brillo arriba (sin bordes duros), raya de luz a la derecha, más claro arriba a la
+  // izquierda y más profundo abajo a la derecha (gota inflada, 1.6.8).
+  return [
+    `radial-gradient(90% 62% at 45% 0%, ${brillo} 0%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0) 100%)`, // Cúpula de brillo.
+    'linear-gradient(100deg, rgba(255, 255, 255, 0) 78%, rgba(255, 255, 255, 0.22) 87%, rgba(255, 255, 255, 0) 94%)', // Raya de luz a la derecha.
+    `linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 45%, ${fondo} 100%)`, // Claro arriba a la izquierda, profundo abajo a la derecha.
+  ].join(', ');
 }
 
 // Relleno de una barra como un TUBO de gel de color: una franja de brillo arriba, más oscuro
@@ -577,8 +617,11 @@ export function sombraTecla(c: Colores, tinte: string, pulsado = false): string 
 }
 
 // Brillo de una tecla-burbuja de cristal claro: una cúpula de luz en la parte de arriba que se
-// funde sin cortes (como el reflejo en una burbuja).
-export const BRILLO_TECLA = 'radial-gradient(95% 65% at 50% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 70%, rgba(255, 255, 255, 0) 100%)';
+// funde sin cortes (como el reflejo en una burbuja) y una raya de luz a la derecha.
+export const BRILLO_TECLA = 'radial-gradient(95% 65% at 45% 0%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 70%, rgba(255, 255, 255, 0) 100%), linear-gradient(100deg, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.28) 88%, rgba(255, 255, 255, 0) 95%)';
+
+// Raya de luz vertical cerca del borde derecho de un bloque de color (la luz refractada, 1.6.8).
+export const RAYA_BLOQUE = 'linear-gradient(100deg, rgba(255, 255, 255, 0) 84%, rgba(255, 255, 255, 0.16) 91%, rgba(255, 255, 255, 0) 97%)';
 
 // Bloque GRUESO de cristal de color con forma de burbuja (el dinero total, la cabecera de una
 // cuenta): reflejo arriba a la izquierda, bordes redondeados con halo de luz, la curva de abajo
@@ -587,7 +630,7 @@ export function bloqueColor(color: string) {
   // Devolvemos degradados, borde y sombras (el relleno lo pone cada bloque).
   return {
     // Reflejo de la esquina de arriba a la izquierda, cúpula de luz arriba y sombra suave abajo.
-    backgroundImage: `radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 46%), radial-gradient(90% 38% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14) 100%)`,
+    backgroundImage: `${RAYA_BLOQUE}, radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 46%), radial-gradient(90% 38% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14) 100%)`,
     borderWidth: 1, // Filo del cristal...
     borderColor: 'rgba(255, 255, 255, 0.24)', // ...claro.
     boxShadow: [

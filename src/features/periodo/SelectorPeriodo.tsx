@@ -25,13 +25,15 @@ import { RuedasFecha } from '@/compartido/componentes/RuedaFecha';
 // Funciones de fechas.
 import { mesActual, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, REFLEJO_LENTE, relieveInterior, sombraLente, sombraTecla, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, relieveInterior, sombraTecla, superficieCristal, tipografia, useTema } from '@/compartido/tema';
 // Almacén de datos (aquí viven el mes y el rango elegidos).
 import { useAlmacen } from '@/datos/almacen';
 // Funciones del periodo.
 import { atajosDeRango, esUnMes, mesesDelPeriodo, nombrePeriodo, ordenarRango, periodoActual, periodoEnFrase, type RangoMeses } from './periodo';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Propiedades del selector.
 interface Props {
@@ -69,9 +71,7 @@ export function SelectorPeriodo({ soloMes = false }: Props) {
         style={({ pressed }) => [estilos.boton, pressed && estilos.pulsado]} // Estilo.
       >
         {/* Icono de calendario en un círculo suave. */}
-        <View style={estilos.circulo}>
-          <Icono nombre="calendar-outline" tamano={18} color={colores.primario} />
-        </View>
+        <GemaIcono icono="calendar-outline" tamano={34} tamanoIcono={18} />
         {/* Textos: qué se está viendo y el nombre del periodo. */}
         <View style={estilos.textos}>
           <Text style={estilos.pista}>{esUnMes(periodo) ? t('Mes') : t('{0} meses', mesesDelPeriodo(periodo).length)}</Text>
@@ -282,17 +282,6 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Mientras se pulsa: se hunde.
   pulsado: { opacity: 0.85, transform: [{ scale: 0.99 }, { translateY: 2 }] },
-  // Círculo del icono: una lente de cristal de la marca.
-  circulo: {
-    width: 34, // Ancho.
-    height: 34, // Alto.
-    borderRadius: radio.total, // Redondo.
-    backgroundColor: c.primarioSuave, // Tinte suave de la marca.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica.
-    boxShadow: sombraLente(c, c.primario), // Volumen de esfera.
-    alignItems: 'center', // Icono centrado en horizontal.
-    justifyContent: 'center', // Y en vertical.
-  },
   // Columna de textos.
   textos: { flex: 1 },
   // Texto pequeño de arriba ("Mes" o "3 meses").

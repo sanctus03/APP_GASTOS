@@ -35,6 +35,8 @@ import { TarjetaConfigCuentas } from '@/features/cuentas/TarjetaConfigCuentas';
 import { ConfiguracionReparto } from '@/features/reparto/ConfiguracionReparto';
 // Tarjeta del bloqueo con código y el cifrado.
 import { TarjetaSeguridad } from '@/features/seguridad/TarjetaSeguridad';
+// Olvidar la contraseña recordada de la última copia (al borrar todos los datos).
+import { olvidarContrasenaCopia } from '@/features/seguridad/boveda';
 // Tarjeta del modo claro u oscuro.
 import { TarjetaApariencia } from './TarjetaApariencia';
 // Tarjeta de los efectos (animaciones y cristal).
@@ -94,7 +96,12 @@ export default function PantallaConfiguracion() {
       t('Borrar todo'), // Texto del botón.
     );
     // Si acepta, borramos.
-    if (aceptado) borrarTodo();
+    if (aceptado) {
+      // Los datos de la app.
+      borrarTodo();
+      // Y la contraseña recordada de la última copia de seguridad.
+      olvidarContrasenaCopia().catch(() => undefined);
+    }
   }
 
   // Dibujamos la pantalla.

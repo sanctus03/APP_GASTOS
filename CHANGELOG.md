@@ -1,6 +1,6 @@
 # Registro de versiones
 
-Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.6.7`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
+Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.6.8`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
 
 La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con el logo, y abajo del todo).
 
@@ -8,7 +8,52 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 1.6.8 · Cristal 3D animado
+
+*3 de diciembre de 2026* · [Cambios respecto a la 1.6.7](https://github.com/sanctus03/Auren_Finance/compare/v1.6.7...v1.6.8)
+
+Toda la interfaz de cristal gana volumen, brillo y movimiento, como un icono de cristal en relieve. Además, la copia de seguridad recuerda su última contraseña.
+
+### Iconos como gemas de cristal
+
+- Los iconos de las tarjetas, las listas, los accesos rápidos, el menú «+», las cuentas, el asistente y los formularios son ahora **gemas de cristal de color**: degradado de claro a intenso, reflejo en cúpula arriba, una **franja de luz** vertical a la derecha, borde luminoso y una sombra del mismo color.
+- Un solo componente (`GemaIcono`) dibuja todas las gemas, así todas se ven igual en claro, oscuro y con superficies sólidas.
+
+### Más volumen y brillo
+
+- Tarjetas, botones, pastillas y el dinero total llevan la misma **franja de luz lateral**, como el reflejo de una ventana en el cristal.
+- El botón principal de gel tiene una cúpula de luz más marcada y un degradado diagonal que le da más cuerpo.
+
+### Animaciones
+
+- **Rebote al tocar**: botones, pestañas, pastillas, días del calendario y tarjetas pulsables se hunden y vuelven con un pequeño rebote elástico.
+- **Destello de luz**: al aparecer, una franja de luz recorre cada tarjeta una sola vez.
+- Con animaciones «Mínimas» (o *Reducir movimiento*) no hay rebote ni destello.
+
+### Copia de seguridad
+
+- Al guardar una copia, la **contraseña de la última copia aparece ya puesta** (con un aviso de que es la anterior; se puede cambiar). Basta con pulsar *Cifrar copia*.
+- La contraseña se guarda **cifrada con la llave de tus datos** en el dispositivo, nunca dentro de la copia. Con la app bloqueada no se puede leer, sigue funcionando al poner, cambiar o quitar el código, y se borra al borrar todos los datos.
+
+### Textos más profesionales
+
+- «Quesitos» pasa a **gráfico circular** y **sectores** en la app, el asistente, el README y este registro; la pista del ritmo de gasto habla de la **línea vertical**.
+- El README describe la **interfaz de cristal 3D (glass design)** sin referencias a otros sistemas.
+
+### Por dentro
+
+- Revisión de arquitectura de la versión ([`docs/arquitectura`](docs/arquitectura/README.md)): los iconos de cristal se dibujan en un solo componente, el rebote al pulsar es una sola función y las reglas del formulario de cuenta (errores y desde cuándo cuentan los intereses) salen de la pantalla a `prepararCuenta`, con 10 pruebas nuevas.
+
+### Fluidez y seguridad
+
+- Las animaciones son transiciones del navegador y el destello se retira al terminar: no queda nada animándose en segundo plano. Mismo rendimiento que la 1.6.7.
+- Los datos, el cifrado, el bloqueo y el formato de las copias no cambian, ni sus nombres internos. Sin conexiones nuevas.
+
+---
+
 ## 1.6.7 · Cristal de burbuja
+
+<!-- commit: 77592e6f6132fdd329c6a97525a0d641bbb03fca -->
 
 *3 de diciembre de 2026* · [Cambios respecto a la 1.6.6](https://github.com/sanctus03/Auren_Finance/compare/v1.6.6...v1.6.7)
 
@@ -23,9 +68,9 @@ Solo cambia el aspecto: el cristal pasa de lámina con canto plano a **burbuja d
 - **Sombras suaves**: por fuera solo quedan sombras difuminadas, sin escalones, así que cada pieza parece flotar.
 - Campos y barras siguen **hundidos**, ahora como un cuenco de bordes redondeados.
 
-### Quesitos y anillo
+### Gráfico circular y anillo
 
-- Cada quesito tiene los **bordes de su cara redondeados**: claros en los bordes de atrás (miran a la luz) y más oscuros en los de delante (se curvan hacia la pared).
+- Cada sector del gráfico circular tiene los **bordes de su cara redondeados**: claros en los bordes de atrás (miran a la luz) y más oscuros en los de delante (se curvan hacia la pared).
 
 ### Fluidez y seguridad
 
@@ -40,26 +85,26 @@ Solo cambia el aspecto: el cristal pasa de lámina con canto plano a **burbuja d
 
 *3 de diciembre de 2026* · [Cambios respecto a la 1.6.5](https://github.com/sanctus03/Auren_Finance/compare/v1.6.5...v1.6.6)
 
-Solo cambia el aspecto: todos los cajetines, gráficos y quesitos pasan a verse en 3D, manteniendo (y mejorando) el cristal de iOS.
+Solo cambia el aspecto: todas las tarjetas, cajas y gráficos pasan a verse en 3D, manteniendo (y mejorando) la interfaz de cristal.
 
-### Cajetines en 3D, sin perder el cristal
+### Tarjetas y cajas en 3D, sin perder el cristal
 
 - **Tarjetas de cristal grueso**: cada tarjeta es una lámina con grosor. Su canto asoma por debajo, el borde de arriba brilla, la luz atraviesa por el borde de abajo y una sombra la despega del fondo. Siguen siendo translúcidas: se ve la luz de colores de detrás.
-- **Cajas de dentro en relieve**: ingresos y gastos, avisos, plantillas del reparto, días del calendario, tablas y opciones son pequeñas láminas levantadas.
+- **Cajas interiores en relieve**: ingresos y gastos, avisos, plantillas del reparto, días del calendario, tablas y opciones son pequeñas láminas levantadas.
 - **Hundido en el cristal**: campos de texto, buscador, carriles de las barras, casillas y el panel del gráfico de líneas están metidos hacia dentro, con sombra arriba y un labio de luz abajo.
 - **Iconos en lentes de cristal**: esferas tintadas con reflejo de canica, en las tarjetas, las listas, el menú «+» y los accesos rápidos.
 - **Botones como teclas**: el principal es de gel con su grosor de color y se hunde al pulsar; los secundarios y las pastillas (filtros, opciones, «Vas bien», periodo) son teclas de cristal en relieve.
 - **Dinero total y cabecera de cada cuenta**: un bloque de color grueso con canto de dos tonos.
 - **Las tarjetas que se pueden tocar se inclinan hacia el dedo** (como el dinero total), con un brillo en el punto tocado.
 
-### Gráficos y quesitos en 3D
+### Gráficos en 3D
 
-- **Quesitos siempre en 3D**: una tarta inclinada con grosor, paredes sombreadas como un cilindro, luz arriba a la izquierda, brillo en el borde y sombra en el suelo. Al tocar un quesito, se levanta y la tarta se inclina un poco más para verlo mejor. El texto del centro queda dentro del hueco.
+- **Gráfico circular siempre en 3D**: un disco inclinado con grosor, paredes sombreadas como un cilindro, luz arriba a la izquierda, brillo en el borde y sombra en el suelo. Al tocar un sector, se eleva y el disco se inclina un poco más para verlo mejor. El texto del centro queda dentro del hueco.
 - **Anillo de las cuentas** con el mismo grosor y la misma luz.
 - **Gráfico de líneas como cintas**: cada línea tiene grosor, brillo arriba y sombra, y sus puntos son esferas.
 - **Barras de progreso y del reparto** como tubos de gel dentro de un surco hundido.
 
-### Cristal de iOS mejorado
+### Cristal mejorado
 
 - Reflejo más vivo: velo de luz arriba, brillo en la esquina y luz que atraviesa por el borde de abajo.
 - Desenfoque más saturado y luminoso en la barra de pestañas, la cabecera y las hojas que suben desde abajo; la cabecera tiene ahora su reflejo y su sombra.
@@ -70,7 +115,7 @@ Solo cambia el aspecto: todos los cajetines, gráficos y quesitos pasan a verse 
 
 - Todo el relieve está hecho con sombras y degradados, sin imágenes ni desenfoque extra en las tarjetas.
 - Medido en un móvil lento simulado (procesador 4 veces más lento), frente a la 1.6.5: cambiar de pestaña tarda lo mismo (~0,2 s, dentro del margen de medida), el desplazamiento sigue a **60 fotogramas por segundo** sin tirones y la memoria no sube.
-- Con animaciones «Mínimas» (o *Reducir movimiento*), los quesitos se levantan sin animación.
+- Con animaciones «Mínimas» (o *Reducir movimiento*), los sectores del gráfico se elevan sin animación.
 
 ### Seguridad
 
@@ -84,7 +129,7 @@ Solo cambia el aspecto: todos los cajetines, gráficos y quesitos pasan a verse 
 
 *3 de diciembre de 2026* · [Cambios respecto a la 1.6](https://github.com/sanctus03/Auren_Finance/compare/v1.6...v1.6.5)
 
-### Aspecto de cristal (como iOS)
+### Interfaz de cristal (glass design)
 
 - **Fondo con luz**: manchas de color muy difusas detrás de todo (verde, azul, morado y ámbar) que se transparentan a través del cristal.
 - **Tarjetas de cristal** translúcidas, con canto luminoso, reflejo diagonal y sombra suave, en claro y en oscuro.
@@ -143,7 +188,7 @@ Solo cambia el aspecto: todos los cajetines, gráficos y quesitos pasan a verse 
 
 - Movimientos que se cargan por tandas y menos trabajo en las pestañas ocultas.
 - Idioma **español o inglés**.
-- **Gráficos de quesitos en 3D** con animación al tocar.
+- **Gráficos circulares en 3D** con animación al tocar.
 - Nueva pantalla de **Inversión y mercados** (IBEX 35, bolsas del mundo, divisas, oro, petróleo y criptomonedas).
 - Ajustes con el desplegable **Configuración de cuentas**; categorías propias solo en Movimientos.
 
@@ -229,4 +274,4 @@ Con el nombre «Cuentas Claras» (las versiones 1.0 y 1.1 comparten código):
 - **Reparto** personalizable de gasto, ahorro e inversión.
 - **Capacidad de gasto** del mes y pantalla de resumen.
 - Ajustes, datos guardados en el dispositivo y datos de ejemplo.
-- App para iOS, Android y web hecha con Expo y TypeScript, con pruebas automáticas.
+- App para iPhone, Android y web hecha con Expo y TypeScript, con pruebas automáticas.

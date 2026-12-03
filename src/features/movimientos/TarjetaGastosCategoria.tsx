@@ -144,7 +144,7 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
           <Text style={[texto.secundario, estilos.pista]}>
             {activo
               ? (pistas?.elegido ?? t('Abajo ves solo estos gastos. Toca otra vez para verlos todos.'))
-              : (pistas?.normal ?? t('Toca un quesito para ver solo sus gastos.'))}
+              : (pistas?.normal ?? t('Toca un sector del gráfico para ver solo sus gastos.'))}
           </Text>
         </View>
       </View>

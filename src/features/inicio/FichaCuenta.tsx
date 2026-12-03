@@ -17,7 +17,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Formato de porcentajes e importes.
 import { formatearPorcentaje, importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, REFLEJO_LENTE, sombraLente, sombraTecla, superficieCristal, tipografia, tuboGel, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, sombraTecla, superficieCristal, tipografia, tuboGel, useTema } from '@/compartido/tema';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
 // Saber si una cuenta da intereses.
@@ -28,6 +28,8 @@ import { infoTipoCuenta } from '@/features/cuentas/tipos';
 import type { PorcionCuenta } from './calculos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Ancho de cada ficha en píxeles (la fila deslizable lo usa para "encajar" las fichas).
 export const ANCHO_FICHA = 176;
@@ -76,10 +78,7 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
       {/* Fila superior: icono a la izquierda y porcentaje a la derecha. */}
       <View style={estilos.filaSuperior}>
         {/* Círculo con el icono del tipo, en el color de la cuenta. */}
-        <View style={[estilos.circulo, { backgroundColor: cuenta.color + '1F', borderColor: cuenta.color + '30', boxShadow: sombraLente(colores, cuenta.color) } as ViewStyle]}>
-          {/* Icono del tipo de cuenta. */}
-          <Icono nombre={tipo.icono} color={cuenta.color} tamano={20} />
-        </View>
+        <GemaIcono icono={tipo.icono} color={cuenta.color} tamano={40} tamanoIcono={20} />
         {/* Porcentaje del dinero total. */}
         <Text style={[texto.secundario, estilos.porcentaje]}>{formatearPorcentaje(proporcion)}</Text>
       </View>
@@ -135,10 +134,7 @@ export function FichaNuevaCuenta({ onPress }: { onPress: () => void }) {
       style={({ pressed }) => [estilos.ficha, estilos.nueva, pressed && estilos.pulsada]} // Estilo.
     >
       {/* Círculo verde claro con un "+". */}
-      <View style={[estilos.circulo, { backgroundColor: colores.primarioSuave, borderColor: colores.primario + '30', boxShadow: sombraLente(colores, colores.primario) } as ViewStyle]}>
-        {/* Icono "+". */}
-        <Icono nombre="add" color={colores.primario} tamano={24} />
-      </View>
+      <GemaIcono icono="add" tamano={40} tamanoIcono={24} />
       {/* Texto. */}
       <Text style={[estilos.nombre, estilos.textoNueva, { color: colores.primario }]}>{t('Añadir cuenta')}</Text>
     </Pressable>
@@ -164,7 +160,6 @@ const useEstilos = crearEstilos((c) => ({
   // Fila del icono y el porcentaje.
   filaSuperior: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: espacio.xs },
   // Círculo del icono: una lente de cristal del color de la cuenta.
-  circulo: { width: 40, height: 40, borderRadius: radio.total, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Porcentaje del total, en negrita suave.
   porcentaje: { fontWeight: '700' },
   // Nombre de la cuenta en seminegrita.

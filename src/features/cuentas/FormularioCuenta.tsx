@@ -23,20 +23,22 @@ import { Icono } from '@/compartido/componentes/Icono';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
-// IBAN: limpiar, comprobar y mostrar.
-import { esIbanValido, formatearIban, normalizarIban } from './iban';
+// IBAN: mostrar con espacios.
+import { formatearIban } from './iban';
 // Funciones de formato de importes.
-import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
+import { importeATexto, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
 import { canica, crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Utilidades: crear ids y pedir confirmación.
 import { confirmar, crearId } from '@/compartido/utilidades';
-// Fechas: hoy y sumar días.
-import { hoyTexto, sumarDias } from '@/compartido/fechas';
+// Fecha de hoy.
+import { hoyTexto } from '@/compartido/fechas';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Campos de cuenta remunerada e inversión.
-import { admiteTae, CamposRendimiento } from './CamposRendimiento';
+import { CamposRendimiento } from './CamposRendimiento';
+// Reglas del formulario: errores y cuenta lista para guardar.
+import { prepararCuenta } from './formulario';
 // Saber si una cuenta ya era remunerada.
 import { esRemunerada } from './intereses';
 // Tipos y listas de cuentas.
@@ -87,70 +89,24 @@ export default function FormularioCuenta() {
   // Indica si el usuario ya intentó guardar (para mostrar errores solo a partir de entonces).
   const [intentado, setIntentado] = useState(false);
 
-  // Error del nombre: obligatorio.
-  const errorNombre = nombre.trim() === '' ? t('Escribe un nombre para la cuenta') : null;
-  // Convertimos el saldo escrito en número (vacío cuenta como 0).
-  const saldoNumero = saldo.trim() === '' ? 0 : parsearImporte(saldo);
-  // IBAN limpio (sin espacios) y su error: si se escribe, tiene que ser un IBAN válido.
-  const ibanLimpio = normalizarIban(iban);
-  const errorIban = ibanLimpio !== '' && !esIbanValido(ibanLimpio) ? t('Revisa el IBAN: falta algún número o hay alguno cambiado') : null;
-  // Error del saldo: debe ser un número válido.
-  const errorSaldo = saldoNumero === null ? t('Escribe un importe válido, por ejemplo 1250,50') : null;
-
-  // ¿Se usa la TAE? Solo si el tipo lo admite y el interruptor está activado.
-  const usaTae = admiteTae(tipo) && remunerada;
-  // ¿Se usa la rentabilidad esperada? Solo en cuentas de inversión.
-  const usaRentabilidad = tipo === 'inversion';
-  // ¿Se usa la aportación mensual? En cuentas de inversión y remuneradas.
-  const usaAportacion = usaTae || usaRentabilidad;
-  // TAE como número.
-  const taeNumero = usaTae ? parsearImporte(tae) : null;
-  // Error de la TAE: obligatoria, mayor que 0 y como mucho 100.
-  const errorTae = usaTae && (taeNumero === null || taeNumero <= 0 || taeNumero > 100) ? t('Escribe la TAE, por ejemplo 2,27') : null;
-  // Rentabilidad como número (vacía = sin previsión de rentabilidad).
-  const rentabilidadNumero = usaRentabilidad && rentabilidad.trim() !== '' ? parsearImporte(rentabilidad) : null;
-  // Error de la rentabilidad: si se escribe, entre −100 y 100.
-  const errorRentabilidad =
-    usaRentabilidad && rentabilidad.trim() !== '' && (rentabilidadNumero === null || rentabilidadNumero < -100 || rentabilidadNumero > 100)
-      ? t('Escribe un porcentaje, por ejemplo 5')
-      : null;
-  // Aportación como número (vacía = sin aportación).
-  const aportacionNumero = usaAportacion && aportacion.trim() !== '' ? parsearImporte(aportacion) : null;
-  // Error de la aportación: si se escribe, un importe válido y no negativo.
-  const errorAportacion =
-    usaAportacion && aportacion.trim() !== '' && (aportacionNumero === null || aportacionNumero < 0)
-      ? t('Escribe un importe válido, por ejemplo 100')
-      : null;
+  // Cuenta preparada con lo escrito: errores de cada campo y la cuenta lista para guardar (ver formulario.ts).
+  const preparada = prepararCuenta(
+    { nombre, banco, iban, tipo, saldo, color, remunerada, tae, frecuencia, rentabilidad, aportacion, irpf }, // Lo escrito.
+    existente, // Cuenta que se edita (o undefined al crear).
+    hoyTexto(), // Hoy.
+    crearId, // Id para una cuenta nueva.
+  );
+  // Errores de cada campo (se muestran solo tras intentar guardar).
+  const errores = preparada.errores;
 
   // Se ejecuta al pulsar "Guardar".
   function guardar() {
     // Marcamos que se ha intentado guardar, para mostrar errores.
     setIntentado(true);
-    // Si hay algún error, no guardamos.
-    if (errorNombre || errorIban || saldoNumero === null || errorTae || errorRentabilidad || errorAportacion) return;
-    // ¿La cuenta ya daba intereses antes de este cambio?
-    const yaRemunerada = existente ? esRemunerada(existente) : false;
-    // Guardamos la cuenta (con su id si existía o con uno nuevo).
-    guardarCuenta({
-      ...existente, // Conservamos cualquier otro dato que ya tuviera.
-      id: existente?.id ?? crearId(), // Id.
-      nombre: nombre.trim(), // Nombre sin espacios sobrantes.
-      banco: banco.trim(), // Banco sin espacios sobrantes.
-      iban: ibanLimpio || undefined, // IBAN sin espacios (o nada).
-      tipo, // Tipo elegido.
-      saldo: saldoNumero, // Saldo como número.
-      color, // Color elegido.
-      tae: usaTae ? taeNumero : null, // TAE (null si no es remunerada).
-      // Desde cuándo se calculan intereses: si ya era remunerada, se mantiene; si se acaba de
-      // activar, empieza hoy (los intereses de hoy se suman mañana).
-      interesesHasta: usaTae ? (yaRemunerada && existente?.interesesHasta ? existente.interesesHasta : sumarDias(hoyTexto(), -1)) : null,
-      // Intereses ganados aún sin sumar (fracciones de céntimo o lo acumulado hasta el abono): se conservan si ya era remunerada.
-      restoIntereses: usaTae && yaRemunerada ? (existente?.restoIntereses ?? 0) : 0,
-      abonoIntereses: usaTae ? frecuencia : undefined, // Cada cuánto se abonan los intereses.
-      rentabilidadEsperada: usaRentabilidad ? rentabilidadNumero : null, // Rentabilidad esperada (inversión).
-      aportacionMensual: usaAportacion ? aportacionNumero : null, // Aportación mensual.
-      irpf: usaAportacion ? irpf : false, // IRPF (solo en remuneradas e inversión).
-    });
+    // Si hay algún error, no hay cuenta y no guardamos.
+    if (!preparada.cuenta) return;
+    // Guardamos la cuenta.
+    guardarCuenta(preparada.cuenta);
     // Cerramos el formulario y volvemos a la pantalla anterior.
     router.back();
   }
@@ -186,7 +142,7 @@ export default function FormularioCuenta() {
           valor={nombre}
           onCambiar={setNombre}
           placeholder={t('Ej.: Cuenta nómina')}
-          error={intentado ? errorNombre : null}
+          error={intentado ? errores.nombre : null}
         />
         {/* Campo del banco. */}
         <CampoTexto etiqueta={t('Banco (opcional)')} valor={banco} onCambiar={setBanco} placeholder={t('Ej.: BBVA, Santander, ING...')} />
@@ -196,7 +152,7 @@ export default function FormularioCuenta() {
           valor={iban}
           onCambiar={setIban}
           placeholder="ES12 3456 7890 1234 5678 9012"
-          error={intentado ? errorIban : null}
+          error={intentado ? errores.iban : null}
           ayuda={t('Al importar extractos, sirve para reconocer esta cuenta y saber qué transferencias son entre tus cuentas (no cuentan como gasto).')}
         />
         {/* Selector del tipo de cuenta. */}
@@ -214,7 +170,7 @@ export default function FormularioCuenta() {
           placeholder="0,00"
           teclado="decimal-pad"
           sufijo={simboloMoneda(moneda)}
-          error={intentado ? errorSaldo : null}
+          error={intentado ? errores.saldo : null}
           ayuda={t('El dinero que hay ahora mismo en la cuenta. Puedes corregirlo cuando quieras.')}
         />
         {/* Selector de color: doce colores en tres tonos (claros, medios y oscuros). */}
@@ -247,20 +203,20 @@ export default function FormularioCuenta() {
       {/* Campos de cuenta remunerada o de inversión (según el tipo). */}
       <CamposRendimiento
         tipo={tipo}
-        saldo={saldoNumero ?? 0}
+        saldo={preparada.saldo ?? 0}
         remunerada={remunerada}
         onRemunerada={setRemunerada}
         tae={tae}
         onTae={setTae}
         frecuencia={frecuencia}
         onFrecuencia={setFrecuencia}
-        errorTae={intentado ? errorTae : null}
+        errorTae={intentado ? errores.tae : null}
         rentabilidad={rentabilidad}
         onRentabilidad={setRentabilidad}
-        errorRentabilidad={intentado ? errorRentabilidad : null}
+        errorRentabilidad={intentado ? errores.rentabilidad : null}
         aportacion={aportacion}
         onAportacion={setAportacion}
-        errorAportacion={intentado ? errorAportacion : null}
+        errorAportacion={intentado ? errores.aportacion : null}
         irpf={irpf}
         onIrpf={setIrpf}
       />

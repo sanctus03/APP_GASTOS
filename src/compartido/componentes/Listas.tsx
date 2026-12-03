@@ -13,18 +13,22 @@
 // useContext lee un contexto; ReactNode es "algo que se dibuja".
 import { useContext, type ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 // Márgenes que el móvil reserva abajo (barra de inicio del iPhone).
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // Contexto que solo existe dentro de las pestañas (para saber si hay barra de pestañas abajo).
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 
 // Valores del tema visual.
-import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, REFLEJO_LENTE, sombraGel, sombraLente, tipografia, useTema } from '../tema';
+import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, sombraGel, tipografia, useTema } from '../tema';
 // Hueco que ocupa la barra de pestañas flotante.
 import { huecoBarraPestanas } from '../cristal/BarraPestanas';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from './GemaIcono';
+// Rebote de gelatina al soltar.
+import { transicionGelatina } from '../efectos/gelatina';
 
 // -----------------------------------------------------------------------------
 // FilaLista
@@ -44,7 +48,7 @@ interface PropsFila {
 // Fila de lista con icono, textos y valor.
 export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorValor, extra, onPress }: PropsFila) {
   // Textos del modo actual.
-  const { colores, texto } = useTema();
+  const { texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Devolvemos la fila.
@@ -56,11 +60,8 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorVa
       accessibilityRole={onPress ? 'button' : undefined} // Botón solo si es pulsable.
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]} // Estilo.
     >
-      {/* Gema redondeada con el icono: el color + '22' es su tinte translúcido y el borde, su canto. */}
-      <View style={[estilos.circulo, { backgroundColor: colorIcono + '22', borderColor: colorIcono + '2E', boxShadow: sombraLente(colores, colorIcono) } as ViewStyle]}>
-        {/* Icono con su color. */}
-        <Icono nombre={icono} color={colorIcono} tamano={20} />
-      </View>
+      {/* Burbuja de cristal del color de la categoría con el icono en blanco. */}
+      <GemaIcono icono={icono} color={colorIcono} tamano={42} tamanoIcono={20} />
       {/* Textos en columna que ocupan el espacio central. */}
       <View style={estilos.textos}>
         {/* Título; numberOfLines={1} corta con "..." si es muy largo. */}
@@ -142,7 +143,7 @@ interface PropsVacio {
 // Mensaje para cuando no hay datos todavía.
 export function EstadoVacio({ icono, titulo, mensaje, children }: PropsVacio) {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Devolvemos el bloque centrado.
@@ -150,10 +151,7 @@ export function EstadoVacio({ icono, titulo, mensaje, children }: PropsVacio) {
     // Columna centrada.
     <View style={estilos.vacio}>
       {/* Icono grande dentro de un círculo suave. */}
-      <View style={estilos.circuloVacio}>
-        {/* Icono en el color principal. */}
-        <Icono nombre={icono} tamano={34} color={colores.primario} />
-      </View>
+      <GemaIcono icono={icono} tamano={72} tamanoIcono={34} estilo={estilos.circuloVacio} />
       {/* Título. */}
       <Text style={[texto.subtitulo, estilos.centrado]}>{titulo}</Text>
       {/* Explicación. */}
@@ -207,16 +205,6 @@ const useEstilos = crearEstilos((c) => ({
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.xs, marginHorizontal: -espacio.xs, borderRadius: radio.m },
   // Al pulsar: un resaltado de cristal detrás de la fila.
   pulsada: { backgroundColor: c.cristal },
-  // Gema redondeada del icono en 3D: reflejo de cristal arriba a la izquierda, borde de abajo teñido y sombra corta.
-  circulo: {
-    width: 42, // Ancho.
-    height: 42, // Alto.
-    borderRadius: radio.m + 2, // Esquinas redondeadas.
-    borderWidth: 1, // Canto (su color va con el de la categoría).
-    alignItems: 'center', // Icono centrado.
-    justifyContent: 'center', // Icono centrado.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de cristal.
-  },
   // Columna de textos que ocupa el espacio central.
   textos: { flex: 1, gap: 2 },
   // Título de la fila en seminegrita.
@@ -240,19 +228,7 @@ const useEstilos = crearEstilos((c) => ({
   // Bloque vacío centrado con relleno.
   vacio: { alignItems: 'center', gap: espacio.s, paddingVertical: espacio.xl, paddingHorizontal: espacio.l },
   // Burbuja de cristal detrás del icono del estado vacío.
-  circuloVacio: {
-    width: 72, // Ancho.
-    height: 72, // Alto.
-    borderRadius: radio.total, // Redondo.
-    backgroundColor: c.primarioSuave, // Color principal suave.
-    borderWidth: 1, // Canto...
-    borderColor: c.cristalBorde, // ...luminoso.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica.
-    boxShadow: `${sombraLente(c, c.primario)}, 0 14px 26px -12px ${c.primario}`, // Volumen de esfera y sombra de color.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-    marginBottom: espacio.xs, // Separación con el título.
-  },
+  circuloVacio: { marginBottom: espacio.xs }, // Separación con el título.
   // Columna de botones del estado vacío.
   botonesVacio: { alignSelf: 'stretch', gap: espacio.s, marginTop: espacio.s },
   // Texto centrado.
@@ -271,8 +247,8 @@ const useEstilos = crearEstilos((c) => ({
     boxShadow: `${sombraGel(c.primario)}, 0 4px 10px -4px ${c.cristalSombra}`, // Brillo, canto 3D y sombras.
     alignItems: 'center', // Icono centrado horizontalmente.
     justifyContent: 'center', // Y verticalmente.
-    // En la web, el hundimiento es una transición suave.
-    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '160ms', cursor: 'pointer' } as ViewStyle) : null),
+    // Se hunde al pulsar y vuelve con un rebote de gelatina (en la web).
+    ...transicionGelatina(),
   },
   // Botón flotante pulsado: se hunde (pierde el canto y baja un poco).
   flotantePulsado: { transform: [{ scale: 0.94 }, { translateY: 2 }], boxShadow: sombraGel(c.primario, true) },
