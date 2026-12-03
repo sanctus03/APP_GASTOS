@@ -19,12 +19,15 @@ import { olvidarLlave } from '@/features/seguridad/boveda';
 // Estado del bloqueo.
 import { useSeguridad } from '@/features/seguridad/seguridad';
 // Funciones a probar.
-import { borrarTickets, esIdTicket, esJpeg, guardarTickets, idsDeMovimientos, idsTicketsGuardados, leerTicket, PREFIJO_TICKET } from './almacenTickets';
+import { borrarTickets, dimensionesJpeg, esFotoValida, esIdTicket, esJpeg, guardarTickets, idsDeMovimientos, idsTicketsGuardados, leerTicket, PREFIJO_TICKET } from './almacenTickets';
 // Fotos que dejan de usarse.
 import { limpiarTicketsHuerfanos, ticketsQuitados } from './sincronizar';
 
-// Una "foto" JPEG de prueba: cabecera JPEG y unos bytes reconocibles.
-const FOTO = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...new TextEncoder().encode('TICKET-MERCADONA-12,50')]);
+// JPEG de prueba.
+import { jpegDePrueba } from './jpegDePrueba';
+
+// Una "foto" JPEG de prueba: cabecera JPEG de 800 × 600 y un texto reconocible.
+const FOTO = jpegDePrueba(800, 600, 'TICKET-MERCADONA-12,50');
 
 // Antes de cada prueba: todo vacío y la app sin abrir.
 beforeEach(async () => {
@@ -103,6 +106,21 @@ describe('fotos cifradas', () => {
     expect(esJpeg(FOTO)).toBe(true); // JPEG.
     expect(esIdTicket('0b6c2f9e-1a2b-4c3d-8e9f-001122334455')).toBe(true); // Id como los de crearId.
     expect(esIdTicket('__proto__')).toBe(false); // Id peligroso.
+  });
+
+  // Fotos trucadas: muchos píxeles en pocos bytes (pentest 1.7).
+  test('rechaza fotos demasiado grandes en píxeles', async () => {
+    // Abrimos la app.
+    await useSeguridad.getState().iniciar();
+    // Lee el ancho y el alto de la cabecera.
+    expect(dimensionesJpeg(FOTO)).toEqual({ ancho: 800, alto: 600 });
+    // Una "bomba" de 16000 × 16000 px (1 GB al dibujarla) no es válida...
+    const bomba = jpegDePrueba(16000, 16000);
+    expect(esFotoValida(bomba)).toBe(false);
+    // ...ni se guarda.
+    await expect(guardarTickets([{ id: 'bomba', bytes: bomba }])).rejects.toThrow();
+    // Un JPEG sin cabecera de tamaño tampoco.
+    expect(esFotoValida(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]))).toBe(false);
   });
 
   // Borrar.

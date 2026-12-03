@@ -16,6 +16,9 @@
 // conectarse a Dropbox para probar).
 // =============================================================================
 
+// Tamaño máximo de una copia (no se baja nada más grande: no llenar la memoria).
+import { TAMANO_MAXIMO_COPIA } from '@/features/copia-seguridad/copia';
+
 // Página de Dropbox donde inicias sesión y das permiso a la app.
 export const DIRECCION_AUTORIZAR = 'https://www.dropbox.com/oauth2/authorize';
 // Dirección donde se canjea el código de vuelta por el acceso (y donde se renueva).
@@ -34,6 +37,7 @@ export interface Respuesta {
   ok: boolean; // true si la petición salió bien (códigos 200 a 299).
   status: number; // Código de la respuesta (200, 401, 409...).
   text(): Promise<string>; // Cuerpo de la respuesta como texto.
+  headers?: { get(nombre: string): string | null }; // Cabeceras (para saber el tamaño antes de leerla).
 }
 
 // Opciones de una petición a internet.
@@ -138,6 +142,21 @@ async function leerJson(respuesta: Respuesta): Promise<Record<string, unknown> |
     // No era JSON.
     return null;
   }
+}
+
+// Lee el cuerpo de una bajada sin pasar del tamaño máximo de una copia (pentest 1.7):
+// un archivo enorme en la carpeta de la app no puede dejar la app sin memoria.
+async function leerSinPasarse(respuesta: Respuesta): Promise<string> {
+  // Tamaño que anuncia Dropbox (0 si no lo dice).
+  const anunciado = Number(respuesta.headers?.get('content-length') ?? 0);
+  // Si ya anuncia más de la cuenta, ni lo leemos.
+  if (anunciado > TAMANO_MAXIMO_COPIA) throw new ErrorDropbox('otro', `bajar: archivo demasiado grande (${anunciado})`);
+  // Leemos el texto.
+  const texto = await respuesta.text();
+  // Si al final es más grande de la cuenta, lo descartamos.
+  if (texto.length > TAMANO_MAXIMO_COPIA) throw new ErrorDropbox('otro', 'bajar: archivo demasiado grande');
+  // Texto de la copia.
+  return texto;
 }
 
 // Hace una petición y convierte los fallos de conexión en un ErrorDropbox de tipo 'red'.
@@ -312,8 +331,8 @@ export class ClienteDropbox {
   async bajar(ruta: string): Promise<string | null> {
     // Llamada de bajada.
     const respuesta = await this.llamar(`${CONTENIDO}/files/download`, { 'Dropbox-API-Arg': cabeceraArgumento({ path: ruta }) });
-    // Si salió bien, devolvemos el texto.
-    if (respuesta.ok) return respuesta.text();
+    // Si salió bien, devolvemos el texto (si no es enorme).
+    if (respuesta.ok) return leerSinPasarse(respuesta);
     // Error 409 = problema con la ruta; lo leemos para ver si es "no existe".
     const error = await this.fallo(respuesta, 'bajar');
     // Si el archivo no existe, devolvemos null.

@@ -19,6 +19,9 @@ import { t } from '@/compartido/idioma/traducir';
 import { esJpeg } from './almacenTickets';
 
 // Tamaño máximo del archivo elegido (30 MB): una foto normal del móvil ocupa mucho menos.
+// Píxeles máximos de la foto original (100 megapíxeles: más que cualquier cámara de móvil en su modo normal).
+// Una imagen enorme en píxeles puede pesar poco y ocupar gigas al dibujarla (pentest 1.7).
+const PIXELES_MAXIMOS_ORIGINAL = 100_000_000;
 const TAMANO_MAXIMO_ORIGINAL = 30_000_000;
 // Intentos de reducción: lado largo máximo y calidad JPEG.
 const INTENTOS = [
@@ -116,6 +119,8 @@ export async function reducirFoto(archivo: File): Promise<Uint8Array> {
   if (archivo.size > TAMANO_MAXIMO_ORIGINAL) throw new Error(t('La foto es demasiado grande.'));
   // Cargamos la imagen.
   const imagen = await cargarImagen(archivo);
+  // Si tiene demasiados píxeles, no la dibujamos (podría colgar el móvil).
+  if (imagen.naturalWidth * imagen.naturalHeight > PIXELES_MAXIMOS_ORIGINAL) throw new Error(t('La foto es demasiado grande.'));
   // Último resultado.
   let bytes = new Uint8Array();
   // Probamos cada intento hasta que pese poco.

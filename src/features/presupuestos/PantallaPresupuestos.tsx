@@ -122,7 +122,7 @@ export default function PantallaPresupuestos() {
       {/* Lista de este mes, o el mensaje de bienvenida. */}
       {seguimiento.length === 0 ? (
         <Tarjeta>
-          <EstadoVacio icono="speedometer-outline" titulo={t('Aún no tienes presupuestos')} mensaje={t('Por ejemplo: 60 € al mes en restaurantes o 100 € en el súper.')}>
+          <EstadoVacio icono="speedometer-outline" titulo={t('Aún no tienes presupuestos')} mensaje={t('Por ejemplo: un límite al mes para restaurantes, para el súper o para el ocio.')}>
             <Boton titulo={t('Añadir límite')} icono="add" onPress={abrirNuevo} />
           </EstadoVacio>
         </Tarjeta>

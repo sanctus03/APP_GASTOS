@@ -263,6 +263,18 @@ describe('ClienteDropbox', () => {
     expect(await cliente.bajar('/b.json')).toBeNull();
   });
 
+  // Un archivo enorme en la carpeta no se baja (pentest 1.7).
+  it('no baja un archivo más grande que una copia', async () => {
+    // Respuesta que anuncia 90 millones de bytes.
+    const enorme: Respuesta = { ...respuesta(200, 'x'), headers: { get: (n) => (n.toLowerCase() === 'content-length' ? '90000000' : null) } };
+    // Dropbox falso: renovación y la bajada enorme.
+    const { pedir } = dropboxFalso([TOKEN_RENOVADO, enorme]);
+    // Cliente.
+    const cliente = new ClienteDropbox('clave', 'renovacion', pedir, () => 0);
+    // Error sin leer el contenido.
+    await expect(cliente.bajar('/a.json')).rejects.toMatchObject({ tipo: 'otro' });
+  });
+
   // Listar recorre todas las páginas y se queda solo con archivos.
   it('lista los archivos de todas las páginas', async () => {
     // Dropbox falso: renovación y dos páginas.

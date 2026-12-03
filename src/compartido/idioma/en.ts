@@ -926,7 +926,7 @@ export const en: Record<string, string> = {
   'Ponle un nombre, por ejemplo «Viaje a Japón»': 'Give it a name, for example “Trip to Japan”',
   'Ponte una meta': 'Set yourself a goal',
   'Ponte una meta (un viaje, un colchón…) y la app te dice cuánto apartar cada mes.': 'Set a goal (a trip, an emergency fund…) and the app tells you how much to set aside each month.',
-  'Por ejemplo: 60 € al mes en restaurantes o 100 € en el súper.': 'For example: €60 a month on restaurants or €100 on groceries.',
+  'Por ejemplo: un límite al mes para restaurantes, para el súper o para el ocio.': 'For example: a monthly limit for restaurants, groceries or leisure.',
   'Por ejemplo: Viaje a Japón': 'For example: Trip to Japan',
   'Preparando la foto…': 'Preparing the photo…',
   'Presupuesto': 'Budget',

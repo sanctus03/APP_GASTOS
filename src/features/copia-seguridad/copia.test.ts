@@ -8,6 +8,8 @@ import { seccionesBasicas } from '@/features/reparto/tipos';
 import { aBase64 } from '@/features/seguridad/cifrado';
 // Funciones a probar.
 import { copiaCifrada, crearTextoCopia, crearTextoCopiaCifrada, ErrorContrasenaCopia, leerCopia, leerCopiaSinCifrar, nombreArchivoCopia } from './copia';
+// JPEG de prueba (con cabecera de tamaño).
+import { jpegDePrueba } from '@/features/tickets/jpegDePrueba';
 
 // Datos de prueba: una cuenta, un movimiento y un sueldo, en dólares y con un reparto propio.
 const DATOS: DatosGuardados = {
@@ -44,7 +46,7 @@ describe('crearTextoCopia y leerCopia', () => {
 // Novedades de la 1.7 (formato 4): objetivos, presupuestos, Inicio, modo privado y fotos de los tickets.
 describe('copias de la 1.7', () => {
   // Una foto JPEG mínima (empieza por FF D8 FF) en Base64.
-  const JPEG = aBase64(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]));
+  const JPEG = aBase64(jpegDePrueba());
   // Datos con todo lo nuevo.
   const NUEVOS: DatosGuardados = {
     ...DATOS, // Datos de prueba.
@@ -86,8 +88,19 @@ describe('copias de la 1.7', () => {
     const leida = leerCopiaSinCifrar(JSON.stringify(copia));
     // Solo queda la foto buena.
     expect(leida.adjuntos).toEqual([{ id: 'foto-1', jpeg: JPEG }]);
-    // Y el movimiento conserva solo los ids válidos, sin repetir.
-    expect(leida.datos.movimientos[0].tickets).toEqual(['foto-1', 'foto-2']);
+    // Y el movimiento conserva solo las fotos que llegan (foto-2 no era válida: se quita), sin repetir.
+    expect(leida.datos.movimientos[0].tickets).toEqual(['foto-1']);
+  });
+  // Una foto "bomba" (muchos píxeles en pocos bytes) no se recupera (pentest 1.7).
+  it('descarta las fotos con demasiados píxeles y las quita de su movimiento', () => {
+    // Copia con la foto buena y una de 16000 × 16000 px.
+    const copia = JSON.parse(crearTextoCopia(NUEVOS, new Date(), [{ id: 'foto-1', jpeg: aBase64(jpegDePrueba(16000, 16000)) }]));
+    // Leemos la copia.
+    const leida = leerCopiaSinCifrar(JSON.stringify(copia));
+    // No llega ninguna foto...
+    expect(leida.adjuntos).toEqual([]);
+    // ...y el movimiento ya no apunta a ella.
+    expect(leida.datos.movimientos[0].tickets).toBeUndefined();
   });
   // Objetivos y presupuestos dañados se descartan o se corrigen.
   it('limpia objetivos, presupuestos y el diseño de Inicio', () => {

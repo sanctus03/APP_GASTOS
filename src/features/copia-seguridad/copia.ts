@@ -35,7 +35,7 @@ import { ICONOS_OBJETIVO, LARGO_NOMBRE_OBJETIVO, META_MAXIMA, type Objetivo } fr
 // Tipo de los presupuestos por categoría.
 import type { Presupuesto } from '@/features/presupuestos/tipos';
 // Fotos de los tickets: tipo, comprobaciones y límites.
-import { esIdTicket, esJpeg, MAXIMO_TICKETS, TAMANO_MAXIMO_TICKET, type AdjuntoCopia } from '@/features/tickets/almacenTickets';
+import { esFotoValida, esIdTicket, MAXIMO_TICKETS, TAMANO_MAXIMO_TICKET, type AdjuntoCopia } from '@/features/tickets/almacenTickets';
 // Conversión de Base64 a bytes (para comprobar las fotos).
 import { deBase64 } from '@/features/seguridad/cifrado';
 // Lectura del reparto (en el formato antiguo o en el actual).
@@ -59,7 +59,7 @@ export const VERSION_COPIA = 4;
 const CONTEXTO_COPIA = 'auric-copia-v1';
 // Tamaño máximo de un archivo de copia (80 millones de caracteres, unas 300 fotos de tickets):
 // evita que un archivo enorme o malicioso deje la app colgada.
-const TAMANO_MAXIMO = 80_000_000;
+export const TAMANO_MAXIMO_COPIA = 80_000_000;
 // Como mucho 2.000 fotos de tickets en una copia.
 const MAXIMO_ADJUNTOS = 2000;
 // Mensaje cuando el archivo no es una copia de la app (en el idioma elegido).
@@ -339,12 +339,12 @@ function leerAdjuntos(valor: unknown, usados: Set<string>): AdjuntoCopia[] {
     if (lista.some((otro) => otro.id === a.id)) continue;
     // El Base64 de una foto válida no pasa de 4/3 del tamaño máximo (y solo lleva caracteres de Base64).
     if (a.jpeg.length > Math.ceil(TAMANO_MAXIMO_TICKET / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(a.jpeg)) continue;
-    // Comprobamos que de verdad es un JPEG.
+    // Comprobamos que de verdad es una foto JPEG de tamaño razonable (también en píxeles: pentest 1.7).
     try {
       // Bytes de la imagen.
       const bytes = deBase64(a.jpeg);
-      // Si no empieza como un JPEG, fuera.
-      if (!esJpeg(bytes)) continue;
+      // Si no es una foto válida, fuera.
+      if (!esFotoValida(bytes)) continue;
     } catch {
       // Base64 dañado: fuera.
       continue;
@@ -354,6 +354,19 @@ function leerAdjuntos(valor: unknown, usados: Set<string>): AdjuntoCopia[] {
   }
   // Devolvemos las fotos.
   return lista;
+}
+
+// Quita de un movimiento los ids de fotos que la copia no trae (o que no eran válidas): así no se queda
+// apuntando a una foto que no existe.
+function quitarFotosSinArchivo(movimiento: Movimiento, conFoto: Set<string>): Movimiento {
+  // Sin fotos, tal cual.
+  if (!movimiento.tickets) return movimiento;
+  // Solo las que llegan.
+  const tickets = movimiento.tickets.filter((id) => conFoto.has(id));
+  // Separamos el campo para quitarlo si se queda vacío.
+  const { tickets: _antes, ...resto } = movimiento;
+  // Con las fotos que quedan (o sin el campo si no queda ninguna).
+  return tickets.length > 0 ? { ...resto, tickets } : resto;
 }
 
 // Lee las categorías propias de una copia: solo las que tienen todos sus datos (las copias antiguas no traen ninguna).
@@ -385,7 +398,7 @@ function leerCategoriasPropias(valor: unknown): DatosGuardados['categoriasPropia
 // Interpreta el texto de un archivo como JSON de una copia de esta app (o lanza un error).
 function interpretar(texto: string): Record<string, unknown> {
   // Un archivo demasiado grande no puede ser una copia normal.
-  if (texto.length > TAMANO_MAXIMO) throw new Error(noEsCopia());
+  if (texto.length > TAMANO_MAXIMO_COPIA) throw new Error(noEsCopia());
   // Contenido del archivo una vez interpretado.
   let contenido: unknown;
   // Intentamos interpretar el texto como JSON.
@@ -494,12 +507,16 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
     : [];
   // Ids de las fotos que usan los movimientos de la copia (solo esas fotos se recuperan).
   const usados = new Set((movimientos as Movimiento[]).flatMap((m) => m.tickets ?? []));
+  // Fotos válidas que trae la copia.
+  const adjuntos = leerAdjuntos(contenido.adjuntos, usados);
+  // Ids de las fotos que de verdad llegan (las que no llegan o no son válidas se quitan de su movimiento).
+  const conFoto = new Set(adjuntos.map((a) => a.id));
 
   // Devolvemos los datos ya comprobados.
   return {
     datos: {
       cuentas: datos.cuentas.map(limpiarCuenta), // Cuentas limpias.
-      movimientos: movimientos as Movimiento[], // Movimientos limpios.
+      movimientos: (movimientos as Movimiento[]).map((m) => quitarFotosSinArchivo(m, conFoto)), // Movimientos limpios (solo con las fotos que llegan).
       recurrentes: recurrentes as Recurrente[], // Ingresos y gastos fijos limpios.
       reparto: leerRepartoOInicial(datos.reparto), // Reparto (formato antiguo o actual; si no es válido, el de por defecto).
       baseReparto: datos.baseReparto === 'tras-fijos' ? 'tras-fijos' : 'ingresos', // Base del reparto.
@@ -513,7 +530,7 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
       inicio: leerDiseno(datos.inicio), // Diseño de Inicio (si no venía, el de siempre).
       privadoAlAbrir: datos.privadoAlAbrir === true, // Modo privado al abrir.
     },
-    adjuntos: leerAdjuntos(contenido.adjuntos, usados), // Fotos de los tickets.
+    adjuntos, // Fotos de los tickets.
     fecha: typeof contenido.fecha === 'string' ? contenido.fecha : '', // Fecha de la copia.
   };
 }

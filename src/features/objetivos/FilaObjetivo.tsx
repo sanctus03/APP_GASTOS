@@ -13,8 +13,8 @@ import { Text, View } from 'react-native';
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
 import { GemaIcono } from '@/compartido/componentes/GemaIcono';
-// Fechas legibles.
-import { fechaLegible } from '@/compartido/fechas';
+// Fecha corta (1 jun 2027).
+import { fechaCorta } from '@/compartido/fechas';
 // Porcentajes.
 import { formatearPorcentaje } from '@/compartido/formato';
 // Traducción de los textos.
@@ -75,7 +75,7 @@ export function FilaObjetivo({ progreso, nombreCuenta, corta }: Props) {
           {/* Fecha límite y cuenta (solo en la versión larga). */}
           {!corta && (objetivo.fecha || nombreCuenta) ? (
             <Text style={texto.secundario} numberOfLines={1}>
-              {[objetivo.fecha ? t('Para el {0}', fechaLegible(objetivo.fecha)) : null, nombreCuenta ? t('En «{0}»', nombreCuenta) : null].filter(Boolean).join(' · ')}
+              {[objetivo.fecha ? t('Para el {0}', fechaCorta(objetivo.fecha)) : null, nombreCuenta ? t('En «{0}»', nombreCuenta) : null].filter(Boolean).join(' · ')}
             </Text>
           ) : null}
         </View>

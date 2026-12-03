@@ -36,6 +36,10 @@ export const PREFIJO_TICKET = 'ticket:';
 export const MAXIMO_TICKETS = 3;
 // Tamaño máximo de una foto ya reducida (1,5 MB): lo que pase de ahí no es una foto nuestra.
 export const TAMANO_MAXIMO_TICKET = 1_500_000;
+// Lado máximo de una foto guardada, en píxeles. Las fotos de la app miden como mucho 1600 px; una
+// foto "trucada" de 16000 × 16000 px puede pesar solo 1 MB pero ocupar 1 GB al dibujarse y tumbar
+// la app (pentest 1.7): por eso también se mira el tamaño en píxeles, no solo en bytes.
+export const LADO_MAXIMO_TICKET = 2048;
 
 // Las fotos solo se pueden adjuntar en la web app (ahí están el cifrado y la base de datos).
 // En la app nativa los datos aún no están cifrados, así que no se guardan fotos.
@@ -57,6 +61,55 @@ export function esIdTicket(valor: unknown): valor is string {
 export function esJpeg(bytes: Uint8Array): boolean {
   // Las tres primeras "cifras mágicas" de todos los JPEG.
   return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+}
+
+// Ancho y alto de una imagen JPEG leídos de su cabecera (sin dibujarla), o null si no se encuentran.
+// Recorre los "marcadores" del JPEG hasta el de inicio de imagen (SOF), que guarda el alto y el ancho.
+export function dimensionesJpeg(bytes: Uint8Array): { ancho: number; alto: number } | null {
+  // Si no es un JPEG, nada.
+  if (!esJpeg(bytes)) return null;
+  // Empezamos detrás de la marca de inicio (FF D8).
+  let posicion = 2;
+  // Recorremos los marcadores.
+  while (posicion + 9 < bytes.length) {
+    // Cada marcador empieza por FF; si no, el archivo está mal formado.
+    if (bytes[posicion] !== 0xff) return null;
+    // Tipo de marcador.
+    const tipo = bytes[posicion + 1];
+    // Relleno (FF FF...): saltamos un byte.
+    if (tipo === 0xff) {
+      posicion += 1;
+      continue;
+    }
+    // Marcadores sin longitud (inicio de bloque, reinicio): saltamos 2 bytes.
+    if (tipo === 0xd8 || (tipo >= 0xd0 && tipo <= 0xd7) || tipo === 0x01) {
+      posicion += 2;
+      continue;
+    }
+    // Fin de la imagen o inicio de los datos sin haber visto el SOF: no hay dimensiones.
+    if (tipo === 0xd9 || tipo === 0xda) return null;
+    // Longitud del segmento (incluye los 2 bytes de la propia longitud).
+    const largo = (bytes[posicion + 2] << 8) | bytes[posicion + 3];
+    // SOF0 a SOF15, salvo DHT (C4), JPG (C8) y DAC (CC): ahí están el alto y el ancho.
+    if (tipo >= 0xc0 && tipo <= 0xcf && tipo !== 0xc4 && tipo !== 0xc8 && tipo !== 0xcc) {
+      // Alto (2 bytes) y ancho (2 bytes), tras la precisión.
+      return { alto: (bytes[posicion + 5] << 8) | bytes[posicion + 6], ancho: (bytes[posicion + 7] << 8) | bytes[posicion + 8] };
+    }
+    // Siguiente marcador.
+    posicion += 2 + largo;
+  }
+  // No se ha encontrado.
+  return null;
+}
+
+// ¿Es una foto que la app acepta? JPEG, de tamaño razonable en bytes y en píxeles.
+export function esFotoValida(bytes: Uint8Array): boolean {
+  // Tamaño en bytes.
+  if (bytes.length > TAMANO_MAXIMO_TICKET) return false;
+  // Tamaño en píxeles (leído de la cabecera).
+  const dimensiones = dimensionesJpeg(bytes);
+  // Debe tenerlo y no pasar del lado máximo.
+  return dimensiones !== null && dimensiones.ancho > 0 && dimensiones.alto > 0 && dimensiones.ancho <= LADO_MAXIMO_TICKET && dimensiones.alto <= LADO_MAXIMO_TICKET;
 }
 
 // Clave de una foto en la base de datos.
@@ -96,7 +149,7 @@ export function guardarTickets(fotos: { id: string; bytes: Uint8Array }[]): Prom
     // Ciframos cada foto.
     for (const foto of fotos) {
       // Comprobamos que es un id válido y una foto JPEG de tamaño razonable.
-      if (!esIdTicket(foto.id) || !esJpeg(foto.bytes) || foto.bytes.length > TAMANO_MAXIMO_TICKET) throw new Error(t('La foto no es válida.'));
+      if (!esIdTicket(foto.id) || !esFotoValida(foto.bytes)) throw new Error(t('La foto no es válida.'));
       // La ciframos.
       entradas[clave(foto.id)] = await cifrarBytes(llave, foto.bytes, CONTEXTO_TICKET);
     }
