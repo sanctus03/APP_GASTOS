@@ -44,6 +44,7 @@ Seis funciones nuevas para planificar mejor y enseñar la app sin enseñar tu di
 ### Inicio a tu gusto
 
 - Elige **qué bloques ves en Inicio y en qué orden** (dinero total, accesos rápidos, tu mes, cuentas, objetivos y la nota de los saldos). Se abre en *Ajustes*, al final de Inicio o **manteniendo pulsada la pestaña Inicio**. Se guarda en el dispositivo.
+- Los bloques se ordenan **arrastrando sus tres rayas (≡)**: el bloque sigue al dedo y los demás se apartan para dejarle hueco (ajuste publicado después de la 1.7, sustituye a las flechas de subir y bajar).
 - El bloque del asistente siempre se ve: es su único acceso.
 
 ### Fotos de tickets
