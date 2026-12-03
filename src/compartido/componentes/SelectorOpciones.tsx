@@ -57,7 +57,11 @@ export function SelectorOpciones<T,>({ etiqueta, opciones, valor, onCambiar }: P
               onPress={() => onCambiar(opcion.valor)} // Al pulsar, avisamos del nuevo valor.
               accessibilityRole="button" // Es un botón para los lectores de pantalla.
               accessibilityState={{ selected: elegida }} // Indica si está elegida.
-              style={[estilos.pildora, elegida && { borderColor: color, backgroundColor: color + '1A' }]} // Estilo.
+              style={({ pressed }) => [
+                estilos.pildora, // Píldora de cristal.
+                elegida && [estilos.pildoraElegida, { borderColor: color + '80', backgroundColor: color + '1F' }], // Lente tintada si está elegida.
+                pressed && estilos.pulsada, // Se hunde al pulsar.
+              ]}
             >
               {/* Icono opcional. */}
               {opcion.icono ? <Icono nombre={opcion.icono} tamano={16} color={opcion.color ?? colores.textoSecundario} /> : null}
@@ -87,10 +91,14 @@ const useEstilos = crearEstilos((c) => ({
     paddingVertical: espacio.s, // Relleno vertical.
     paddingHorizontal: espacio.m, // Relleno horizontal.
     borderRadius: radio.total, // Forma de píldora.
-    borderWidth: 1.5, // Borde.
+    borderWidth: 1, // Borde.
     borderColor: c.borde, // Gris claro.
-    backgroundColor: c.tarjetaSuave, // Fondo suave.
+    backgroundColor: c.tarjetaSuave, // Hueco de cristal.
   },
+  // Píldora elegida: reflejo arriba y una sombra pequeña (parece una lente que sobresale).
+  pildoraElegida: { boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}, 0 4px 12px -6px ${c.cristalSombra}` },
+  // Al pulsar se hunde.
+  pulsada: { transform: [{ scale: 0.96 }] },
   // Texto normal.
   texto: { fontSize: tipografia.pequeno, color: c.texto },
   // Texto en negrita para la opción elegida.

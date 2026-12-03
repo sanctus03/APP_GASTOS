@@ -12,7 +12,9 @@
 //      barra de estado del móvil).
 //   4. Define una "pila" (Stack) de pantallas: las pestañas son la base y los
 //      formularios se abren encima como ventanas (modales).
-//   5. En la web, pinta el fondo de la página con el color del modo elegido.
+//   5. En la web, pinta el fondo de la página con el color del modo elegido y
+//      el "aura" (manchas de luz que se ven a través del cristal). Se pinta
+//      una sola vez en la página: es la forma más barata de tener el aura.
 //   6. En la web, mide las "zonas seguras" de la pantalla (la barra de inicio y
 //      las esquinas redondeadas del iPhone) para que la barra de pestañas y las
 //      cabeceras no queden cortadas al usarla como app desde la pantalla de inicio.
@@ -33,8 +35,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Fecha de hoy.
 import { hoyTexto } from '@/compartido/fechas';
-// Tema (modo claro u oscuro).
-import { useTema } from '@/compartido/tema';
+// Tema (modo claro u oscuro) y el aura del fondo.
+import { fondoAura, useTema } from '@/compartido/tema';
 // Almacén de datos y hook que avisa cuando los datos guardados ya se han cargado.
 import { useAlmacen, useDatosCargados } from '@/datos/almacen';
 // Cortina de privacidad y pantalla de error de los datos.
@@ -69,6 +71,9 @@ export default function LayoutRaiz() {
   // Bloqueo automático al salir; true = hay que tapar la app (está en segundo plano).
   const cortina = useBloqueoAutomatico();
 
+  // Fondo de las pantallas: en la web, transparente (se ve el aura de la página); en el móvil, el color del modo
+  // (cada pantalla dibuja allí su aura).
+  const fondoPantallas = Platform.OS === 'web' ? 'transparent' : colores.fondo;
   // Tema de la navegación con nuestros colores (fondos de pantalla, cabeceras y bordes).
   const temaNavegacion = useMemo(() => {
     // Partimos del tema oscuro o claro de la navegación.
@@ -79,13 +84,13 @@ export default function LayoutRaiz() {
       colors: {
         ...base.colors, // Colores que no cambiamos.
         primary: colores.primario, // Color principal.
-        background: colores.fondo, // Fondo de las pantallas.
-        card: colores.fondo, // Fondo de cabeceras y barra de pestañas.
+        background: fondoPantallas, // Fondo de las pantallas.
+        card: fondoPantallas, // Fondo de cabeceras.
         text: colores.texto, // Textos.
         border: colores.borde, // Bordes.
       },
     };
-  }, [colores, oscuro]);
+  }, [colores, oscuro, fondoPantallas]);
 
   // Cuando haya algo que enseñar (los datos, la pantalla de bloqueo o un error), ocultamos la pantalla de carga.
   useEffect(() => {
@@ -99,6 +104,8 @@ export default function LayoutRaiz() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     // Color de fondo de la página.
     document.body.style.backgroundColor = colores.fondo;
+    // Aura: manchas de luz de colores que se transparentan a través del cristal (ninguna con "sólida").
+    document.body.style.backgroundImage = fondoAura(colores);
     // Indicamos al navegador si la página es clara u oscura (barras de desplazamiento, formularios...).
     document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
   }, [colores, oscuro]);
@@ -137,11 +144,11 @@ export default function LayoutRaiz() {
       {/* Pila de pantallas con estilos comunes para las cabeceras. */}
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colores.fondo }, // Cabecera del mismo color que el fondo.
+          headerStyle: { backgroundColor: fondoPantallas }, // Cabecera transparente (web) o del color del fondo (móvil).
           headerShadowVisible: false, // Sin línea de sombra bajo la cabecera.
           headerTintColor: colores.primario, // Color del botón "atrás".
-          headerTitleStyle: { color: colores.texto, fontWeight: '700' }, // Título en negrita.
-          contentStyle: { backgroundColor: colores.fondo }, // Fondo de las pantallas.
+          headerTitleStyle: { color: colores.texto, fontWeight: '800' }, // Título en negrita.
+          contentStyle: { backgroundColor: fondoPantallas }, // Fondo de las pantallas.
         }}
       >
         {/* Las pestañas: sin cabecera propia (cada pestaña tiene la suya). */}

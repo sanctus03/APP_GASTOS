@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // Lista de idiomas de la app y cómo se elige el idioma la primera vez (el del
 // móvil, si es uno de los disponibles; si no, español). El idioma se cambia en
-// Ajustes → Accesibilidad.
+// Ajustes → Apariencia.
 // =============================================================================
 
 // Platform dice si estamos en la web (donde se puede preguntar el idioma al navegador).

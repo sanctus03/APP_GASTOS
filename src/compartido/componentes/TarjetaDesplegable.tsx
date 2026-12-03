@@ -10,14 +10,14 @@
 // Hooks y tipos de React.
 import { useState, type ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, tipografia, useTema } from '../tema';
 // Icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 // Tarjeta base.
-import { Tarjeta } from './Tarjeta';
+import { GemaIcono, Tarjeta } from './Tarjeta';
 
 // Propiedades de la tarjeta desplegable.
 interface Props {
@@ -48,9 +48,7 @@ export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = 
         style={({ pressed }) => [estilos.cabecera, pressed && estilos.pulsada]} // Estilo.
       >
         {/* Icono en un círculo. */}
-        <View style={estilos.circulo}>
-          <Icono nombre={icono} tamano={16} color={colores.primario} />
-        </View>
+        <GemaIcono icono={icono} />
         {/* Título y resumen. */}
         <View style={estilos.flexible}>
           {/* Título. */}
@@ -63,7 +61,9 @@ export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = 
           ) : null}
         </View>
         {/* Flecha. */}
-        <Icono nombre={abierta ? 'chevron-up' : 'chevron-down'} tamano={20} color={colores.textoSecundario} />
+        <View style={[estilos.flecha, abierta && estilos.flechaAbierta]}>
+          <Icono nombre="chevron-down" tamano={20} color={colores.textoSecundario} />
+        </View>
       </Pressable>
       {/* Contenido (solo si está abierta). */}
       {abierta ? children : null}
@@ -78,7 +78,10 @@ const useEstilos = crearEstilos((c) => ({
   // Cabecera mientras se pulsa.
   pulsada: { opacity: 0.7 },
   // Círculo del icono.
-  circulo: { width: 28, height: 28, borderRadius: radio.total, backgroundColor: c.primarioSuave, alignItems: 'center', justifyContent: 'center' },
+  // Flecha que gira media vuelta al abrir (en la web, con una transición suave).
+  flecha: Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '260ms' } as ViewStyle) : {},
+  // Flecha girada (apunta hacia arriba).
+  flechaAbierta: { transform: [{ rotate: '180deg' }] },
   // Textos que ocupan el espacio sobrante.
   flexible: { flex: 1, gap: 2 },
   // Título.

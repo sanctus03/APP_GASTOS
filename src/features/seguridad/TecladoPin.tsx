@@ -15,7 +15,7 @@ import { Animated, Pressable, Text, View } from 'react-native';
 // Icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, sombraCristal, useTema } from '@/compartido/tema';
 // Longitud del PIN.
 import { LONGITUD_PIN } from './cifrado';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -152,10 +152,20 @@ const useEstilos = crearEstilos((c) => ({
   teclado: { gap: espacio.m },
   // Fila de tres teclas.
   fila: { flexDirection: 'row', gap: espacio.xl },
-  // Tecla redonda.
-  tecla: { width: TECLA, height: TECLA, borderRadius: TECLA / 2, backgroundColor: c.tarjetaSuave, alignItems: 'center', justifyContent: 'center' },
-  // Tecla mientras se pulsa (más oscura).
-  teclaPulsada: { backgroundColor: c.borde },
+  // Tecla redonda de cristal (como el teclado de desbloqueo del iPhone).
+  tecla: {
+    width: TECLA, // Ancho.
+    height: TECLA, // Alto.
+    borderRadius: TECLA / 2, // Redonda.
+    backgroundColor: c.cristal, // Cristal translúcido.
+    borderWidth: 1, // Canto...
+    borderColor: c.cristalBorde, // ...luminoso.
+    boxShadow: `${sombraCristal(c, 1)}, inset 0 1px 0 0 ${c.cristalBrillo}`, // Sombra y reflejo arriba.
+    alignItems: 'center', // Cifra centrada.
+    justifyContent: 'center', // Cifra centrada.
+  },
+  // Tecla mientras se pulsa: se ilumina y se hunde un poco.
+  teclaPulsada: { backgroundColor: c.primarioSuave, transform: [{ scale: 0.94 }] },
   // Tecla apagada (durante la espera).
   apagada: { opacity: 0.4 },
   // Número de la tecla.

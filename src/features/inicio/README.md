@@ -4,18 +4,18 @@ Es la primera pantalla de la app. Muestra **todo tu dinero de un vistazo**: el t
 
 ## Qué se ve
 
-Arriba del todo, en la cabecera, el **logo** de la app centrado (`LogoCabecera.tsx`).
+Arriba del todo, en la cabecera de cristal, el **logo** de la app centrado (`LogoCabecera.tsx`). Desde la versión 1.6.5 el orden es, de arriba abajo:
 
-1. **Bloque con el dinero total** (fondo degradado del color de la marca, en modo claro y oscuro): la suma de todas las cuentas, en cuántas está repartido, los **intereses ganados este mes** por las cuentas remuneradas y unos recuadros con el dinero por tipo de cuenta (corriente, ahorro, inversión...). Si alguna cuenta está en negativo (por ejemplo, una tarjeta de crédito), se avisa.
+1. **Bloque con el dinero total**, una tarjeta de cristal verde con relieve 3D: se inclina un poco siguiendo el dedo (o el ratón) y un brillo recorre el cristal. Muestra la suma de todas las cuentas, en cuántas está repartido, los **intereses ganados este mes** por las cuentas remuneradas y unos recuadros con el dinero por tipo de cuenta (corriente, ahorro, inversión...). Si alguna cuenta está en negativo (por ejemplo, una tarjeta de crédito), se avisa.
    - **Al tocarlo** se abre debajo la **evolución de tu dinero**: un gráfico del dinero total previsto a 6 meses, 1, 3 o 5 años aplicando la TAE de las cuentas remuneradas y la rentabilidad esperada de las inversiones (con sus aportaciones mensuales y el IRPF si se activó), comparado con lo que habría sin intereses ni rentabilidad. Al tocarlo otra vez se cierra.
-2. **Tus cuentas**, en un solo bloque:
-   - El **gráfico de anillo** "cómo se reparte tu dinero": cada trozo es una cuenta, con su color, y la leyenda indica su saldo y qué porcentaje del total tiene.
-   - La **fila deslizable de cuentas**, ordenadas solas de más a menos dinero. Cada ficha tiene su saldo, su TAE o rentabilidad esperada (y si descuenta IRPF) y una barra con su parte del total. Al tocar una ficha se abre la **pantalla de la cuenta** (ver [`src/features/cuentas`](../cuentas/README.md)). La última ficha, **Añadir cuenta**, crea una nueva.
+2. **Accesos rápidos** (`AccionesRapidas.tsx`): cuatro botones redondos de cristal para lo que más se hace sin cambiar de pestaña: **Gasto**, **Ingreso**, **Extracto** (importar el PDF del banco) y **Más** (abre el menú completo «¿Qué quieres apuntar?», ver [`src/features/apuntar`](../apuntar/README.md)).
 3. **Tu capacidad este mes** (solo cifras, sin porcentajes): lo que te queda para el día a día en grande y una **barra que se va llenando** con lo gastado hasta el límite del mes. La barra cambia de color según te acercas al límite (verde hasta la mitad, luego amarillo, naranja y rojo al llegar o pasarte) y una rayita marca lo que llevarías gastado a un ritmo constante. Debajo, dos baldosas con lo que deberías **ahorrar** e **invertir** este mes (con sus secciones propias si las hay). Arriba a la derecha se mantiene la valoración: **vas bien**, **vas justo** o **te has pasado**.
+4. **Tus cuentas**, en un solo bloque:
+   - El **gráfico de anillo** "cómo se reparte tu dinero": cada trozo es una cuenta, con su color, y la leyenda indica su saldo y qué porcentaje del total tiene.
+   - La **fila deslizable de cuentas**, ordenadas solas de más a menos dinero. Cada ficha (de cristal) tiene su saldo, su TAE o rentabilidad esperada (y si descuenta IRPF) y una barra con su parte del total. Al tocar una ficha se abre la **pantalla de la cuenta** (ver [`src/features/cuentas`](../cuentas/README.md)). La última ficha, **Añadir cuenta**, crea una nueva.
+5. Dos **baldosas** una al lado de la otra: **Inversión y mercados** (con el dinero invertido) y **Asistente**, el chat de dudas (ver [`src/features/asistente`](../asistente/README.md)). Inicio es el único sitio desde el que se abre el asistente.
 
-4. Los accesos a **Inversión y mercados** y al **Asistente**, el chat de dudas (ver [`src/features/asistente`](../asistente/README.md)). Inicio es el único sitio desde el que se abre el asistente.
-
-Si todavía no hay cuentas, la página invita a crear la primera o a probar la app con datos de ejemplo, y debajo ofrece el asistente para ayudar a empezar.
+Si todavía no hay cuentas, la página invita a empezar por las cuentas (o a probar la app con datos de ejemplo) y debajo ofrece el asistente para ayudar a empezar.
 
 ## Archivos
 
@@ -25,14 +25,15 @@ Si todavía no hay cuentas, la página invita a crear la primera o a probar la a
 | `calculos.test.ts` | Pruebas automáticas de esos cálculos. |
 | `PantallaInicio.tsx` | La página completa: junta las partes de arriba y calcula la capacidad del mes en curso. |
 | `LogoCabecera.tsx` | El logo centrado en la cabecera (imagen `assets/logo.png`). |
-| `TarjetaTotal.tsx` | El bloque con el dinero total (degradado dibujado con SVG) y las pastillas por tipo. Se puede tocar para ver la evolución. Todas sus medidas son un 15 % más pequeñas que las originales (función `r`). |
+| `TarjetaTotal.tsx` | El bloque con el dinero total (cristal verde con degradado SVG, inclinación 3D con `useInclinacion3D` y brillo) y las pastillas por tipo. Se puede tocar para ver la evolución. Todas sus medidas son un 15 % más pequeñas que las originales (función `r`). |
+| `AccionesRapidas.tsx` | Los cuatro accesos rápidos de cristal: Gasto, Ingreso, Extracto y Más. |
 | `TarjetaEvolucion.tsx` | La evolución prevista del dinero total (gráfico y plazos). |
 | `TarjetaCuentas.tsx` | El bloque "Tus cuentas": gráfico de anillo y fila de fichas. |
 | `FichaCuenta.tsx` | Las fichas de cada cuenta (todas del mismo ancho, `ANCHO_FICHA`) y la ficha de "Añadir cuenta". |
 | `GraficoCuentas.tsx` | El gráfico de anillo y su leyenda. |
 | `TarjetaCapacidades.tsx` | La tarjeta "Tu capacidad este mes" (barra de gasto con color, ahorro e inversión). Usa el cálculo de [`src/features/resumen/capacidad.ts`](../resumen/capacidad.ts). |
-| (de `src/features/inversion`) `TarjetaAccesoInversion.tsx` | Debajo de la capacidad: la fila **Inversión y mercados** con el dinero invertido, que abre la pantalla de inversión. |
-| (de `src/features/asistente`) `TarjetaAccesoAsistente.tsx` | Debajo: la fila **Asistente**, que abre el chat de dudas. |
+| (de `src/features/inversion`) `TarjetaAccesoInversion.tsx` | Debajo de las cuentas: la baldosa **Inversión y mercados** con el dinero invertido, que abre la pantalla de inversión. |
+| (de `src/features/asistente`) `TarjetaAccesoAsistente.tsx` | A su lado: la baldosa **Asistente**, que abre el chat de dudas. |
 
 El gráfico de anillo en sí es un componente reutilizable que vive en [`src/compartido/componentes/GraficoAnillo.tsx`](../../compartido/componentes/GraficoAnillo.tsx).
 

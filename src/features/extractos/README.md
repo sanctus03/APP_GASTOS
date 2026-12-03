@@ -2,7 +2,7 @@
 
 Permite cargar el **extracto del banco en PDF** y añadir solos sus gastos e ingresos a la **cuenta del extracto**, cada uno en su mes y con su categoría. Con eso se actualizan el **saldo de la cuenta**, el **resumen de cada mes**, el **gráfico por categorías** y el **resumen de cualquier periodo**.
 
-Se abre desde **Movimientos → Importar extracto** o desde la pantalla de una cuenta (**Importar extracto (PDF)**, que ya elige esa cuenta).
+Se abre desde el botón **+** → **Extracto del banco** (en Movimientos y Plan), desde el acceso **Extracto** de **Inicio** o desde la pantalla de una cuenta (**Importar extracto (PDF)**, que ya elige esa cuenta).
 
 > El PDF se lee **en el propio móvil** con [pdf.js](https://mozilla.github.io/pdf.js/): no se envía a ningún sitio. Solo funciona en la **web app**; en la app nativa aparece un aviso.
 

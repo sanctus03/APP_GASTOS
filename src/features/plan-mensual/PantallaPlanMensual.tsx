@@ -6,6 +6,13 @@
 //   - Gastos fijos: alquiler o hipoteca, luz, internet, gimnasio...
 // En cada mes puede marcar cada uno como "cobrado" o "pagado". Al marcarlo se
 // apunta el movimiento real y se actualiza el saldo de su cuenta.
+//
+// De arriba abajo (reordenada en la 1.6.5):
+//   1. El mes que se ve.
+//   2. "Tu mes fijo": lo que te queda libre tras los gastos fijos y cuánto
+//      llevas cobrado y pagado (con barras de progreso).
+//   3. Ingresos mensuales y gastos fijos, con su casilla de cobrado/pagado.
+// El botón "+" abre el menú "¿Qué quieres apuntar?".
 // =============================================================================
 
 // Navegación.
@@ -14,6 +21,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
+import { BarraProgreso } from '@/compartido/componentes/Barras';
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { FilaDato, FilaLista } from '@/compartido/componentes/Listas';
@@ -39,6 +47,8 @@ import { movimientosDeRecurrente, totalRecurrentesDelMes } from './calculos';
 import type { Recurrente } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Botón "+" con el menú "¿Qué quieres apuntar?".
+import { BotonApuntar } from '@/features/apuntar/BotonApuntar';
 
 // Abre el formulario de un ingreso mensual o gasto fijo ('nuevo' o su id).
 function abrirRecurrente(id: string, tipo: TipoMovimiento) {
@@ -69,6 +79,15 @@ export default function PantallaPlanMensual() {
   const totalIngresos = totalRecurrentesDelMes(recurrentes, movimientos, mes, 'ingreso');
   // Total de gastos fijos de este mes (reales + previstos).
   const totalFijos = totalRecurrentesDelMes(recurrentes, movimientos, mes, 'gasto');
+  // Lo que queda libre tras los gastos fijos.
+  const libre = totalIngresos - totalFijos;
+  // ¿Cuántos están ya marcados este mes? (para las barras de progreso).
+  const cobrados = ingresos.filter((r) => movimientosDeRecurrente(movimientos, r.id, mes).length > 0); // Ingresos cobrados.
+  const pagados = fijos.filter((r) => movimientosDeRecurrente(movimientos, r.id, mes).length > 0); // Fijos pagados.
+  // Dinero de gastos fijos que falta por pagar (los no marcados, con su importe previsto).
+  const faltaPagar = fijos.filter((r) => !pagados.includes(r)).reduce((total, r) => total + r.importe, 0);
+  // ¿Hay algo configurado? (si no, el resumen invita a empezar).
+  const hayPlan = recurrentes.length > 0;
 
   // Dibuja la fila de un ingreso mensual o gasto fijo, con su casilla de "cobrado/pagado".
   function fila(recurrente: Recurrente) {
@@ -115,12 +134,54 @@ export default function PantallaPlanMensual() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla>
+    <Pantalla titulo={t('Plan mensual')} flotante={<BotonApuntar />}>
       {/* Selector de mes. */}
       <SelectorPeriodo soloMes />
-      {/* Explicación breve. */}
-      <Text style={texto.secundario}>
-        {t('Configura lo que se repite cada mes. Marca la casilla cuando lo cobres o lo pagues: se apuntará como movimiento y se actualizará el saldo de la cuenta. Mientras no lo marques, se usa el importe previsto.')}</Text>
+
+      {/* Resumen del mes: lo libre tras los fijos y cuánto llevas cobrado y pagado. */}
+      <Tarjeta titulo={t('Tu mes fijo')} icono="calendar-outline">
+        {hayPlan ? (
+          <>
+            {/* Cifra grande: lo que queda libre. */}
+            <View style={estilos.libre}>
+              <Text style={texto.secundario}>{t('Libre tras gastos fijos')}</Text>
+              <Text style={[estilos.cifraLibre, { color: libre < 0 ? colores.gasto : colores.texto }]} numberOfLines={1} adjustsFontSizeToFit>
+                {dinero(libre)}
+              </Text>
+            </View>
+            {/* Ingresos: total y progreso de lo cobrado. */}
+            <FilaDato etiqueta={t('Ingresos mensuales')} valor={dinero(totalIngresos)} color={colores.ingreso} />
+            {ingresos.length > 0 ? (
+              <View style={estilos.progreso}>
+                {/* Barra de lo cobrado. */}
+                <BarraProgreso proporcion={cobrados.length / ingresos.length} color={colores.ingreso} alto={8} />
+                {/* "Cobrados 1 de 2". */}
+                <Text style={estilos.progresoTexto}>{t('Cobrados {0} de {1}', cobrados.length, ingresos.length)}</Text>
+              </View>
+            ) : null}
+            {/* Gastos fijos: total y progreso de lo pagado. */}
+            <FilaDato etiqueta={t('Gastos fijos')} valor={`−${dinero(totalFijos)}`} color={colores.gasto} />
+            {fijos.length > 0 ? (
+              <View style={estilos.progreso}>
+                {/* Barra de lo pagado. */}
+                <BarraProgreso proporcion={pagados.length / fijos.length} color={colores.gasto} alto={8} />
+                {/* "Pagados 3 de 5 · faltan 120 €". */}
+                <Text style={estilos.progresoTexto}>
+                  {t('Pagados {0} de {1}', pagados.length, fijos.length)}
+                  {faltaPagar > 0 ? ` · ${t('faltan {0}', dinero(faltaPagar))}` : ''}
+                </Text>
+              </View>
+            ) : null}
+            {/* Consejo corto. */}
+            <Text style={texto.secundario}>{t('Marca cada casilla cuando lo cobres o lo pagues: se apunta solo y el saldo de la cuenta se actualiza.')}</Text>
+          </>
+        ) : (
+          // Sin nada configurado: explicación de para qué sirve.
+          <Text style={texto.secundario}>
+            {t('Apunta aquí lo que se repite cada mes (tu sueldo, el alquiler, la luz...). Así la app sabe cuánto te queda libre antes de que llegue el mes.')}
+          </Text>
+        )}
+      </Tarjeta>
 
       {/* Tarjeta de ingresos mensuales. */}
       <Tarjeta titulo={t('Ingresos mensuales')} derecha={<Text style={[estilos.total, { color: colores.ingreso }]}>{dinero(totalIngresos)}</Text>}>
@@ -147,25 +208,10 @@ export default function PantallaPlanMensual() {
         <Boton titulo={t('Añadir gasto fijo')} icono="add" variante="secundario" onPress={() => abrirRecurrente('nuevo', 'gasto')} />
       </Tarjeta>
 
-      {/* Tarjeta de resumen: lo que queda libre tras los fijos. */}
-      <Tarjeta titulo={t('Lo que te queda cada mes')}>
-        {/* Ingresos. */}
-        <FilaDato etiqueta={t('Ingresos mensuales')} valor={dinero(totalIngresos)} color={colores.ingreso} />
-        {/* Fijos. */}
-        <FilaDato etiqueta={t('Gastos fijos')} valor={`−${dinero(totalFijos)}`} color={colores.gasto} />
-        {/* Línea separadora. */}
-        <View style={estilos.separador} />
-        {/* Diferencia. */}
-        <FilaDato
-          etiqueta={t('Libre tras gastos fijos')}
-          valor={dinero(totalIngresos - totalFijos)}
-          color={totalIngresos - totalFijos < 0 ? colores.gasto : colores.texto}
-          destacado
-        />
-        {/* Explicación de qué pasa con ese dinero. */}
-        <Text style={texto.secundario}>
-          {t('Con este dinero se cubren tus gastos del día a día, tu ahorro y tu inversión. Mira la pestaña Resumen para ver cuánto puedes gastar.')}</Text>
-      </Tarjeta>
+      {/* Nota final: qué pasa con lo libre. */}
+      <Text style={[texto.secundario, estilos.nota]}>
+        {t('Con lo libre se cubren tus gastos del día a día, tu ahorro y tu inversión. En Resumen ves cuánto puedes gastar.')}
+      </Text>
     </Pantalla>
   );
 }
@@ -174,6 +220,16 @@ export default function PantallaPlanMensual() {
 const useEstilos = crearEstilos((c) => ({
   // Total en la cabecera de cada tarjeta.
   total: { fontSize: tipografia.normal, fontWeight: '800' },
+  // Bloque de la cifra libre.
+  libre: { gap: 2 },
+  // Cifra grande de lo libre.
+  cifraLibre: { fontSize: tipografia.enorme, fontWeight: '800', letterSpacing: -0.8 },
+  // Barra de progreso y su texto.
+  progreso: { gap: espacio.xs, marginTop: -espacio.xs },
+  // Texto bajo la barra ("Pagados 3 de 5").
+  progresoTexto: { fontSize: tipografia.pequeno, color: c.textoSecundario, fontWeight: '600' },
+  // Nota final centrada.
+  nota: { textAlign: 'center', paddingHorizontal: espacio.m },
   // Casilla vacía (círculo con borde).
   casilla: {
     width: 28, // Ancho.
@@ -187,6 +243,4 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Casilla marcada (verde).
   casillaMarcada: { backgroundColor: c.primario, borderColor: c.primario },
-  // Línea fina gris.
-  separador: { height: 1, backgroundColor: c.borde },
 }));

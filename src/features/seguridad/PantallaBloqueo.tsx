@@ -20,15 +20,17 @@
 // Hooks de React.
 import { useEffect, useState } from 'react';
 // Componentes básicos de React Native y AppState (avisa cuando la app vuelve a primer plano).
-import { ActivityIndicator, AppState, Image, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Platform, Pressable, Text, TextInput, View, type ViewStyle } from 'react-native';
 // Márgenes seguros (muesca y barra de inicio del iPhone).
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
+// Fondo con las manchas de luz (en el móvil; en la web va en el propio estilo).
+import { FondoAura } from '@/compartido/cristal/FondoAura';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, fondoAura, radio, sombraCristal, tipografia, useTema } from '@/compartido/tema';
 // Confirmaciones.
 import { confirmar } from '@/compartido/utilidades';
 // Longitud del PIN.
@@ -205,6 +207,8 @@ export function PantallaBloqueo() {
   // Dibujamos la pantalla.
   return (
     <View style={[estilos.pantalla, { paddingTop: margenes.top + espacio.xl, paddingBottom: margenes.bottom + espacio.l }]}>
+      {/* Manchas de luz detrás del cristal (solo en el móvil; en la web las pinta el estilo). */}
+      <FondoAura />
       {/* Cabecera: logo, candado y mensaje. */}
       <View style={estilos.cabecera}>
         {/* Logo de la app. */}
@@ -267,12 +271,21 @@ export function PantallaBloqueo() {
 
 // Estilos de la pantalla.
 const useEstilos = crearEstilos((c) => ({
-  // Pantalla completa con el contenido repartido en columna.
-  pantalla: { flex: 1, backgroundColor: c.fondo, alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espacio.l },
+  // Pantalla completa con el contenido repartido en columna. Es opaca (tapa la
+  // app por completo) pero lleva las manchas de luz del cristal (en la web,
+  // como imagen de fondo; en el móvil, con <FondoAura />).
+  pantalla: {
+    flex: 1, // Toda la pantalla.
+    backgroundColor: c.fondo, // Color de fondo opaco.
+    alignItems: 'center', // Centrado.
+    justifyContent: 'space-between', // Cabecera arriba, teclado abajo.
+    paddingHorizontal: espacio.l, // Márgenes laterales.
+    ...(Platform.OS === 'web' ? ({ backgroundImage: fondoAura(c) } as ViewStyle) : null), // Aura en la web.
+  },
   // Cabecera centrada.
   cabecera: { alignItems: 'center', gap: espacio.s, maxWidth: 360 },
-  // Logo.
-  logo: { width: 64, height: 64, borderRadius: radio.l },
+  // Logo con sombra de cristal (parece flotar).
+  logo: { width: 68, height: 68, borderRadius: radio.l, boxShadow: sombraCristal(c, 2) },
   // Candado y nombre en fila.
   titulo: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
   // Mensaje centrado.
@@ -286,9 +299,10 @@ const useEstilos = crearEstilos((c) => ({
   // Campo de la contraseña.
   campo: {
     borderWidth: 1, // Borde.
-    borderColor: c.borde, // Color del borde.
+    borderColor: c.cristalBorde, // Canto de cristal.
     borderRadius: radio.m, // Esquinas.
-    backgroundColor: c.tarjeta, // Fondo.
+    backgroundColor: c.cristal, // Fondo de cristal.
+    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Hundido en el cristal.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: espacio.m, // Relleno vertical.
     fontSize: tipografia.subtitulo, // Letra grande.

@@ -17,7 +17,7 @@
 //   Versión 3 → 4:
 //     - Se añade el idioma de la app. Quien ya usaba la app la tenía en
 //       español, así que sigue en español (aunque su móvil esté en inglés);
-//       puede cambiarlo en Ajustes → Accesibilidad.
+//       puede cambiarlo en Ajustes → Apariencia.
 // =============================================================================
 
 // Tipo de la apariencia.

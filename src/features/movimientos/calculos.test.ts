@@ -6,7 +6,7 @@
 // =============================================================================
 
 // Funciones a probar.
-import { casillasCalendario, ID_OTRAS, quesitosPorCategoria, totalesPorCategoria, totalesPorDia } from './calculos';
+import { casillasCalendario, coincideBusqueda, ID_OTRAS, quesitosPorCategoria, textoComparable, totalesPorCategoria, totalesPorDia } from './calculos';
 // Tipo de los movimientos.
 import type { Movimiento } from './tipos';
 
@@ -97,5 +97,34 @@ describe('calendario', () => {
     expect(casillas.length).toBe(32);
     // Febrero de 2027 empieza en lunes: sin huecos y 28 días.
     expect(casillasCalendario('2027-02')).toHaveLength(28);
+  });
+});
+
+// Pruebas del buscador de movimientos (1.6.5).
+describe('buscador de movimientos', () => {
+  // Quita tildes, mayúsculas y espacios de sobra.
+  test('textoComparable deja el texto listo para comparar', () => {
+    // "Café  Málaga" pasa a "cafe malaga".
+    expect(textoComparable('  Café  Málaga ')).toBe('cafe malaga');
+  });
+
+  // Busca en la nota, la categoría, la cuenta y el importe.
+  test('coincide por nota, categoría, cuenta o importe', () => {
+    // Gasto de 12,50 € con nota "Cena con Ana".
+    const m = { ...gasto('restaurantes', 12.5), nota: 'Cena con Ana' };
+    // Por la nota, sin tilde ni mayúsculas.
+    expect(coincideBusqueda(m, 'cena', 'Restaurantes', 'Nómina')).toBe(true);
+    // Por la categoría.
+    expect(coincideBusqueda(m, 'restau', 'Restaurantes', 'Nómina')).toBe(true);
+    // Por la cuenta, escrita sin tilde.
+    expect(coincideBusqueda(m, 'nomina', 'Restaurantes', 'Nómina')).toBe(true);
+    // Por el importe, con coma.
+    expect(coincideBusqueda(m, '12,50', 'Restaurantes', 'Nómina')).toBe(true);
+    // Varias palabras: todas deben aparecer (en cualquier orden).
+    expect(coincideBusqueda(m, 'ana cena', 'Restaurantes', 'Nómina')).toBe(true);
+    // Una palabra que no está: no coincide.
+    expect(coincideBusqueda(m, 'cena pedro', 'Restaurantes', 'Nómina')).toBe(false);
+    // Sin nada escrito: coincide todo.
+    expect(coincideBusqueda(m, '   ', 'Restaurantes', '')).toBe(true);
   });
 });

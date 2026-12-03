@@ -128,7 +128,7 @@ export default function PantallaResumen() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla>
+    <Pantalla titulo={t('Resumen')}>
       {/* Periodo que se ve (un mes o varios). */}
       <SelectorPeriodo />
       {sinEmpezar ? (

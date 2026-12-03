@@ -12,7 +12,7 @@
 // texto aún no está traducido, devuelve el original en español.
 //
 // El idioma actual lo fija el almacén de datos (fijarIdioma) al arrancar y cada
-// vez que cambias el idioma en Ajustes → Accesibilidad. Las pantallas se
+// vez que cambias el idioma en Ajustes → Apariencia. Las pantallas se
 // vuelven a dibujar solas porque useTema está atento al idioma.
 // =============================================================================
 

@@ -1,8 +1,11 @@
 // =============================================================================
 // TARJETA DEL DINERO TOTAL (CABECERA DE INICIO)
 // -----------------------------------------------------------------------------
-// Bloque con un degradado del color de la marca que abre la página de Inicio.
-// El degradado se dibuja con SVG detrás del contenido. Todas sus medidas (letra,
+// Bloque de "cristal de color" que abre la página de Inicio: una lámina gruesa
+// con el degradado de la marca, un reflejo de luz arriba a la izquierda, dos
+// esferas de cristal flotando en la esquina y una sombra del mismo color que la
+// despega del fondo. Al tocarlo se inclina en 3D hacia el dedo (con un brillo
+// en ese punto) y vuelve a su sitio al soltar. Todas sus medidas (letra,
 // rellenos, iconos y adornos) son un 15 % más pequeñas que las originales, para
 // que ocupe menos y se vean antes las cuentas. Muestra:
 //   - El dinero total sumando todas las cuentas.
@@ -13,17 +16,15 @@
 // con la previsión de las cuentas remuneradas y de inversión.
 // =============================================================================
 
-// useId genera un identificador único y estable para este componente.
-import { useId } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
-// Piezas de dibujo vectorial para el degradado.
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 // Componente de icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia } from '@/compartido/tema';
+// Inclinación 3D al tocar.
+import { useInclinacion3D } from '@/compartido/efectos/useInclinacion3D';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
 // Cálculos de cuentas: total y total por tipo.
@@ -45,12 +46,10 @@ interface Props {
 
 // Componente TarjetaTotal.
 export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props) {
-  // Colores del modo actual.
-  const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Identificador único para el degradado (por si hay varios SVG en la página).
-  const idDegradado = `degradado-total-${useId().replace(/:/g, '')}`;
+  // Inclinación 3D al tocar (referencia, manejadores, giro y brillo).
+  const { ref, alPulsar, alSoltar, transformacion, brillo } = useInclinacion3D();
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Dinero total (suma de todos los saldos, incluidos los negativos).
@@ -71,30 +70,28 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
   // Dibujamos la tarjeta (pulsable si hay cuentas).
   return (
     <Pressable
+      ref={ref} // Para medir dónde está (inclinación hacia el dedo).
       onPress={onPress} // Abre o cierra la evolución.
+      onPressIn={alPulsar} // Se inclina hacia el dedo.
+      onPressOut={alSoltar} // Vuelve a su sitio.
       disabled={cuentas.length === 0} // Sin cuentas no hay evolución que ver.
       accessibilityRole="button" // Es un botón.
       accessibilityLabel={t('Dinero total: {0}. {1} su evolución', dinero(total), abierta ? t('Ocultar') : t('Ver'))} // Texto leído.
       accessibilityState={{ expanded: abierta }} // ¿Abierta?
-      style={({ pressed }) => [estilos.tarjeta, pressed && estilos.pulsada]} // Estilo.
+      style={[estilos.tarjeta, { transform: transformacion }]} // Estilo e inclinación.
     >
-      {/* Fondo degradado: de arriba a la izquierda a abajo a la derecha. */}
-      <Svg style={estilos.fondo} width="100%" height="100%" preserveAspectRatio="none">
-        {/* Definición del degradado. */}
-        <Defs>
-          <LinearGradient id={idDegradado} x1="0" y1="0" x2="1" y2="1">
-            {/* Color de inicio. */}
-            <Stop offset="0" stopColor={colores.degradadoInicio} />
-            {/* Color final. */}
-            <Stop offset="1" stopColor={colores.degradadoFin} />
-          </LinearGradient>
-        </Defs>
-        {/* Rectángulo que ocupa todo el fondo pintado con el degradado. */}
-        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${idDegradado})`} />
-      </Svg>
-      {/* Círculos decorativos semitransparentes en la esquina (solo adorno). */}
-      <View style={[estilos.burbuja, estilos.burbujaGrande]} />
-      <View style={[estilos.burbuja, estilos.burbujaPequena]} />
+      {/* Esferas de cristal flotando en la esquina (solo adorno). */}
+      <View style={[estilos.burbuja, estilos.burbujaGrande]} pointerEvents="none" />
+      <View style={[estilos.burbuja, estilos.burbujaPequena]} pointerEvents="none" />
+      {/* Brillo en el punto que tocas (solo mientras tocas). */}
+      <View
+        pointerEvents="none" // No recibe toques.
+        style={[
+          estilos.brillo, // Ocupa toda la tarjeta.
+          // Degradado redondo blanco centrado en el dedo.
+          { opacity: brillo ? 1 : 0, backgroundImage: `radial-gradient(60% 80% at ${brillo?.x ?? 50}% ${brillo?.y ?? 50}%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%)` } as ViewStyle,
+        ]}
+      />
 
       {/* Fila superior: icono de cartera y etiqueta. */}
       <View style={estilos.cabecera}>
@@ -186,14 +183,29 @@ const r = (medida: number) => Math.round(medida * 0.85 * 10) / 10;
 const useEstilos = crearEstilos((c) => ({
   // Tarjeta con esquinas redondeadas; overflow oculta los adornos que se salen.
   tarjeta: {
-    backgroundColor: c.degradadoFin, // Color de respaldo mientras se dibuja el degradado.
+    backgroundColor: c.degradadoFin, // Color de respaldo.
+    // Reflejo de luz arriba a la izquierda sobre el degradado de la marca (de arriba a la izquierda a abajo a la derecha).
+    backgroundImage: `radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(135deg, ${c.degradadoInicio} 0%, ${c.degradadoFin} 100%)`,
     borderRadius: radio.l + 4, // Esquinas algo más redondeadas que una tarjeta normal.
+    borderWidth: 1, // Canto del cristal...
+    borderColor: 'rgba(255, 255, 255, 0.22)', // ...claro.
+    // Canto de luz arriba (por dentro), canto oscuro abajo (grosor) y sombra del color de la marca (flota).
+    boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 0 rgba(0, 0, 0, 0.12), 0 22px 44px -20px ${c.degradadoFin}, 0 2px 6px -2px rgba(0, 0, 0, 0.2)`,
     padding: r(espacio.xl), // Relleno interior.
     gap: r(espacio.s), // Separación entre elementos.
-    overflow: 'hidden', // Recorta los círculos decorativos.
+    overflow: 'hidden', // Recorta las esferas decorativas.
+    // En la web, la inclinación se suaviza con una transición (la hace el navegador).
+    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '240ms', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)', cursor: 'pointer' } as ViewStyle) : null),
   },
-  // Mientras se pulsa: un poco más pequeña.
-  pulsada: { transform: [{ scale: 0.985 }], opacity: 0.95 },
+  // Brillo que sigue al dedo (ocupa toda la tarjeta).
+  brillo: {
+    position: 'absolute', // Encima del fondo.
+    top: 0, // Arriba.
+    left: 0, // Izquierda.
+    right: 0, // Derecha.
+    bottom: 0, // Abajo.
+    ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity', transitionDuration: '200ms' } as ViewStyle) : null), // Fundido.
+  },
   // Pista "Evolución" arriba a la derecha (pastilla blanca transparente).
   pista: {
     marginLeft: 'auto', // Empujada a la derecha.
@@ -207,10 +219,15 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Texto de la pista.
   textoPista: { color: BLANCO, fontSize: r(tipografia.pequeno), fontWeight: '700' },
-  // Lienzo del degradado: ocupa toda la tarjeta, por detrás del contenido.
-  fondo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  // Base de los círculos decorativos: redondos, blancos transparentes y colocados a mano.
-  burbuja: { position: 'absolute', borderRadius: radio.total, backgroundColor: BLANCO_FONDO },
+  // Base de las esferas: redondas, de cristal (reflejo arriba a la izquierda, canto claro) y colocadas a mano.
+  burbuja: {
+    position: 'absolute', // Colocadas a mano.
+    borderRadius: radio.total, // Redondas.
+    backgroundColor: 'rgba(255, 255, 255, 0.08)', // Cristal muy tenue.
+    backgroundImage: 'radial-gradient(70% 70% at 30% 25%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%)', // Reflejo de esfera.
+    borderWidth: 1, // Canto...
+    borderColor: 'rgba(255, 255, 255, 0.18)', // ...claro.
+  },
   // Círculo grande arriba a la derecha.
   burbujaGrande: { width: r(180), height: r(180), top: r(-70), right: r(-50) },
   // Círculo pequeño a su izquierda, sin tapar la cifra.
@@ -242,7 +259,10 @@ const useEstilos = crearEstilos((c) => ({
   pastilla: {
     flexBasis: '46%', // Algo menos de la mitad (el resto es la separación).
     flexGrow: 1, // Crece para rellenar la fila.
-    backgroundColor: BLANCO_FONDO, // Fondo blanco transparente.
+    backgroundColor: BLANCO_FONDO, // Cristal blanco transparente.
+    borderWidth: 1, // Canto...
+    borderColor: 'rgba(255, 255, 255, 0.16)', // ...claro.
+    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.22)', // Reflejo arriba.
     borderRadius: radio.m, // Esquinas redondeadas.
     paddingVertical: r(espacio.s), // Relleno arriba y abajo.
     paddingHorizontal: r(espacio.m), // Relleno a los lados.

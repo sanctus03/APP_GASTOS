@@ -1,6 +1,6 @@
 # Idioma
 
-Traducción de la app al inglés (versión 1.6). El idioma se elige en **Ajustes → Accesibilidad → Idioma**. La primera vez se usa el del móvil (inglés si el móvil está en inglés; si no, español). Quien ya usaba la app sigue en español.
+Traducción de la app al inglés (versión 1.6). El idioma se elige en **Ajustes → Apariencia → Idioma**. La primera vez se usa el del móvil (inglés si el móvil está en inglés; si no, español). Quien ya usaba la app sigue en español.
 
 ## Cómo funciona
 

@@ -1,49 +1,167 @@
 // =============================================================================
 // PANTALLA
 // -----------------------------------------------------------------------------
-// Contenedor base de todas las pantallas: fondo, márgenes, desplazamiento
-// vertical (scroll) y un hueco opcional para botones flotantes.
+// Contenedor base de todas las pantallas. Se encarga de:
+//   - El fondo: transparente para que se vea el aura de detrás del cristal (en
+//     el móvil dibuja el aura aquí mismo; en la web la pinta la página).
+//   - La cabecera de cristal con el título grande (solo en las pestañas, que
+//     pasan "titulo" o "centro"); aparece esmerilada al bajar.
+//   - El desplazamiento vertical (scroll). Tocar otra vez la pestaña en la que
+//     estás te sube arriba del todo, como en el iPhone.
+//   - La entrada en cascada: cada bloque aparece con una pequeña animación 3D
+//     y un retraso respecto al anterior (solo la primera vez que se abre).
+//   - El hueco de abajo para que la barra de pestañas flotante y el botón "+"
+//     no tapen el final del contenido.
 // =============================================================================
 
-// ReactNode es el tipo de "cualquier cosa que se puede dibujar".
-import type { ReactNode } from 'react';
+// Herramientas de React para recorrer los bloques, leer contextos y guardar valores.
+import { Children, Fragment, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+// Márgenes que el móvil reserva (barra de inicio del iPhone).
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// useScrollToTop sube arriba al volver a tocar la pestaña activa.
+import { useScrollToTop } from 'expo-router';
+// Contexto que solo existe dentro de las pestañas (para saber si hay barra de pestañas abajo).
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 
 // Valores del tema visual.
 import { anchoMaximo, crearEstilos, espacio } from '../tema';
+// Cabecera de cristal y su alto.
+import { ALTO_CABECERA, CabeceraCristal } from '../cristal/CabeceraCristal';
+// Fondo con el aura (solo en el móvil).
+import { FondoAura } from '../cristal/FondoAura';
+// Animación de entrada.
+import { Aparecer } from '../efectos/Aparecer';
+// Hueco que ocupa la barra de pestañas flotante.
+import { huecoBarraPestanas } from '../cristal/BarraPestanas';
+
+// Milisegundos entre la entrada de un bloque y la del siguiente.
+const PASO_CASCADA = 55;
+// Como mucho se retrasan los 7 primeros bloques (el resto entra a la vez, ya fuera de la vista).
+const MAXIMO_CASCADA = 7;
+// Pasado este tiempo desde que se abre la pantalla, lo que aparezca nuevo entra sin retraso.
+const VENTANA_CASCADA = 900;
 
 // Propiedades de la pantalla.
 interface Props {
   children: ReactNode; // Contenido principal de la pantalla.
   flotante?: ReactNode; // Elemento que flota encima (por ejemplo, el botón "+").
+  titulo?: string; // Título grande de la cabecera de cristal (pestañas).
+  centro?: ReactNode; // Algo centrado en la cabecera en lugar del título (el logo de Inicio).
+  accion?: ReactNode; // Botón a la derecha de la cabecera.
+}
+
+// Convierte los hijos en una lista plana de bloques (deshace los <>...</>) con una clave estable para cada uno.
+function aplanar(hijos: ReactNode, prefijo = ''): { clave: string; elemento: ReactNode }[] {
+  // Lista resultante.
+  const lista: { clave: string; elemento: ReactNode }[] = [];
+  // Children.toArray quita los vacíos (null, false) y da a cada hijo una clave según su posición.
+  Children.toArray(hijos).forEach((hijo) => {
+    // Clave del hijo dentro de esta lista.
+    const clave = prefijo + (isValidElement(hijo) ? String(hijo.key) : String(lista.length));
+    // Si es un grupo <>...</>, añadimos sus bloques uno a uno (con su clave encadenada).
+    if (isValidElement(hijo) && hijo.type === Fragment) lista.push(...aplanar((hijo as ReactElement<{ children?: ReactNode }>).props.children, clave + '/'));
+    // Si no, el bloque tal cual.
+    else lista.push({ clave, elemento: hijo });
+  });
+  // Devolvemos la lista.
+  return lista;
 }
 
 // Componente Pantalla.
-export function Pantalla({ children, flotante }: Props) {
+export function Pantalla({ children, flotante, titulo, centro, accion }: Props) {
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // Márgenes del móvil.
+  const margenes = useSafeAreaInsets();
+  // ¿Está dentro de las pestañas? (entonces hay barra flotante abajo).
+  const enPestanas = useContext(BottomTabBarHeightContext) !== undefined;
+  // ¿Tiene cabecera de cristal propia?
+  const conCabecera = Boolean(titulo || centro);
+  // ¿El contenido ya ha bajado? (para enseñar el cristal de la cabecera).
+  const [bajado, setBajado] = useState(false);
+  // Referencia al scroll (para subir arriba al tocar otra vez la pestaña).
+  const scroll = useRef<ScrollViewInstance>(null);
+  // Última posición del scroll (para devolverla al volver a una pestaña congelada, que se saca de la página).
+  const ultimaPosicion = useRef(0);
+  // Al volver a verse (las pestañas ocultas se sacan de la página y pierden la posición), la recuperamos.
+  // Los efectos "de diseño" se vuelven a ejecutar cada vez que una pestaña congelada se ve de nuevo.
+  useLayoutEffect(() => {
+    // Posición guardada.
+    const y = ultimaPosicion.current;
+    // Si había bajado, volvemos a ese punto sin animación (antes de que se pinte).
+    if (y > 0) scroll.current?.scrollTo({ y, animated: false });
+  }, []);
+  // ¿Seguimos en el primer momento? (la cascada solo se hace al abrir la pantalla).
+  const [enCascada, setEnCascada] = useState(true);
+  // Pasado un momento, lo que aparezca nuevo (por ejemplo, al desplegar algo) entra sin retraso.
+  useEffect(() => {
+    // Temporizador que apaga la cascada.
+    const temporizador = setTimeout(() => setEnCascada(false), VENTANA_CASCADA);
+    // Si la pantalla se cierra antes, lo cancelamos.
+    return () => clearTimeout(temporizador);
+  }, []);
+  // Al volver a tocar la pestaña activa, sube arriba ("as" solo adapta el tipo de la referencia).
+  useScrollToTop(scroll as Parameters<typeof useScrollToTop>[0]);
+
+  // Al desplazar: solo cambia el estado cuando cruza el borde (no en cada píxel, para no redibujar).
+  function alDesplazar(evento: NativeSyntheticEvent<NativeScrollEvent>) {
+    // Si la pantalla está oculta (alto 0), el aviso es del navegador al sacarla: no cuenta.
+    if (evento.nativeEvent.layoutMeasurement.height === 0) return;
+    // Guardamos la posición.
+    ultimaPosicion.current = evento.nativeEvent.contentOffset.y;
+    // ¿Ha bajado algo?
+    const ahora = evento.nativeEvent.contentOffset.y > 4;
+    // Solo si cambia.
+    if (ahora !== bajado) setBajado(ahora);
+  }
+
+  // Hueco de arriba: la cabecera (si hay).
+  const huecoArriba = conCabecera ? margenes.top + ALTO_CABECERA : 0;
+  // Hueco de abajo: la barra de pestañas (si hay), el botón flotante (si hay) y un margen.
+  const huecoAbajo = (enPestanas ? huecoBarraPestanas(margenes.bottom) : margenes.bottom) + (flotante ? 76 : 0) + espacio.xl;
+  // Bloques del contenido.
+  const bloques = aplanar(children);
+
   // Devolvemos la estructura de la pantalla.
   return (
     // Contenedor exterior que ocupa toda la pantalla.
     <View style={estilos.contenedor}>
+      {/* Aura de fondo (solo en el móvil). */}
+      <FondoAura />
       {/* Zona con scroll. keyboardShouldPersistTaps permite tocar botones con el teclado abierto. */}
-      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scroll} // Para subir arriba.
+        contentContainerStyle={[estilos.contenido, { paddingTop: huecoArriba + espacio.s, paddingBottom: huecoAbajo }]} // Huecos.
+        keyboardShouldPersistTaps="handled" // Toques con el teclado abierto.
+        onScroll={conCabecera || enPestanas ? alDesplazar : undefined} // Con cabecera o en pestañas.
+        scrollEventThrottle={conCabecera || enPestanas ? 32 : undefined} // Avisos de desplazamiento cada ~2 fotogramas.
+      >
         {/* Columna centrada con ancho máximo (para tablets y web). */}
-        <View style={estilos.columna}>{children}</View>
+        <View style={estilos.columna}>
+          {/* Cada bloque entra con su animación, en cascada. */}
+          {bloques.map(({ clave, elemento }, indice) => (
+            <Aparecer key={clave} retraso={enCascada ? Math.min(indice, MAXIMO_CASCADA) * PASO_CASCADA : 0}>
+              {elemento}
+            </Aparecer>
+          ))}
+        </View>
       </ScrollView>
+      {/* Cabecera de cristal (pestañas). */}
+      {conCabecera ? <CabeceraCristal titulo={titulo} centro={centro} derecha={accion} conFondo={bajado} /> : null}
       {/* Elemento flotante, si lo hay. */}
       {flotante}
     </View>
   );
 }
 
-// Estilos del componente (cambian con el modo claro u oscuro).
-const useEstilos = crearEstilos((c) => ({
-  // Ocupa todo el alto disponible con el color de fondo de la app.
-  contenedor: { flex: 1, backgroundColor: c.fondo },
-  // Margen alrededor del contenido y espacio extra abajo para que el botón flotante no tape nada.
-  contenido: { padding: espacio.l, paddingBottom: 104 },
+// Estilos del componente.
+const useEstilos = crearEstilos(() => ({
+  // Ocupa todo el alto disponible; transparente para que se vea el aura.
+  contenedor: { flex: 1, backgroundColor: 'transparent' },
+  // Margen lateral del contenido (arriba y abajo se calculan según la cabecera y la barra).
+  contenido: { paddingHorizontal: espacio.l },
   // Columna con separación entre bloques, centrada y con ancho máximo.
   columna: { width: '100%', maxWidth: anchoMaximo, alignSelf: 'center', gap: espacio.l },
 }));

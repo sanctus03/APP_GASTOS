@@ -1,8 +1,8 @@
 // =============================================================================
 // ACCESO A LA PANTALLA DE INVERSIÓN (EN INICIO)
 // -----------------------------------------------------------------------------
-// Una fila en Inicio con el dinero invertido que abre la pantalla de inversión
-// y mercados.
+// Una baldosa de cristal en Inicio (al lado de la del asistente) con el dinero
+// invertido, que abre la pantalla de inversión y mercados.
 // =============================================================================
 
 // Navegación.
@@ -10,9 +10,8 @@ import { router } from 'expo-router';
 // Hook para no repetir cálculos.
 import { useMemo } from 'react';
 
-// Componentes compartidos.
-import { FilaLista } from '@/compartido/componentes/Listas';
-import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+// Baldosa de acceso.
+import { BaldosaAcceso } from '@/compartido/componentes/BaldosaAcceso';
 // Tema visual.
 import { useTema } from '@/compartido/tema';
 // Datos de la app.
@@ -36,15 +35,13 @@ export function TarjetaAccesoInversion() {
   const resumen = useMemo(() => resumirInversiones(cuentas), [cuentas]);
   // Tarjeta con una fila pulsable.
   return (
-    <Tarjeta>
-      <FilaLista
-        icono="stats-chart" // Icono de gráfico.
-        colorIcono={colores.primario} // Color de la app.
-        titulo={t('Inversión y mercados')} // Título.
-        subtitulo={t('IBEX 35, bolsas del mundo, divisas y cripto')} // Qué hay dentro.
-        valor={resumen.cuentas.length > 0 ? dinero(resumen.total) : undefined} // Dinero invertido (si hay).
-        onPress={() => router.push('/inversion')} // Abrir la pantalla.
-      />
-    </Tarjeta>
+    <BaldosaAcceso
+      icono="stats-chart" // Icono de gráfico.
+      color={colores.inversion} // Morado de la inversión.
+      titulo={t('Inversión y mercados')} // Título.
+      detalle={t('Bolsas, divisas y cripto en directo')} // Qué hay dentro.
+      cifra={resumen.cuentas.length > 0 ? dinero(resumen.total) : undefined} // Dinero invertido (si hay).
+      onPress={() => router.push('/inversion')} // Abrir la pantalla.
+    />
   );
 }

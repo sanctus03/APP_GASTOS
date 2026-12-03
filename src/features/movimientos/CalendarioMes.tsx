@@ -130,7 +130,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
           const intensidad = total.gastos > 0 && mayorGasto > 0 ? 0.08 + (total.gastos / mayorGasto) * 0.32 : 0;
           // Fondo: rojo según el gasto; verde suave si solo hubo ingresos.
           const fondo =
-            intensidad > 0 ? conTransparencia(colores.gasto, intensidad) : total.ingresos > 0 ? colores.ingresoSuave : 'transparent';
+            intensidad > 0 ? conTransparencia(colores.gasto, intensidad) : total.ingresos > 0 ? colores.ingresoSuave : colores.tarjetaSuave;
           // Número del día.
           const numero = Number(fecha.slice(8));
           // Casilla pulsable.
@@ -144,7 +144,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
                 style={({ pressed }) => [
                   estilos.dia, // Base.
                   { backgroundColor: fondo }, // Fondo según el dinero.
-                  elegido && { borderColor: colores.primario, borderWidth: 2 }, // Borde si está elegido.
+                  elegido && [estilos.elegido, { borderColor: colores.primario }], // Borde y halo si está elegido.
                   pressed && estilos.pulsado, // Al pulsar.
                 ]}
               >
@@ -198,7 +198,7 @@ const useEstilos = crearEstilos((c) => ({
   // Fila de píldoras de meses (cuando el periodo tiene varios).
   meses: { gap: espacio.s, paddingBottom: espacio.xs },
   // Píldora de un mes.
-  pildoraMes: { borderRadius: radio.total, borderWidth: 1, borderColor: c.borde, paddingHorizontal: espacio.m, paddingVertical: 5 },
+  pildoraMes: { borderRadius: radio.total, borderWidth: 1, borderColor: c.borde, backgroundColor: c.tarjetaSuave, paddingHorizontal: espacio.m, paddingVertical: 5 },
   // Texto de la píldora.
   textoPildora: { fontSize: tipografia.pequeno, color: c.texto },
   // Fila de los días de la semana.
@@ -210,16 +210,20 @@ const useEstilos = crearEstilos((c) => ({
   // Casilla: una séptima parte del ancho, con un pequeño margen.
   casilla: { width: `${100 / 7}%`, padding: 2 },
   // Botón del día.
+  // Desde la 1.6.5 es una baldosa de cristal: canto fino y un reflejo arriba.
   dia: {
     minHeight: 54, // Alto mínimo.
-    borderRadius: radio.s, // Esquinas redondeadas.
+    borderRadius: radio.s + 2, // Esquinas redondeadas.
     borderWidth: 1, // Borde fino...
     borderColor: c.borde, // ...del color de borde.
     alignItems: 'center', // Contenido centrado.
     paddingTop: 3, // Relleno arriba.
     paddingBottom: 2, // Relleno abajo.
     gap: 1, // Separación.
+    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo de luz en el canto de arriba.
   },
+  // Día elegido: borde grueso y un halo del color de la marca alrededor.
+  elegido: { borderWidth: 2, boxShadow: `0 0 0 3px ${c.primarioSuave}, inset 0 1px 0 0 ${c.cristalBrillo}` },
   // Al pulsar.
   pulsado: { opacity: 0.7 },
   // Círculo del número del día.

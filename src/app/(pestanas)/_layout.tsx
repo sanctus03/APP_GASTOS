@@ -2,11 +2,13 @@
 // BARRA DE PESTAÑAS INFERIOR
 // -----------------------------------------------------------------------------
 // Define las 5 pestañas de la app, su orden, su icono y su título:
-//   Inicio · Resumen · Movimientos · Plan · Configuración
-// Las cuentas se ven y se editan desde Inicio, la página principal (con el logo
-// centrado en la cabecera). En Configuración están la accesibilidad (modo claro
-// u oscuro), las plantillas del reparto, las cuentas, la moneda, las
-// categorías y el sistema (copia de seguridad y datos).
+//   Inicio · Resumen · Movimientos · Plan · Ajustes
+// Desde la 1.6.5 la barra es una píldora de cristal que flota sobre el
+// contenido (src/compartido/cristal/BarraPestanas.tsx) y cada pestaña dibuja
+// su propia cabecera de cristal con el título grande (dentro de Pantalla), así
+// que aquí se ocultan las cabeceras del navegador.
+// Al cambiar de pestaña, la nueva entra con un pequeño desplazamiento (salvo
+// con "Reducir movimiento").
 // =============================================================================
 
 // Tabs es el navegador de pestañas inferiores (versión JavaScript, igual en iOS, Android y web).
@@ -14,10 +16,14 @@ import { Tabs } from 'expo-router/js-tabs';
 
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
-// Tema (modo claro u oscuro).
-import { useTema } from '@/compartido/tema';
-// Logo de la cabecera de Inicio.
-import { LogoCabecera } from '@/features/inicio/LogoCabecera';
+// Barra de pestañas flotante de cristal.
+import { BarraPestanas } from '@/compartido/cristal/BarraPestanas';
+// ¿Hay que reducir el movimiento?
+import { useMovimientoReducido } from '@/compartido/efectos/efectos';
+// Idioma elegido (para volver a dibujar los nombres de las pestañas al cambiarlo).
+import { useIdioma } from '@/compartido/idioma/useIdioma';
+// Precarga de las pestañas en los ratos libres (el primer toque en cada una es instantáneo).
+import { usePrecargarPestanas } from '@/compartido/rendimiento/usePrecargarPestanas';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -32,38 +38,26 @@ function iconoPestana(activo: NombreIcono, inactivo: NombreIcono) {
 
 // Componente de la barra de pestañas.
 export default function LayoutPestanas() {
-  // Colores del modo actual.
-  const { colores } = useTema();
+  // ¿Sin animaciones? (ajuste del móvil o de la app).
+  const reducido = useMovimientoReducido();
+  // Al cambiar el idioma se vuelven a escribir los nombres de las pestañas.
+  useIdioma();
+  // En los ratos libres, preparamos ocultas las demás pestañas.
+  usePrecargarPestanas();
   // Dibujamos las pestañas.
   return (
     <Tabs
+      tabBar={(props) => <BarraPestanas {...props} />} // Barra flotante de cristal.
       screenOptions={{
-        tabBarActiveTintColor: colores.primario, // Color de la pestaña activa.
-        tabBarInactiveTintColor: colores.textoSecundario, // Color de las inactivas.
-        tabBarStyle: { backgroundColor: colores.tarjeta, borderTopColor: colores.borde }, // Fondo y borde de la barra.
-        // Nombre de las pestañas: pequeño para que quepan las cinco, con alto de línea fijo y sin encogerse
-        // (antes se aplastaba a 10 px y se cortaban las letras con "rabito", como la "j" de "Ajustes").
-        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '600', lineHeight: 13, flexShrink: 0 },
-        tabBarItemStyle: { paddingHorizontal: 1 }, // Casi sin margen lateral para que "Movimientos" quepa en móviles estrechos.
-        headerStyle: { backgroundColor: colores.fondo }, // Cabecera del mismo color que el fondo.
-        headerShadowVisible: false, // Sin línea de sombra bajo la cabecera.
-        headerTitleStyle: { color: colores.texto, fontWeight: '800', fontSize: 20 }, // Título en negrita.
-        sceneStyle: { backgroundColor: colores.fondo }, // Fondo de cada pestaña.
-        // Las pestañas que no se están viendo se "congelan": no se vuelven a dibujar con cada cambio
-        // de datos hasta que vuelves a ellas. La app va más fluida al apuntar o importar movimientos.
-        freezeOnBlur: true,
+        headerShown: false, // Cada pestaña dibuja su cabecera de cristal (en Pantalla).
+        sceneStyle: { backgroundColor: 'transparent' }, // Fondo transparente: se ve el aura.
+        animation: reducido ? 'none' : 'shift', // Cambio de pestaña con un pequeño desplazamiento.
       }}
     >
-      {/* Pestaña Inicio (página principal): dinero total y cuentas. En la cabecera, el logo centrado en lugar del título. */}
+      {/* Pestaña Inicio (página principal): dinero total, accesos rápidos, tu mes y tus cuentas. */}
       <Tabs.Screen
         name="index"
-        options={{
-          title: 'Auren Finance', // Título de la pestaña del navegador.
-          headerTitle: () => <LogoCabecera />, // Logo en la cabecera.
-          headerTitleAlign: 'center', // Centrado.
-          tabBarLabel: t('Inicio'), // Texto de la barra de pestañas.
-          tabBarIcon: iconoPestana('home', 'home-outline'), // Icono.
-        }}
+        options={{ title: 'Auren Finance', tabBarLabel: t('Inicio'), tabBarIcon: iconoPestana('home', 'home-outline') }}
       />
       {/* Pestaña Resumen (del periodo elegido arriba). */}
       <Tabs.Screen
@@ -71,16 +65,19 @@ export default function LayoutPestanas() {
         options={{ title: t('Resumen'), tabBarLabel: t('Resumen'), tabBarIcon: iconoPestana('pie-chart', 'pie-chart-outline') }}
       />
       {/* Pestaña Movimientos. */}
-      <Tabs.Screen name="movimientos" options={{ title: t('Movimientos'), tabBarIcon: iconoPestana('swap-vertical', 'swap-vertical-outline') }} />
-      {/* Pestaña Plan: título largo en la cabecera y corto en la barra. */}
+      <Tabs.Screen
+        name="movimientos"
+        options={{ title: t('Movimientos'), tabBarLabel: t('Movimientos'), tabBarIcon: iconoPestana('swap-vertical', 'swap-vertical-outline') }}
+      />
+      {/* Pestaña Plan: ingresos mensuales y gastos fijos. */}
       <Tabs.Screen
         name="plan"
-        options={{ title: t('Ingresos y gastos fijos'), tabBarLabel: t('Plan'), tabBarIcon: iconoPestana('calendar', 'calendar-outline') }}
+        options={{ title: t('Plan mensual'), tabBarLabel: t('Plan'), tabBarIcon: iconoPestana('calendar', 'calendar-outline') }}
       />
-      {/* Pestaña Configuración: reparto, apariencia y ajustes. */}
+      {/* Pestaña Ajustes. */}
       <Tabs.Screen
         name="configuracion"
-        options={{ title: t('Configuración'), tabBarLabel: t('Ajustes'), tabBarIcon: iconoPestana('settings', 'settings-outline') }}
+        options={{ title: t('Ajustes'), tabBarLabel: t('Ajustes'), tabBarIcon: iconoPestana('settings', 'settings-outline') }}
       />
     </Tabs>
   );
