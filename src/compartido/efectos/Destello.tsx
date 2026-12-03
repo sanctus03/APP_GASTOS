@@ -8,13 +8,15 @@
 // Rendimiento:
 //   - Solo en la web: es una animación CSS de "transform" que hace la tarjeta
 //     gráfica, sin JavaScript mientras dura.
+//   - No se pone en la página hasta que toca cruzar: así no añade trabajo al
+//     abrir una pantalla o cambiar de pestaña, que es cuando más se nota.
 //   - Al terminar, el destello se quita de la página (no deja capas ni se
 //     repite al volver a una pestaña congelada).
 //   - En el móvil y con "Reducir movimiento" (del móvil o de Ajustes) no se
 //     dibuja nada.
 // =============================================================================
 
-// useEffect programa el final; useState recuerda si ya terminó.
+// useEffect programa la entrada y el final; useState recuerda en qué fase está.
 import { useEffect, useState } from 'react';
 // Platform distingue la web; StyleSheet crea estilos; View es una caja.
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
@@ -28,31 +30,34 @@ const DURACION = 1100;
 // Propiedades.
 interface Props {
   esquinas: number; // Radio de las esquinas de la pieza (el destello no se sale de ella).
-  retraso?: number; // Milisegundos de espera antes de cruzar (para que la pieza ya esté a la vista).
+  retraso?: number; // Milisegundos de espera antes de cruzar (para que la pieza ya esté a la vista y la pantalla, quieta).
 }
 
 // Componente Destello: se pone como último hijo de una pieza con "position: relative" (lo normal).
 export function Destello({ esquinas, retraso = 420 }: Props) {
   // ¿Hay que reducir el movimiento?
   const reducido = useMovimientoReducido();
-  // ¿Ya cruzó? (entonces no se dibuja nada).
-  const [terminado, setTerminado] = useState(false);
-  // Al aparecer, programamos su final (cuando la franja ya ha salido por la derecha).
+  // Fase: esperando su turno, cruzando o ya terminado (solo se dibuja mientras cruza).
+  const [fase, setFase] = useState<'esperando' | 'cruzando' | 'terminado'>('esperando');
+  // Al aparecer, programamos la entrada (tras el retraso) y el final (cuando la franja ya ha salido por la derecha).
   useEffect(() => {
-    // Sin animación (móvil o movimiento reducido) no hay nada que programar.
-    if (Platform.OS !== 'web' || reducido) return;
-    // Quitamos el destello al acabar.
-    const temporizador = setTimeout(() => setTerminado(true), retraso + DURACION + 60);
+    // Sin animación (móvil o movimiento reducido), o si ya cruzó, no hay nada que programar.
+    if (Platform.OS !== 'web' || reducido || fase === 'terminado') return;
+    // Siguiente fase y cuándo llega: entrar tras el retraso; salir al acabar el cruce.
+    const temporizador = setTimeout(
+      () => setFase(fase === 'esperando' ? 'cruzando' : 'terminado'), // Pasamos a la siguiente fase.
+      fase === 'esperando' ? retraso : DURACION + 60, // Cuándo.
+    );
     // Si la pieza desaparece antes, cancelamos el temporizador.
     return () => clearTimeout(temporizador);
-  }, [reducido, retraso]);
-  // Nada que dibujar fuera de la web, con movimiento reducido o al terminar.
-  if (Platform.OS !== 'web' || reducido || terminado) return null;
+  }, [reducido, retraso, fase]);
+  // Solo se dibuja mientras cruza, en la web y sin movimiento reducido.
+  if (Platform.OS !== 'web' || reducido || fase !== 'cruzando') return null;
   // Marco con la forma de la pieza (recorta la franja) y la franja que cruza.
   return (
     <View pointerEvents="none" style={[estilos.marco, { borderRadius: esquinas }]}>
-      {/* Franja de luz inclinada que cruza con su retraso. */}
-      <View style={[estilos.franja, { animationDelay: `${retraso}ms` } as ViewStyle]} />
+      {/* Franja de luz inclinada que cruza. */}
+      <View style={estilos.franja} />
     </View>
   );
 }
@@ -80,6 +85,6 @@ const estilos = StyleSheet.create({
     ],
     animationDuration: `${DURACION}ms`, // Duración.
     animationTimingFunction: 'cubic-bezier(0.45, 0, 0.2, 1)', // Arranca y frena con suavidad.
-    animationFillMode: 'both', // Escondida durante el retraso y al acabar.
+    animationFillMode: 'both', // Fuera de la pieza antes de empezar y al acabar.
   } as ViewStyle,
 });
