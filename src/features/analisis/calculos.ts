@@ -28,17 +28,17 @@ import { CATEGORIA_INTERESES } from '@/features/cuentas/intereses';
 // Tipo Cuenta.
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Movimientos de un mes y suma de importes.
-import { movimientosDelMes, sumarImportes } from '@/features/movimientos/calculos';
+import { movimientosDelMes, quesitosPorCategoria, sumarImportes, type QuesitoCategoria } from '@/features/movimientos/calculos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Meses del periodo y distancia entre meses.
-import { mesesDelPeriodo, mesesEntre, type RangoMeses } from '@/features/periodo/periodo';
+import { esUnMes, mesesDelPeriodo, mesesEntre, type RangoMeses } from '@/features/periodo/periodo';
 // Saber si un ingreso o gasto fijo está marcado en un mes.
 import { estaMarcado } from '@/features/plan-mensual/calculos';
 // Previsión de cada cuenta.
 import { previsionDeCuenta, tienePrevision, type PuntoPrevision } from '@/features/prevision/calculos';
 // Cálculo de un mes (el mismo que usa el resumen de un mes).
-import { calcularResumenMes, type DatosResumen } from '@/features/resumen/capacidad';
+import { calcularResumenMes, mediaGastoVariable, type DatosResumen, type ResumenMes } from '@/features/resumen/capacidad';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -108,7 +108,7 @@ export function calcularResumenPeriodo(datos: DatosResumen, periodo: RangoMeses,
       objetivoAhorro: redondear(resumen.objetivoAhorro + resumen.objetivoInversion), // Objetivo del reparto.
       objetivosPorSeccion: resumen.objetivosPorSeccion, // Dinero de cada sección.
       rendimientos, // Intereses y dividendos.
-      conPrevistos: datos.recurrentes.some((r) => !estaMarcado(datos.movimientos, r.id, mes)), // ¿Hay previstos?
+      conPrevistos: hayPrevistosEnMes(datos, mes), // ¿Hay previstos?
     };
   });
   // Solo cuentan los meses con datos.
@@ -337,4 +337,98 @@ export function acumuladoPorDia(movimientos: Movimiento[], mes: string, hoy: str
   }
   // Resultado.
   return { dias, ingresos, gastos };
+}
+
+// -----------------------------------------------------------------------------
+// Lo que enseña la pestaña Resumen del periodo (un mes o varios)
+// -----------------------------------------------------------------------------
+// Resumen enseña lo mismo con un mes que con varios (balance, reparto, gastos por
+// categoría...), pero las cifras salen de sitios distintos:
+//   - Con UN mes: del cálculo de ese mes (con los fijos previstos aunque el mes
+//     aún no tenga movimientos, y con la capacidad y el ritmo de gasto).
+//   - Con VARIOS meses: de la suma de los meses que ya tienen datos.
+// Esta función decide eso en un solo sitio, así la pantalla solo dibuja.
+
+// Cifras principales del balance (vienen del resumen de un mes o del periodo).
+export interface CifrasBalance {
+  ingresos: number; // Todo lo que entró.
+  gastosFijos: number; // Gastos fijos.
+  gastosDiaADia: number; // Gastos del día a día.
+  ahorro: number; // Lo que sobró (negativo si faltó).
+  tasaAhorro: number | null; // Parte de lo ganado que sobró (0 a 1), o null sin ingresos.
+  hayPrevistos: boolean; // Si se usan importes previstos de fijos sin marcar.
+}
+
+// Todo lo que enseña Resumen para el periodo elegido.
+export interface VistaPeriodo {
+  unMes: boolean; // ¿El periodo es un solo mes?
+  resumenMes: ResumenMes; // Cálculo completo del último mes del periodo (capacidad, ritmo de gasto...).
+  resumenPeriodo: ResumenPeriodo; // Suma de los meses del periodo (tabla y gráfico de varios meses).
+  cifras: CifrasBalance; // Cifras del balance: del mes (con previstos) o del periodo.
+  objetivosPorSeccion: { id: string; importe: number }[]; // Dinero de cada sección del reparto en el periodo.
+  objetivo: number; // Objetivo de ahorro + inversión del periodo.
+  gastos: Movimiento[]; // Gastos del periodo (fijos y del día a día), para los quesitos por categoría.
+  quesitos: QuesitoCategoria[]; // Quesitos del gráfico de gastos por categoría.
+  totalGastos: number; // Total gastado (la suma de los quesitos).
+  diario: AcumuladoDiario | null; // Ingresos y gastos acumulados día a día (solo con un mes).
+  media: number | null; // Gasto del día a día medio de los 3 meses anteriores (para la capacidad).
+  sinEmpezar: boolean; // Un mes sin ingresos y sin ningún movimiento: se enseña la guía de primeros pasos.
+  periodoVacio: boolean; // Varios meses sin ningún dato: se invita a apuntar o importar extractos.
+}
+
+// ¿El mes usa importes previstos? (algún ingreso mensual o gasto fijo sin marcar ese mes).
+function hayPrevistosEnMes(datos: DatosResumen, mes: string): boolean {
+  // Basta con que uno no esté marcado.
+  return datos.recurrentes.some((r) => !estaMarcado(datos.movimientos, r.id, mes));
+}
+
+// Calcula lo que enseña Resumen. El mes elegido es siempre el último del periodo
+// (al elegir un rango, el almacén pone como mes elegido su último mes).
+export function calcularVistaPeriodo(datos: DatosResumen, periodo: RangoMeses, hoy: string): VistaPeriodo {
+  // ¿Es un solo mes?
+  const unMes = esUnMes(periodo);
+  // Mes elegido: el último del periodo.
+  const mes = periodo.hasta;
+  // Cálculo completo del mes elegido (capacidad, reparto... de un mes).
+  const resumenMes = calcularResumenMes(datos, mes, hoy);
+  // Cálculo del periodo (suma de sus meses con datos).
+  const resumenPeriodo = calcularResumenPeriodo(datos, periodo, hoy);
+  // Cifras del balance: del mes (con previstos) o del periodo.
+  const cifras: CifrasBalance = unMes
+    ? {
+        ingresos: resumenMes.ingresosTotales, // Ingresos del mes.
+        gastosFijos: resumenMes.gastosFijos, // Fijos del mes.
+        gastosDiaADia: resumenMes.gastosVariables, // Día a día del mes.
+        ahorro: resumenMes.balance, // Lo que sobra.
+        tasaAhorro: resumenMes.ingresosTotales > 0 ? resumenMes.balance / resumenMes.ingresosTotales : null, // Tasa.
+        hayPrevistos: hayPrevistosEnMes(datos, mes), // ¿Previstos?
+      }
+    : {
+        ingresos: resumenPeriodo.ingresos, // Ingresos del periodo.
+        gastosFijos: resumenPeriodo.gastosFijos, // Fijos del periodo.
+        gastosDiaADia: resumenPeriodo.gastosDiaADia, // Día a día del periodo.
+        ahorro: resumenPeriodo.ahorro, // Lo que sobró.
+        tasaAhorro: resumenPeriodo.tasaAhorro, // Tasa.
+        hayPrevistos: resumenPeriodo.hayPrevistos, // ¿Previstos?
+      };
+  // Gastos del periodo: con un mes, todos los del mes; con varios, los de los meses que se cuentan.
+  const gastos = unMes ? movimientosDelMes(datos.movimientos, mes).filter((m) => m.tipo === 'gasto') : resumenPeriodo.gastosDelPeriodo;
+  // Quesitos de los gastos por categoría.
+  const quesitos = quesitosPorCategoria(gastos);
+  // Devolvemos todo junto.
+  return {
+    unMes, // ¿Un mes?
+    resumenMes, // Cálculo del mes.
+    resumenPeriodo, // Cálculo del periodo.
+    cifras, // Cifras del balance.
+    objetivosPorSeccion: unMes ? resumenMes.objetivosPorSeccion : resumenPeriodo.objetivosPorSeccion, // Objetivos del reparto.
+    objetivo: unMes ? resumenMes.objetivoAhorro + resumenMes.objetivoInversion : resumenPeriodo.objetivoAhorro, // Ahorro + inversión.
+    gastos, // Gastos del periodo.
+    quesitos, // Quesitos.
+    totalGastos: quesitos.reduce((suma, q) => suma + q.total, 0), // Total de los quesitos.
+    diario: unMes ? acumuladoPorDia(datos.movimientos, mes, hoy) : null, // Día a día (solo un mes).
+    media: mediaGastoVariable(datos.movimientos, mes), // Gasto medio de los meses anteriores.
+    sinEmpezar: unMes && resumenMes.estado === 'sin-ingresos' && datos.movimientos.length === 0, // ¿Guía de inicio?
+    periodoVacio: !unMes && resumenPeriodo.mesesConDatos.length === 0, // ¿Varios meses sin datos?
+  };
 }

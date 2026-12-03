@@ -45,6 +45,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - La versión está en `app.json` y `package.json` (`1.6.5`…). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión.
 - Cada versión nueva se apunta **al principio de `CHANGELOG.md`** (y en la tabla «Versiones» del `README.md`) y, al fusionar en `main`, se crea su etiqueta `vX.Y` (o `vX.Y.Z`) en ese commit y su **Release separada** en GitHub con las mismas notas y el enlace «compare» con la versión anterior.
 - Cada vez que se mejora algo visible, se **rehacen las capturas** de `docs/capturas` (390×844 a 2x = 780×1688, con los datos de ejemplo) y se suben con el mismo cambio.
+- **En cada cambio de versión**, sin esperar a que se pida, se aplica la habilidad `/improve-codebase-architecture` (plugin de Matt Pocock, abajo): se revisa el código, se aplican las mejoras claras que no cambian nada visible (con sus tests) y se apunta el resultado en [`docs/arquitectura/README.md`](docs/arquitectura/README.md), incluido lo descartado y por qué, para no volver a proponerlo.
 - Nunca cambies los nombres internos de almacenamiento (`cuentas-claras-datos`, `auric-boveda`, `auric-preferencias`, los contextos `auric-*-v1`, la marca `"app": "cuentas-claras"` de las copias ni `cuentasclaras` en `app.json`): los datos guardados de los usuarios dejarían de abrirse.
 
 ## Plugins de Claude Code

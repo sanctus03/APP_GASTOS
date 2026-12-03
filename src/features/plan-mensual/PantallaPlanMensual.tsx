@@ -37,14 +37,10 @@ import { useAlmacen } from '@/datos/almacen';
 import { useMoneda } from '@/datos/useMoneda';
 // Categorías (para el icono de cada fila).
 import { buscarCategoria } from '@/features/movimientos/categorias';
-// Cálculos de movimientos.
-import { sumarImportes } from '@/features/movimientos/calculos';
 // Tipos de movimiento.
 import type { TipoMovimiento } from '@/features/movimientos/tipos';
-// Cálculos del plan mensual.
-import { movimientosDeRecurrente, totalRecurrentesDelMes } from './calculos';
-// Tipos del plan mensual.
-import type { Recurrente } from './tipos';
+// Plan del mes: filas con su estado (cobrado/pagado o previsto) y totales.
+import { planDelMes, type FilaPlan } from './calculos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 // Botón "+" con el menú "¿Qué quieres apuntar?".
@@ -71,32 +67,15 @@ export default function PantallaPlanMensual() {
   // Función para mostrar importes.
   const dinero = useMoneda();
 
-  // Ingresos mensuales ordenados por día del mes.
-  const ingresos = recurrentes.filter((r) => r.tipo === 'ingreso').sort((a, b) => a.diaDelMes - b.diaDelMes);
-  // Gastos fijos ordenados por día del mes.
-  const fijos = recurrentes.filter((r) => r.tipo === 'gasto').sort((a, b) => a.diaDelMes - b.diaDelMes);
-  // Total de ingresos mensuales de este mes (reales + previstos).
-  const totalIngresos = totalRecurrentesDelMes(recurrentes, movimientos, mes, 'ingreso');
-  // Total de gastos fijos de este mes (reales + previstos).
-  const totalFijos = totalRecurrentesDelMes(recurrentes, movimientos, mes, 'gasto');
-  // Lo que queda libre tras los gastos fijos.
-  const libre = totalIngresos - totalFijos;
-  // ¿Cuántos están ya marcados este mes? (para las barras de progreso).
-  const cobrados = ingresos.filter((r) => movimientosDeRecurrente(movimientos, r.id, mes).length > 0); // Ingresos cobrados.
-  const pagados = fijos.filter((r) => movimientosDeRecurrente(movimientos, r.id, mes).length > 0); // Fijos pagados.
-  // Dinero de gastos fijos que falta por pagar (los no marcados, con su importe previsto).
-  const faltaPagar = fijos.filter((r) => !pagados.includes(r)).reduce((total, r) => total + r.importe, 0);
+  // Plan del mes: filas de ingresos y fijos con su estado, totales, lo libre y lo que falta por pagar
+  // (todo se calcula en plan-mensual/calculos.ts, igual que en el asistente).
+  const { ingresos, fijos, totalIngresos, totalFijos, libre, cobrados, pagados, faltaPagar } = planDelMes(recurrentes, movimientos, mes);
   // ¿Hay algo configurado? (si no, el resumen invita a empezar).
   const hayPlan = recurrentes.length > 0;
 
   // Dibuja la fila de un ingreso mensual o gasto fijo, con su casilla de "cobrado/pagado".
-  function fila(recurrente: Recurrente) {
-    // Movimientos reales de este recurrente en el mes.
-    const reales = movimientosDeRecurrente(movimientos, recurrente.id, mes);
-    // Está marcado si tiene algún movimiento real.
-    const marcado = reales.length > 0;
-    // Importe a mostrar: el real si está marcado, el previsto si no.
-    const importe = marcado ? sumarImportes(reales) : recurrente.importe;
+  function fila({ recurrente, marcado, importe }: FilaPlan) {
+    // (marcado = ya cobrado/pagado este mes; importe = el real si está marcado, el previsto si no).
     // Categoría para el icono.
     const categoria = buscarCategoria(recurrente.categoriaId);
     // Nombre de la cuenta asociada, si la hay.
@@ -154,9 +133,9 @@ export default function PantallaPlanMensual() {
             {ingresos.length > 0 ? (
               <View style={estilos.progreso}>
                 {/* Barra de lo cobrado. */}
-                <BarraProgreso proporcion={cobrados.length / ingresos.length} color={colores.ingreso} alto={8} />
+                <BarraProgreso proporcion={cobrados / ingresos.length} color={colores.ingreso} alto={8} />
                 {/* "Cobrados 1 de 2". */}
-                <Text style={estilos.progresoTexto}>{t('Cobrados {0} de {1}', cobrados.length, ingresos.length)}</Text>
+                <Text style={estilos.progresoTexto}>{t('Cobrados {0} de {1}', cobrados, ingresos.length)}</Text>
               </View>
             ) : null}
             {/* Gastos fijos: total y progreso de lo pagado. */}
@@ -164,10 +143,10 @@ export default function PantallaPlanMensual() {
             {fijos.length > 0 ? (
               <View style={estilos.progreso}>
                 {/* Barra de lo pagado. */}
-                <BarraProgreso proporcion={pagados.length / fijos.length} color={colores.gasto} alto={8} />
+                <BarraProgreso proporcion={pagados / fijos.length} color={colores.gasto} alto={8} />
                 {/* "Pagados 3 de 5 · faltan 120 €". */}
                 <Text style={estilos.progresoTexto}>
-                  {t('Pagados {0} de {1}', pagados.length, fijos.length)}
+                  {t('Pagados {0} de {1}', pagados, fijos.length)}
                   {faltaPagar > 0 ? ` · ${t('faltan {0}', dinero(faltaPagar))}` : ''}
                 </Text>
               </View>

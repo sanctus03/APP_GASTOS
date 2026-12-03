@@ -34,7 +34,7 @@ import { useMoneda } from '@/datos/useMoneda';
 // Funciones del periodo.
 import { esUnMes, nombreMesSolo, nombrePeriodo, type RangoMeses } from '@/features/periodo/periodo';
 // Cálculos del análisis.
-import type { AcumuladoDiario, GananciasPeriodo, MesAnalizado } from './calculos';
+import type { AcumuladoDiario, CifrasBalance, GananciasPeriodo, MesAnalizado } from './calculos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -42,16 +42,6 @@ import { t } from '@/compartido/idioma/traducir';
 function mesCorto(mes: string): string {
   // Tres primeras letras en minúscula.
   return mesEnFrase(nombreMesSolo(mes).slice(0, 3));
-}
-
-// Cifras principales del balance (vienen del resumen de un mes o del periodo).
-export interface CifrasBalance {
-  ingresos: number; // Todo lo que entró.
-  gastosFijos: number; // Gastos fijos.
-  gastosDiaADia: number; // Gastos del día a día.
-  ahorro: number; // Lo que sobró (negativo si faltó).
-  tasaAhorro: number | null; // Parte de lo ganado que sobró (0 a 1), o null sin ingresos.
-  hayPrevistos: boolean; // Si se usan importes previstos de fijos sin marcar.
 }
 
 // -----------------------------------------------------------------------------

@@ -46,17 +46,19 @@ import { infoTipoCuenta, type Cuenta } from '@/features/cuentas/tipos';
 // Categorías (para la lista de lo añadido).
 import { buscarCategoria } from '@/features/movimientos/categorias';
 // Tipos de movimiento.
-import type { Movimiento, TipoMovimiento } from '@/features/movimientos/tipos';
+import type { Movimiento } from '@/features/movimientos/tipos';
 // Análisis del texto del extracto.
 import { analizarExtracto, type ResultadoAnalisis } from './analizar';
 // Categoría propuesta al cambiar el tipo.
 import { adivinarCategoria } from './categorizar';
 // Comparación con lo que ya hay y creación de movimientos.
-import { buscarCoincidencias, crearMovimientosImportados, type Coincidencia } from './comparar';
+import { buscarCoincidencias, type Coincidencia } from './comparar';
 // Cuenta del extracto y su saldo.
-import { DIAS_EXTRACTO_RECIENTE, ibanDelExtracto, reconocerCuenta, saldoTrasImportar, type CuentaReconocida, type MotivoSaldo } from './cuenta';
+import { DIAS_EXTRACTO_RECIENTE, ibanDelExtracto, reconocerCuenta, type CuentaReconocida, type MotivoSaldo } from './cuenta';
 // Fila de la lista de revisión.
 import { FilaExtracto } from './FilaExtracto';
+// Qué hace una importación (la misma cuenta para la vista previa y para guardar).
+import { aplicarCambios, contarEstados, incluidaPorDefecto, prepararImportacion, type CambioFila } from './importacion';
 // Lectura del PDF (en la web; en la app nativa no está disponible).
 import { elegirYLeerPdf, ErrorPdf, PUEDE_LEER_PDF } from './leerPdf';
 // Tipo de cada movimiento encontrado.
@@ -66,13 +68,6 @@ import { t } from '@/compartido/idioma/traducir';
 
 // Fases de la pantalla.
 type Fase = 'inicio' | 'leyendo' | 'revision' | 'hecho';
-
-// Cambios que hace el usuario en una fila (solo al revisar antes de añadir).
-interface CambioFila {
-  incluir?: boolean; // Si se añade (si no se indica, se decide según si ya estaba).
-  tipo?: TipoMovimiento; // Gasto o ingreso.
-  categoriaId?: string; // Categoría.
-}
 
 // Resultado de una importación (para mostrarlo y poder deshacerla).
 interface Importacion {
@@ -85,12 +80,6 @@ interface Importacion {
   duplicados: number; // Movimientos que ya estaban en la app.
   traspasos: number; // Traspasos entre cuentas (no añadidos).
   fijos: number; // Cobros y pagos de fijos enlazados.
-}
-
-// ¿Se añade la fila si el usuario no dice nada? Todo menos lo ya apuntado y los traspasos.
-function incluidaPorDefecto(coincidencia: Coincidencia | undefined): boolean {
-  // Ni duplicados ni traspasos.
-  return coincidencia?.estado !== 'duplicado' && coincidencia?.estado !== 'traspaso';
 }
 
 // Mensaje para cada problema al leer el PDF.
@@ -161,10 +150,7 @@ export default function PantallaImportarExtracto() {
   // Datos de la cuenta elegida.
   const datosCuenta = cuentas.find((c) => c.id === cuenta) ?? null;
   // Filas del extracto con los cambios del usuario aplicados.
-  const filas = useMemo(
-    () => (analisis?.movimientos ?? []).map((m) => ({ ...m, tipo: cambios[m.id]?.tipo ?? m.tipo, categoriaId: cambios[m.id]?.categoriaId ?? m.categoriaId })),
-    [analisis, cambios],
-  );
+  const filas = useMemo(() => aplicarCambios(analisis?.movimientos ?? [], cambios), [analisis, cambios]);
   // Qué pasa con cada fila (nuevo, ya apuntado, fijo o traspaso).
   const coincidencias = useMemo(
     () => buscarCoincidencias(filas, movimientos, recurrentes, cuenta, cuentas), // Comparación.
@@ -176,21 +162,25 @@ export default function PantallaImportarExtracto() {
   const elegidas = filas.filter((f) => incluida(f.id));
   // Meses del extracto, en orden.
   const meses = [...new Set(filas.map((f) => mesDeFecha(f.fecha)))].sort();
-  // Recuentos para la revisión.
-  const duplicados = filas.filter((f) => coincidencias[f.id]?.estado === 'duplicado').length;
-  const fijos = filas.filter((f) => coincidencias[f.id]?.estado === 'fijo').length;
-  const traspasos = filas.filter((f) => coincidencias[f.id]?.estado === 'traspaso').length;
-  // Cómo quedaría el saldo con lo elegido (para la revisión).
+  // Recuentos para la revisión: ya apuntadas, cobros o pagos de fijos y traspasos.
+  const { duplicado: duplicados, fijo: fijos, traspaso: traspasos } = contarEstados(coincidencias);
+  // Cómo quedaría el saldo con lo elegido (vista previa: la misma cuenta que al añadir, sin guardar nada).
   const saldoPrevisto =
     fase === 'revision' && datosCuenta && analisis
-      ? saldoTrasImportar(
-          datosCuenta,
-          analisis.saldoFinal,
-          analisis.hasta,
-          crearMovimientosImportados(elegidas, coincidencias, recurrentes, cuenta, () => 'previo'),
-          movimientos,
-          hoyTexto(),
-        )
+      ? prepararImportacion({
+          filas: elegidas, // Filas elegidas.
+          coincidencias, // Situación de todas las filas.
+          recurrentes, // Fijos.
+          cuentas, // Cuentas.
+          existentes: movimientos, // Lo que ya hay.
+          cuentaId: cuenta, // Cuenta del extracto.
+          saldoFinal: analisis.saldoFinal, // Saldo final del extracto.
+          hasta: analisis.hasta, // Último día del extracto.
+          numero, // Últimas cifras del IBAN.
+          iban: ibanLeido, // IBAN completo.
+          hoy: hoyTexto(), // Hoy.
+          crearId: () => 'previo', // Ids provisionales (no se guarda nada).
+        }).saldo
       : null;
 
   // Cambia algo de una fila.
@@ -216,33 +206,36 @@ export default function PantallaImportarExtracto() {
     numeroCuenta: string | null, // Últimas cifras del IBAN.
     ibanCuenta: string | null, // IBAN completo del extracto (si viene sin tapar).
   ) {
-    // Movimientos de la app a partir de las filas.
-    const nuevos = crearMovimientosImportados(filasAnadir, todas, recurrentes, idCuenta, crearId);
-    // Cuenta tal como está ahora.
-    const anterior = cuentas.find((c) => c.id === idCuenta) ?? null;
-    // Saldo nuevo de la cuenta.
-    const saldo = anterior ? saldoTrasImportar(anterior, resultado.saldoFinal, resultado.hasta, nuevos, movimientos, hoyTexto()) : null;
+    // Preparamos la importación (la misma cuenta que la vista previa, ahora con ids de verdad).
+    const plan = prepararImportacion({
+      filas: filasAnadir, // Filas que se añaden.
+      coincidencias: todas, // Situación de todas las filas.
+      recurrentes, // Fijos.
+      cuentas, // Cuentas.
+      existentes: movimientos, // Lo que ya hay.
+      cuentaId: idCuenta, // Cuenta del extracto.
+      saldoFinal: resultado.saldoFinal, // Saldo final del extracto.
+      hasta: resultado.hasta, // Último día del extracto.
+      numero: numeroCuenta, // Últimas cifras del IBAN.
+      iban: ibanCuenta, // IBAN completo.
+      hoy: hoyTexto(), // Hoy.
+      crearId, // Ids nuevos.
+    });
     // Guardamos los movimientos y los cambios de la cuenta.
-    importarMovimientos(
-      nuevos,
-      anterior && saldo
-        ? { cuentaId: anterior.id, saldo: saldo.saldo, numero: numeroCuenta, iban: ibanCuenta, hasta: resultado.hasta }
-        : undefined,
-    );
-    // Estados de las filas del extracto.
-    const estados = Object.values(todas).map((c) => c.estado);
+    importarMovimientos(plan.movimientos, plan.cambioCuenta);
     // Guardamos el resumen y pasamos a la fase final.
     setImportacion({
-      movimientos: nuevos, // Lo añadido.
-      meses: [...new Set(nuevos.map((m) => mesDeFecha(m.fecha)))].sort(), // Meses cambiados.
-      cuentaAnterior: anterior, // Para deshacer.
-      saldoNuevo: saldo?.saldo ?? null, // Saldo nuevo.
-      motivoSaldo: saldo?.motivo ?? null, // Qué se ha hecho con el saldo.
+      movimientos: plan.movimientos, // Lo añadido.
+      meses: plan.meses, // Meses cambiados.
+      cuentaAnterior: plan.cuentaAnterior, // Para deshacer.
+      saldoNuevo: plan.saldo?.saldo ?? null, // Saldo nuevo.
+      motivoSaldo: plan.saldo?.motivo ?? null, // Qué se ha hecho con el saldo.
       hasta: resultado.hasta, // Último día del extracto.
-      duplicados: estados.filter((e) => e === 'duplicado').length, // Ya estaban.
-      traspasos: estados.filter((e) => e === 'traspaso').length, // Traspasos.
-      fijos: nuevos.filter((m) => m.recurrenteId).length, // Fijos enlazados.
+      duplicados: plan.duplicados, // Ya estaban.
+      traspasos: plan.traspasos, // Traspasos.
+      fijos: plan.fijos, // Fijos enlazados.
     });
+    // Pasamos a la fase final.
     setFase('hecho');
   }
 

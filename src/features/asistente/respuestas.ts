@@ -26,7 +26,7 @@ import { buscarCategoria } from '@/features/movimientos/categorias';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Si un ingreso o gasto fijo ya se marcó este mes.
-import { estaMarcado } from '@/features/plan-mensual/calculos';
+import { planDelMes } from '@/features/plan-mensual/calculos';
 // Tipo Recurrente.
 import type { Recurrente } from '@/features/plan-mensual/tipos';
 // Nombre de las secciones del reparto.
@@ -298,16 +298,16 @@ function categoriaTop(datos: DatosAsistente): string {
 
 // Gastos fijos y cuáles quedan por pagar.
 function gastosFijos(datos: DatosAsistente): string {
-  // Gastos fijos.
-  const fijos = datos.recurrentes.filter((r) => r.tipo === 'gasto').sort((a, b) => a.diaDelMes - b.diaDelMes);
+  // Plan del mes actual (el mismo cálculo que la pantalla Plan).
+  const plan = planDelMes(datos.recurrentes, datos.movimientos, datos.hoy.slice(0, 7));
+  // Gastos fijos (ordenados por día del mes).
+  const fijos = plan.fijos.map((f) => f.recurrente);
   // Sin fijos.
   if (fijos.length === 0) return 'No tienes gastos fijos configurados. Añádelos en **Plan → Añadir gasto fijo** (alquiler, luz, internet, suscripciones...).';
-  // Mes actual.
-  const mes = datos.hoy.slice(0, 7);
-  // Total al mes.
+  // Total al mes (lo previsto de cada fijo).
   const total = fijos.reduce((suma, f) => suma + f.importe, 0);
-  // Pendientes de pagar este mes.
-  const pendientes = fijos.filter((f) => !estaMarcado(datos.movimientos, f.id, mes));
+  // Pendientes de pagar este mes (los que aún no están marcados como pagados).
+  const pendientes = plan.fijos.filter((f) => !f.marcado).map((f) => f.recurrente);
   // Líneas.
   const lineas = [`Tienes ${fijos.length} ${fijos.length === 1 ? 'gasto fijo' : 'gastos fijos'} por **${datos.dinero(total)} al mes**.`];
   // Pendientes.
@@ -315,7 +315,7 @@ function gastosFijos(datos: DatosAsistente): string {
   // Lista de pendientes.
   else {
     // Título.
-    lineas.push(`Por pagar este mes (${datos.dinero(pendientes.reduce((s, f) => s + f.importe, 0))}):`);
+    lineas.push(`Por pagar este mes (${datos.dinero(plan.faltaPagar)}):`); // Lo mismo que «faltan» en la pantalla Plan.
     // Una línea por pendiente (como mucho 8).
     for (const f of pendientes.slice(0, 8)) lineas.push(`• ${f.nombre}: ${datos.dinero(f.importe)} · día ${f.diaDelMes}`);
   }
@@ -325,16 +325,14 @@ function gastosFijos(datos: DatosAsistente): string {
 
 // Ingresos mensuales.
 function ingresosFijos(datos: DatosAsistente): string {
-  // Ingresos mensuales.
-  const ingresos = datos.recurrentes.filter((r) => r.tipo === 'ingreso').sort((a, b) => a.diaDelMes - b.diaDelMes);
+  // Ingresos mensuales del mes actual con su estado (el mismo cálculo que la pantalla Plan).
+  const ingresos = planDelMes(datos.recurrentes, datos.movimientos, datos.hoy.slice(0, 7)).ingresos;
   // Sin ingresos.
   if (ingresos.length === 0) return SIN_INGRESOS;
-  // Mes actual.
-  const mes = datos.hoy.slice(0, 7);
-  // Líneas.
-  const lineas = [`Tus ingresos mensuales suman **${datos.dinero(ingresos.reduce((s, r) => s + r.importe, 0))}**:`];
-  // Una por ingreso.
-  for (const r of ingresos) lineas.push(`• ${r.nombre}: ${datos.dinero(r.importe)} · día ${r.diaDelMes}${estaMarcado(datos.movimientos, r.id, mes) ? ' · cobrado ✓' : ' · pendiente'}`);
+  // Líneas (con lo previsto de cada ingreso).
+  const lineas = [`Tus ingresos mensuales suman **${datos.dinero(ingresos.reduce((s, f) => s + f.recurrente.importe, 0))}**:`];
+  // Una por ingreso, diciendo si ya está cobrado este mes.
+  for (const { recurrente: r, marcado } of ingresos) lineas.push(`• ${r.nombre}: ${datos.dinero(r.importe)} · día ${r.diaDelMes}${marcado ? ' · cobrado ✓' : ' · pendiente'}`);
   // Respuesta.
   return lineas.join('\n');
 }
@@ -482,10 +480,8 @@ function resumenGeneral(datos: DatosAsistente): string {
   const inv = resumirInversiones(datos.cuentas);
   // Línea de inversión.
   if (inv.total > 0) partes.push(`📈 Invertido: ${datos.dinero(inv.total)}.`);
-  // Fijos pendientes.
-  const mes = datos.hoy.slice(0, 7);
-  // Pendientes.
-  const pendientes = datos.recurrentes.filter((f) => f.tipo === 'gasto' && !estaMarcado(datos.movimientos, f.id, mes));
+  // Gastos fijos pendientes de pagar este mes (del Plan del mes actual).
+  const pendientes = planDelMes(datos.recurrentes, datos.movimientos, datos.hoy.slice(0, 7)).fijos.filter((f) => !f.marcado);
   // Línea.
   if (pendientes.length > 0) partes.push(`🧾 Te quedan ${pendientes.length} ${pendientes.length === 1 ? 'gasto fijo' : 'gastos fijos'} por pagar este mes.`);
   // Sin nada.

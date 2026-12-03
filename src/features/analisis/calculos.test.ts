@@ -9,7 +9,7 @@ import { seccionesBasicas } from '@/features/reparto/tipos';
 // Tipo de los datos del cálculo.
 import type { DatosResumen } from '@/features/resumen/capacidad';
 // Funciones a probar.
-import { acumuladoPorDia, beneficioPrevisto, calcularResumenPeriodo, gananciasDelPeriodo, mesesIniciados, saldoAhorroEInversion } from './calculos';
+import { acumuladoPorDia, beneficioPrevisto, calcularResumenPeriodo, calcularVistaPeriodo, gananciasDelPeriodo, mesesIniciados, saldoAhorroEInversion } from './calculos';
 
 // Crea un movimiento de prueba.
 function movimiento(datos: Partial<Movimiento> & { id: string; fecha: string; importe: number }): Movimiento {
@@ -195,4 +195,75 @@ test('acumuladoPorDia suma lo que entra y sale hasta cada día', () => {
   expect(a.gastos[14]).toBe(1500);
   // El sueldo llega el 28: aún no ha entrado nada.
   expect(a.ingresos[15]).toBe(0);
+});
+
+// Lo que enseña Resumen: las mismas preguntas con un mes o con varios.
+describe('calcularVistaPeriodo', () => {
+  // Un mes: las cifras salen del cálculo de ese mes.
+  test('con un mes usa el cálculo del mes (con su capacidad y su día a día)', () => {
+    // Abril de 2026 visto a 30 de abril.
+    const vista = calcularVistaPeriodo(datos, { desde: '2026-04', hasta: '2026-04' }, '2026-04-30');
+    // Es un solo mes.
+    expect(vista.unMes).toBe(true);
+    // Balance de abril: 2.000 de sueldo, 600 de alquiler y 900 de compras.
+    expect(vista.cifras).toEqual({ ingresos: 2000, gastosFijos: 600, gastosDiaADia: 900, ahorro: 500, tasaAhorro: 0.25, hayPrevistos: false });
+    // Objetivo de ahorro + inversión: el 30 % de 2.000.
+    expect(vista.objetivo).toBe(600);
+    // Los gastos del mes incluyen el fijo: 600 + 900.
+    expect(vista.totalGastos).toBe(1500);
+    // Hay día a día (30 días de abril) y media de los meses anteriores (marzo: 300).
+    expect(vista.diario?.dias).toHaveLength(30);
+    expect(vista.media).toBe(300);
+    // Con datos: ni guía de inicio ni periodo vacío.
+    expect(vista.sinEmpezar).toBe(false);
+    expect(vista.periodoVacio).toBe(false);
+  });
+
+  // Un mes sin movimientos: los fijos previstos cuentan igual.
+  test('con un mes sin movimientos cuenta lo previsto', () => {
+    // Mayo de 2026 visto a 10 de mayo: aún no hay nada apuntado.
+    const vista = calcularVistaPeriodo(datos, { desde: '2026-05', hasta: '2026-05' }, '2026-05-10');
+    // Sueldo y alquiler previstos.
+    expect(vista.cifras.ingresos).toBe(2000);
+    expect(vista.cifras.gastosFijos).toBe(600);
+    expect(vista.cifras.hayPrevistos).toBe(true);
+    // No hay gastos apuntados, así que no hay quesitos.
+    expect(vista.quesitos).toEqual([]);
+  });
+
+  // Varios meses: la suma de los meses con datos.
+  test('con varios meses suma solo los meses con datos', () => {
+    // De febrero a abril (febrero vacío) visto a 30 de abril.
+    const vista = calcularVistaPeriodo(datos, { desde: '2026-02', hasta: '2026-04' }, '2026-04-30');
+    // Varios meses.
+    expect(vista.unMes).toBe(false);
+    // Marzo + abril: 4.012 de ingresos, 1.200 de fijos y 1.200 del día a día.
+    expect(vista.cifras.ingresos).toBe(4012);
+    expect(vista.cifras.gastosFijos).toBe(1200);
+    expect(vista.cifras.gastosDiaADia).toBe(1200);
+    expect(vista.cifras.ahorro).toBe(1612);
+    // Objetivo: el 30 % de los ingresos de cada mes (603,60 + 600).
+    expect(vista.objetivo).toBe(1203.6);
+    // Gastos de los meses que cuentan: 600 + 300 + 600 + 900.
+    expect(vista.totalGastos).toBe(2400);
+    // Sin gráfico día a día.
+    expect(vista.diario).toBeNull();
+  });
+
+  // Varios meses sin ningún dato.
+  test('avisa si un periodo de varios meses no tiene datos', () => {
+    // 2025 entero, cuando aún no se usaba la app.
+    const vista = calcularVistaPeriodo(datos, { desde: '2025-01', hasta: '2025-12' }, '2026-04-30');
+    // Periodo vacío (y nunca la guía de inicio, que es solo para un mes).
+    expect(vista.periodoVacio).toBe(true);
+    expect(vista.sinEmpezar).toBe(false);
+  });
+
+  // Sin nada guardado: guía de primeros pasos.
+  test('con un mes y la app vacía enseña la guía de inicio', () => {
+    // Sin movimientos ni fijos.
+    const vacia = calcularVistaPeriodo({ ...datos, movimientos: [], recurrentes: [] }, { desde: '2026-04', hasta: '2026-04' }, '2026-04-10');
+    // Guía de inicio.
+    expect(vacia.sinEmpezar).toBe(true);
+  });
 });

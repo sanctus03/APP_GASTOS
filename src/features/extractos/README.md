@@ -39,6 +39,8 @@ Con **«Revisar antes de añadir»** activado, antes del paso 7 aparece la lista
 | `categorizar.ts` | Propone la categoría y detecta traspasos entre cuentas. |
 | `comparar.ts` | Detecta lo ya apuntado, los traspasos y los fijos, limpia el concepto y crea los movimientos de la app. |
 | `cuenta.ts` | Reconoce la cuenta del extracto (IBAN o banco) y calcula su saldo después de importar. Las funciones del IBAN están en [`src/features/cuentas/iban.ts`](../cuentas/iban.ts). |
+| `importacion.ts` | **Qué hace una importación** (`prepararImportacion`): movimientos nuevos, saldo y cambios de la cuenta, meses y recuentos. La pantalla la usa para la vista previa del saldo y para guardar, así lo que ves al revisar es lo que se guarda. También las filas con los cambios del usuario y qué se añade por defecto. |
+| `importacion.test.ts` | Pruebas automáticas de la importación completa (con y sin cuenta, extracto antiguo, vista previa igual a lo guardado). |
 | `PantallaImportarExtracto.tsx` | La pantalla: cuenta, PDF, resultado con saldo y deshacer, y la revisión opcional. |
 | `FilaExtracto.tsx` | Fila de la revisión: casilla, concepto, explicación e importe, con editor de tipo y categoría. |
 | `extractos.test.ts` | Pruebas automáticas con extractos de ejemplo de distintos formatos. |
