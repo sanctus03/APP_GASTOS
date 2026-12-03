@@ -18,7 +18,7 @@
 // Navegación.
 import { router } from 'expo-router';
 // Hooks de React.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 // Componentes básicos de React Native.
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 // Márgenes de la zona segura (la barra de abajo del iPhone).
@@ -69,8 +69,18 @@ function bienvenida(): Mensaje {
   };
 }
 
-// Componente de la pantalla.
+// Componente de la pantalla. Si se enciende (o se apaga) el modo privado con el chat abierto
+// (por ejemplo, al bloquearse la app), la conversación empieza de cero: las respuestas
+// anteriores podían llevar cifras. Se consigue dándole al chat una "clave" distinta.
 export default function PantallaAsistente() {
+  // ¿Modo privado? (las cifras de las respuestas salen como «•••• €»).
+  const privado = usePrivado();
+  // El chat, con una clave que cambia con el modo privado.
+  return <ChatAsistente key={privado ? 'privado' : 'normal'} privado={privado} />;
+}
+
+// El chat en sí.
+function ChatAsistente({ privado }: { privado: boolean }) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.
@@ -93,19 +103,6 @@ export default function PantallaAsistente() {
   const contexto = useRef<Contexto>({});
   // Lista con scroll (para bajar al último mensaje).
   const lista = useRef<ScrollViewInstance>(null);
-  // ¿Modo privado? (las cifras de las respuestas salen como «•••• €»).
-  const privado = usePrivado();
-
-  // Si se enciende el modo privado con el chat abierto (por ejemplo, al bloquearse la app), se borra la
-  // conversación: las respuestas anteriores podían llevar cifras.
-  useEffect(() => {
-    // Solo al encenderse.
-    if (!privado) return;
-    // Empezamos de cero.
-    setMensajes((anteriores) => (anteriores.length > 1 ? [bienvenida()] : anteriores));
-    // Sin contexto anterior.
-    contexto.current = {};
-  }, [privado]);
 
   // Datos que usan las respuestas (se renuevan si cambia algo).
   const datos = useMemo<DatosAsistente>(
