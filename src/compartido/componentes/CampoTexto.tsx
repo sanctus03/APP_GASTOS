@@ -9,7 +9,7 @@
 import { Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
 
 // Propiedades del campo.
 interface Props {
@@ -64,15 +64,12 @@ const useEstilos = crearEstilos((c) => ({
   contenedor: { gap: espacio.xs },
   // Etiqueta en gris y seminegrita.
   etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
-  // Caja con borde, fondo suave y esquinas redondeadas.
+  // Caja hundida en el cristal (sombra por dentro arriba y labio de luz abajo), con esquinas redondeadas.
   caja: {
+    ...hueco(c), // Hundida en el cristal (fondo, borde y sombras).
     flexDirection: 'row', // Entrada y sufijo en fila.
     alignItems: 'center', // Centrados verticalmente.
-    borderWidth: 1, // Borde fino.
-    borderColor: c.borde, // Gris claro.
     borderRadius: radio.m, // Esquinas redondeadas.
-    backgroundColor: c.tarjetaSuave, // Fondo un poco distinto del de la tarjeta.
-    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Hundido en el cristal (1.6.5).
     paddingHorizontal: espacio.m, // Relleno lateral.
   },
   // Borde rojo cuando hay error.

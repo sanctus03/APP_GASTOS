@@ -14,7 +14,7 @@ import { Pressable, Text, View } from 'react-native';
 import { BarraSegmentada } from '@/compartido/componentes/Barras';
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, relieveInterior, sombraTecla, useTema } from '@/compartido/tema';
 // Colores de cada grupo.
 import { colorGrupo, colorSeccion } from './aspecto';
 // Plantillas.
@@ -124,21 +124,20 @@ const useEstilos = crearEstilos((c) => ({
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
   // Cada plantilla: casi media fila.
   plantilla: {
+    ...relieveInterior(c), // Lámina de cristal en relieve dentro de la tarjeta.
     flexBasis: '46%', // Algo menos de la mitad.
     flexGrow: 1, // Crece para rellenar la fila.
     gap: espacio.s, // Separación interior.
     padding: espacio.m, // Relleno.
     borderRadius: radio.m + 2, // Esquinas.
     borderWidth: 1.5, // Borde.
-    borderColor: c.borde, // Color del borde.
-    backgroundColor: c.tarjetaSuave, // Fondo suave.
   },
   // La plantilla personalizada ocupa toda la fila.
   personalizada: { flexBasis: '100%' },
-  // Plantilla elegida: borde del color principal.
-  elegida: { borderColor: c.primario, backgroundColor: c.primarioSuave },
-  // Opacidad al pulsar.
-  pulsada: { opacity: 0.7 },
+  // Plantilla elegida: teñida de la marca, con su canto verde.
+  elegida: { borderColor: c.primario, backgroundColor: c.primarioSuave, boxShadow: sombraTecla(c, c.primario) },
+  // Al pulsar: se hunde.
+  pulsada: { opacity: 0.85, transform: [{ translateY: 2 }] },
   // Fila del icono.
   filaIcono: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Nombre en negrita.

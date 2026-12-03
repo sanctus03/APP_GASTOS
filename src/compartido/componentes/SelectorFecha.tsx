@@ -15,7 +15,7 @@ import { Pressable, Text, View } from 'react-native';
 // Funciones de fechas.
 import { fechaLegible, hoyTexto, sumarDias } from '../fechas';
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
 // Botón reutilizable.
 import { Boton } from './Boton';
 // Icono.
@@ -94,16 +94,13 @@ const useEstilos = crearEstilos((c) => ({
   contenedor: { gap: espacio.s },
   // Etiqueta en gris.
   etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
-  // Campo con borde y fondo suave.
+  // Campo hundido en el cristal.
   campo: {
+    ...hueco(c), // Hundido en el cristal (fondo, borde y sombras).
     flexDirection: 'row', // En fila.
     alignItems: 'center', // Centrado vertical.
     gap: espacio.s, // Separación entre icono, fecha y flecha.
-    borderWidth: 1, // Borde.
-    borderColor: c.borde, // Gris.
     borderRadius: radio.m, // Redondeado.
-    backgroundColor: c.tarjetaSuave, // Fondo suave.
-    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Hundido en el cristal (1.6.5).
     paddingHorizontal: espacio.m, // Relleno a los lados.
     paddingVertical: espacio.m, // Relleno arriba y abajo.
   },

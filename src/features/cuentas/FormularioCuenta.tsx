@@ -28,7 +28,7 @@ import { esIbanValido, formatearIban, normalizarIban } from './iban';
 // Funciones de formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { canica, crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Utilidades: crear ids y pedir confirmación.
 import { confirmar, crearId } from '@/compartido/utilidades';
 // Fechas: hoy y sumar días.
@@ -288,8 +288,8 @@ const useEstilos = crearEstilos((c) => ({
   grupoColores: { gap: espacio.xs },
   // Círculos de color: siempre 6 por fila (6 · 36 + 5 · 10 = 266 px), dos filas por tono.
   colores: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, maxWidth: 266 },
-  // Círculo de color.
-  circulo: { width: 36, height: 36, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Círculo de color: una canica de cristal (reflejo arriba, borde de abajo oscuro y sombra).
+  circulo: { ...canica(c), width: 36, height: 36, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
   // Círculo elegido: borde del color del texto para que se note en cualquier tono.
   circuloElegido: { borderWidth: 2, borderColor: c.texto },
   // Fila de la nota.

@@ -20,7 +20,7 @@ import { Animated, Platform, Pressable, Text, View, type LayoutChangeEvent, type
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 
 // Tema visual y utilidades del cristal.
-import { crearEstilos, desenfoque, espacio, radio, sombraCristal, useTema } from '../tema';
+import { crearEstilos, desenfoque, espacio, radio, REFLEJO_LENTE, reflejoCristal, sombraCristal, sombraLente, useTema } from '../tema';
 // ¿Hay que reducir el movimiento?
 import { useMovimientoReducido } from '../efectos/efectos';
 
@@ -165,10 +165,11 @@ const useEstilos = crearEstilos((c) => ({
     alignItems: 'center', // Centradas en vertical.
     padding: RELLENO, // Relleno interior.
     backgroundColor: c.cristalBarra, // Cristal.
+    backgroundImage: reflejoCristal(c), // Reflejos del cristal (velo arriba, esquina y luz que sale por abajo).
     borderWidth: 1, // Canto fino...
     borderColor: c.cristalBorde, // ...luminoso.
   },
-  // Burbuja que marca la pestaña activa (una lente de cristal tintada del color de la marca).
+  // Burbuja que marca la pestaña activa: una lente de cristal en 3D tintada del color de la marca.
   burbuja: {
     position: 'absolute', // Encima del fondo, debajo de los iconos.
     left: RELLENO, // Empieza tras el relleno.
@@ -178,7 +179,8 @@ const useEstilos = crearEstilos((c) => ({
     backgroundColor: c.primarioSuave, // Tinte suave de la marca.
     borderWidth: 1, // Canto...
     borderColor: c.cristalBorde, // ...luminoso.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}, 0 2px 8px -2px ${c.cristalSombra}`, // Reflejo y sombra (lente).
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica arriba a la izquierda.
+    boxShadow: sombraLente(c, c.primario), // Volumen: brillo arriba, borde de abajo teñido y sombra corta.
   },
   // Cada pestaña ocupa lo mismo.
   pestana: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: 2 },

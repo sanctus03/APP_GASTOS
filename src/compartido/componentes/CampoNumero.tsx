@@ -17,7 +17,7 @@ import { Text, TextInput, View } from 'react-native';
 // Convertir texto en número y número en texto.
 import { numeroATexto, parsearImporte } from '../formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
 
 // Propiedades del campo.
 interface Props {
@@ -75,15 +75,12 @@ export function CampoNumero({ valor, onCambiar, sufijo, etiqueta, deshabilitado 
 
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Caja con borde, en fila con el símbolo.
+  // Caja hundida en el cristal, en fila con el símbolo.
   caja: {
+    ...hueco(c), // Hundida en el cristal (fondo, borde y sombras).
     flexDirection: 'row', // Número y símbolo en fila.
     alignItems: 'center', // Centrados.
-    borderWidth: 1, // Borde fino.
-    borderColor: c.borde, // Color del borde.
     borderRadius: radio.m, // Esquinas.
-    backgroundColor: c.tarjetaSuave, // Fondo suave.
-    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Hundido en el cristal (1.6.5).
     paddingHorizontal: espacio.m, // Relleno lateral.
     flex: 1, // Ocupa el espacio que le den.
     minWidth: 0, // Puede encogerse.

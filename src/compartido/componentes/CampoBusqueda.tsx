@@ -9,7 +9,7 @@
 import { Pressable, TextInput, View } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
 // Icono.
 import { Icono } from './Icono';
 // Traducción de los textos.
@@ -59,17 +59,14 @@ export function CampoBusqueda({ valor, onCambiar, placeholder }: Props) {
 
 // Estilos (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Caja de cristal en forma de píldora.
+  // Píldora hundida en el cristal.
   caja: {
+    ...hueco(c), // Hundida en el cristal (fondo, borde y sombras).
     flexDirection: 'row', // Lupa, entrada y X en fila.
     alignItems: 'center', // Centrados.
     gap: espacio.s, // Separación.
-    backgroundColor: c.tarjetaSuave, // Hueco de cristal.
-    borderWidth: 1, // Canto...
-    borderColor: c.borde, // ...fino.
     borderRadius: radio.total, // Píldora.
     paddingHorizontal: espacio.m + 2, // Relleno lateral.
-    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Sombra interior (parece hundida en el cristal).
   },
   // Entrada que ocupa el espacio sobrante.
   entrada: { flex: 1, paddingVertical: espacio.s + 3, fontSize: tipografia.normal, color: c.texto },

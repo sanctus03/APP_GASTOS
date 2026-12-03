@@ -24,11 +24,11 @@ import { Text, View } from 'react-native';
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Separador } from '@/compartido/componentes/Listas';
-import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+import { GemaIcono, Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Nombre del mes y días del mes.
 import { diasDelMes, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, relieveTintado, sombraTecla, tipografia, tuboGel, useTema, type Colores } from '@/compartido/tema';
 // Mezcla de colores (para el color de la barra).
 import { mezclarColores } from '@/compartido/utilidades';
 // Formato de dinero.
@@ -69,7 +69,7 @@ interface Props {
 // Componente de la tarjeta.
 export function TarjetaCapacidades({ resumen, reparto }: Props) {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Función para mostrar importes.
@@ -128,12 +128,10 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
     const color = colorGrupo(grupo, colores);
     // Devolvemos la baldosa.
     return (
-      <View style={[estilos.baldosa, { backgroundColor: color + '14', borderColor: color + '33' }]}>
-        {/* Icono y nombre. */}
+      <View style={[estilos.baldosa, relieveTintado(colores, color)]}>
+        {/* Icono (en una lente de cristal) y nombre. */}
         <View style={estilos.cabeceraBaldosa}>
-          <View style={[estilos.circuloPequeno, { backgroundColor: color + '26' }]}>
-            <Icono nombre={info.icono} tamano={15} color={color} />
-          </View>
+          <GemaIcono icono={info.icono} color={color} tamano={28} />
           <Text style={[texto.normal, estilos.nombre]}>{info.etiqueta}</Text>
         </View>
         {/* Cifra. */}
@@ -170,7 +168,7 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
       icono="speedometer-outline"
       // Etiqueta con el estado del mes (vas bien, justo...).
       derecha={
-        <View style={[estilos.etiqueta, { backgroundColor: estado.fondo }]}>
+        <View style={[estilos.etiqueta, { backgroundColor: estado.fondo, boxShadow: sombraTecla(colores, estado.color) }]}>
           <Icono nombre={estado.icono} tamano={14} color={estado.color} />
           <Text style={[estilos.textoEtiqueta, { color: estado.color }]}>{estado.texto}</Text>
         </View>
@@ -178,10 +176,8 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
     >
       {/* Gasto: cifra grande de lo que queda (o de lo que te has pasado). */}
       <View style={estilos.gasto}>
-        {/* Icono del grupo de gasto. */}
-        <View style={[estilos.circulo, { backgroundColor: colorGrupo('gasto', colores) + '22' }]}>
-          <Icono nombre={infoGrupo('gasto').icono} tamano={18} color={colorGrupo('gasto', colores)} />
-        </View>
+        {/* Icono del grupo de gasto, en una lente de cristal. */}
+        <GemaIcono icono={infoGrupo('gasto').icono} color={colorGrupo('gasto', colores)} tamano={38} />
         {/* Texto y cifra. */}
         <View style={estilos.flexible}>
           <Text style={texto.secundario}>{quedaDinero ? t('Te queda para el día a día') : t('Te has pasado del día a día')}</Text>
@@ -195,7 +191,7 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
         {/* Carril de la barra. */}
         <View style={estilos.carril}>
           {/* Parte gastada, con el color según lo cerca que estés del límite. */}
-          <View style={[estilos.relleno, { width: `${Math.min(1, proporcion) * 100}%`, backgroundColor: colorBarra }]} />
+          <View style={[estilos.relleno, { width: `${Math.min(1, proporcion) * 100}%` }, tuboGel(colorBarra, oscuro)]} />
           {/* Rayita de lo que "tocaría" llevar gastado hoy (solo en el mes en curso). */}
           {ritmoIdeal !== null ? <View style={[estilos.marcaHoy, { left: `${ritmoIdeal * 100}%` }]} /> : null}
         </View>
@@ -230,8 +226,9 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
 
 // Estilos de la tarjeta (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Etiqueta del estado (pastilla de color).
+  // Etiqueta del estado: una pequeña tecla de cristal teñida (canto de su color).
   etiqueta: {
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     gap: 4, // Separación.
@@ -241,8 +238,6 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Texto de la etiqueta.
   textoEtiqueta: { fontSize: tipografia.pequeno, fontWeight: '700' },
-  // Circulito del icono.
-  circulo: { width: 38, height: 38, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
   // Elemento que ocupa el espacio libre.
   flexible: { flex: 1 },
   // Nombre del grupo.
@@ -255,8 +250,8 @@ const useEstilos = crearEstilos((c) => ({
   cifraGrande: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   // Bloque de la barra.
   barra: { gap: espacio.xs },
-  // Carril gris de la barra.
-  carril: { height: 14, borderRadius: radio.total, backgroundColor: c.tarjetaSuave, borderWidth: 1, borderColor: c.borde, overflow: 'hidden', justifyContent: 'center' },
+  // Carril de la barra: surco hundido en el cristal.
+  carril: { ...hueco(c), height: 14, borderRadius: radio.total, overflow: 'hidden', justifyContent: 'center' },
   // Parte gastada de la barra.
   relleno: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radio.total },
   // Rayita del ritmo de hoy.
@@ -271,12 +266,10 @@ const useEstilos = crearEstilos((c) => ({
   detalle: { gap: 2 },
   // Fila de las dos baldosas (bajan una debajo de otra si no caben).
   baldosas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Baldosa de ahorro o inversión.
-  baldosa: { flexGrow: 1, flexBasis: 140, gap: espacio.xs, borderRadius: radio.m, borderWidth: 1, padding: espacio.m },
+  // Baldosa de ahorro o inversión (lámina en relieve teñida de su color).
+  baldosa: { flexGrow: 1, flexBasis: 140, gap: espacio.xs, borderRadius: radio.m, padding: espacio.m },
   // Cabecera de la baldosa (icono y nombre).
   cabeceraBaldosa: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Circulito pequeño del icono de la baldosa.
-  circuloPequeno: { width: 28, height: 28, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
   // Fila del desglose.
   filaDetalle: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Punto de color del desglose.

@@ -30,7 +30,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Fondo con las manchas de luz (en el móvil; en la web va en el propio estilo).
 import { FondoAura } from '@/compartido/cristal/FondoAura';
 // Tema visual.
-import { crearEstilos, espacio, fondoAura, radio, sombraCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, fondoAura, hueco, radio, sombraCristal, tipografia, useTema } from '@/compartido/tema';
 // Confirmaciones.
 import { confirmar } from '@/compartido/utilidades';
 // Longitud del PIN.
@@ -298,11 +298,8 @@ const useEstilos = crearEstilos((c) => ({
   contrasena: { width: '100%', maxWidth: 360, gap: espacio.m },
   // Campo de la contraseña.
   campo: {
-    borderWidth: 1, // Borde.
-    borderColor: c.cristalBorde, // Canto de cristal.
+    ...hueco(c), // Hundido en el cristal (fondo, borde y sombras).
     borderRadius: radio.m, // Esquinas.
-    backgroundColor: c.cristal, // Fondo de cristal.
-    boxShadow: `inset 0 1px 2px 0 ${c.cristalSombra}`, // Hundido en el cristal.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: espacio.m, // Relleno vertical.
     fontSize: tipografia.subtitulo, // Letra grande.

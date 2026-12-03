@@ -16,7 +16,7 @@ import { Boton } from '@/compartido/componentes/Boton';
 // Icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, REFLEJO_LENTE, sombraGel, sombraLente, superficieCristal, tipografia, useTema } from '@/compartido/tema';
 // Texto y ruta del botón "Ir a...".
 import { datosDestino } from './destinos';
 // Negritas del mensaje.
@@ -94,15 +94,17 @@ const useEstilos = crearEstilos((c) => ({
     height: 26, // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: c.primarioSuave, // Fondo suave de la marca.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
+    boxShadow: sombraLente(c, c.primario), // Volumen de esfera.
     alignItems: 'center', // Icono centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
   },
   // Burbuja: como mucho el 85 % del ancho, con esquinas redondeadas.
   burbuja: { maxWidth: '85%', paddingVertical: espacio.m, paddingHorizontal: espacio.m + 2, borderRadius: radio.l, gap: espacio.s },
-  // Burbuja propia: color de la app, con la esquina de abajo a la derecha menos redonda.
-  burbujaPropia: { backgroundColor: c.primario, borderBottomRightRadius: radio.s - 4 },
-  // Burbuja del asistente: como una tarjeta, con la esquina de abajo a la izquierda menos redonda.
-  burbujaAsistente: { backgroundColor: c.tarjeta, borderWidth: 1, borderColor: c.borde, borderBottomLeftRadius: radio.s - 4, flexShrink: 1 },
+  // Burbuja propia: gel del color de la app (con su canto 3D), con la esquina de abajo a la derecha menos redonda.
+  burbujaPropia: { backgroundColor: c.primario, backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), boxShadow: sombraGel(c.primario), borderBottomRightRadius: radio.s - 4 },
+  // Burbuja del asistente: lámina de cristal en 3D, con la esquina de abajo a la izquierda menos redonda.
+  burbujaAsistente: { ...superficieCristal(c), borderBottomLeftRadius: radio.s - 4, flexShrink: 1 },
   // Texto normal del mensaje.
   texto: { fontSize: tipografia.normal, lineHeight: 21, color: c.texto },
   // Texto sobre el color de la app.

@@ -1,6 +1,6 @@
 # Registro de versiones
 
-Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.6.5`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
+Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.6.6`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
 
 La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con el logo, y abajo del todo).
 
@@ -8,7 +8,51 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 1.6.6 · Cristal en 3D
+
+*3 de diciembre de 2026* · [Cambios respecto a la 1.6.5](https://github.com/sanctus03/Auren_Finance/compare/v1.6.5...v1.6.6)
+
+Solo cambia el aspecto: todos los cajetines, gráficos y quesitos pasan a verse en 3D, manteniendo (y mejorando) el cristal de iOS.
+
+### Cajetines en 3D, sin perder el cristal
+
+- **Tarjetas de cristal grueso**: cada tarjeta es una lámina con grosor. Su canto asoma por debajo, el borde de arriba brilla, la luz atraviesa por el borde de abajo y una sombra la despega del fondo. Siguen siendo translúcidas: se ve la luz de colores de detrás.
+- **Cajas de dentro en relieve**: ingresos y gastos, avisos, plantillas del reparto, días del calendario, tablas y opciones son pequeñas láminas levantadas.
+- **Hundido en el cristal**: campos de texto, buscador, carriles de las barras, casillas y el panel del gráfico de líneas están metidos hacia dentro, con sombra arriba y un labio de luz abajo.
+- **Iconos en lentes de cristal**: esferas tintadas con reflejo de canica, en las tarjetas, las listas, el menú «+» y los accesos rápidos.
+- **Botones como teclas**: el principal es de gel con su grosor de color y se hunde al pulsar; los secundarios y las pastillas (filtros, opciones, «Vas bien», periodo) son teclas de cristal en relieve.
+- **Dinero total y cabecera de cada cuenta**: un bloque de color grueso con canto de dos tonos.
+- **Las tarjetas que se pueden tocar se inclinan hacia el dedo** (como el dinero total), con un brillo en el punto tocado.
+
+### Gráficos y quesitos en 3D
+
+- **Quesitos siempre en 3D**: una tarta inclinada con grosor, paredes sombreadas como un cilindro, luz arriba a la izquierda, brillo en el borde y sombra en el suelo. Al tocar un quesito, se levanta y la tarta se inclina un poco más para verlo mejor. El texto del centro queda dentro del hueco.
+- **Anillo de las cuentas** con el mismo grosor y la misma luz.
+- **Gráfico de líneas como cintas**: cada línea tiene grosor, brillo arriba y sombra, y sus puntos son esferas.
+- **Barras de progreso y del reparto** como tubos de gel dentro de un surco hundido.
+
+### Cristal de iOS mejorado
+
+- Reflejo más vivo: velo de luz arriba, brillo en la esquina y luz que atraviesa por el borde de abajo.
+- Desenfoque más saturado y luminoso en la barra de pestañas, la cabecera y las hojas que suben desde abajo; la cabecera tiene ahora su reflejo y su sombra.
+- Burbuja de la barra de pestañas como una lente de cristal, y una quinta mancha de luz, muy suave, en el centro del fondo.
+- Igual de cuidado en **modo oscuro** y con superficies **«Sólidas»** (mismo relieve, sin transparencias).
+
+### Fluidez
+
+- Todo el relieve está hecho con sombras y degradados, sin imágenes ni desenfoque extra en las tarjetas.
+- Medido en un móvil lento simulado (procesador 4 veces más lento), frente a la 1.6.5: cambiar de pestaña tarda lo mismo (~0,2 s, dentro del margen de medida), el desplazamiento sigue a **60 fotogramas por segundo** sin tirones y la memoria no sube.
+- Con animaciones «Mínimas» (o *Reducir movimiento*), los quesitos se levantan sin animación.
+
+### Seguridad
+
+- Solo cambia el aspecto: los datos, el cifrado, el bloqueo y las copias de seguridad no cambian, ni sus nombres internos. Sin conexiones nuevas.
+
+---
+
 ## 1.6.5 · Cristal y orden
+
+<!-- commit: f476a0d1899faf325af7149230e37019231571fe -->
 
 *3 de diciembre de 2026* · [Cambios respecto a la 1.6](https://github.com/sanctus03/Auren_Finance/compare/v1.6...v1.6.5)
 

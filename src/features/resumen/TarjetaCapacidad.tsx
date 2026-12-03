@@ -15,7 +15,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
 import { formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, radio, sombraTecla, tipografia, useTema, type Colores } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Tipos del cálculo.
@@ -65,7 +65,7 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
       icono="wallet-outline"
       derecha={
         // Etiqueta de color con icono y texto del estado.
-        <View style={[estilos.etiqueta, { backgroundColor: aspecto.fondo }]}>
+        <View style={[estilos.etiqueta, { backgroundColor: aspecto.fondo, boxShadow: sombraTecla(colores, aspecto.color) }]}>
           <Icono nombre={aspecto.icono} tamano={14} color={aspecto.color} />
           <Text style={[estilos.textoEtiqueta, { color: aspecto.color }]}>{aspecto.texto}</Text>
         </View>
@@ -141,8 +141,9 @@ function Consejo({ icono, color, children }: { icono: NombreIcono; color?: strin
 
 // Estilos de la tarjeta (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos(() => ({
-  // Etiqueta de estado tipo "píldora".
+  // Etiqueta de estado tipo "píldora": una pequeña tecla de cristal teñida (canto de su color).
   etiqueta: {
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     gap: espacio.xs, // Separación.

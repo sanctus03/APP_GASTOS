@@ -5,6 +5,7 @@ import {
   caraCorteVisible,
   caraSuperior,
   desplazamiento,
+  medidasTarta,
   normalizar,
   proyectar,
   puntoEnTarta,
@@ -12,6 +13,7 @@ import {
   suavizar,
   tramosParedExterior,
   tramosParedInterior,
+  TARTA,
   type Vista3D,
 } from './geometria3d';
 
@@ -118,5 +120,32 @@ describe('trazos y utilidades', () => {
     expect(suavizar(0)).toBe(0);
     expect(suavizar(1)).toBe(1);
     expect(suavizar(2)).toBe(1);
+  });
+});
+
+// La tarta en 3D (1.6.6) cabe siempre en su dibujo.
+describe('medidasTarta', () => {
+  // Para los dos tamaños que usa la app (anillo de cuentas y quesitos de gastos).
+  it.each([160, 200])('con %i de ancho, nada se sale por arriba ni por abajo', (tamano) => {
+    // Medidas de la tarta.
+    const { exterior, grosor, alto, cy } = medidasTarta(tamano);
+    // El alto es menor que el ancho (la tarta inclinada ocupa menos en vertical).
+    expect(alto).toBeLessThan(tamano);
+    // Recorremos toda la vuelta, de 15 en 15 grados.
+    for (let grados = 0; grados < 360; grados += 15) {
+      // Quesito elegido: inclinado del todo, separado hacia fuera y levantado.
+      const vistaElegida: Vista3D = { cx: tamano / 2, cy, k: TARTA.kElegido };
+      // Su borde de fuera, arriba del todo (cara de arriba).
+      const arriba = proyectar(vistaElegida, exterior + TARTA.separacion, grados, grosor + TARTA.elevacion);
+      // No se sale por arriba.
+      expect(arriba.y).toBeGreaterThanOrEqual(0);
+      // Tarta en reposo: su base no se sale por abajo.
+      const base = proyectar({ cx: tamano / 2, cy, k: TARTA.kReposo }, exterior, grados, 0);
+      // Dentro del dibujo.
+      expect(base.y).toBeLessThanOrEqual(alto);
+      // Y tampoco por los lados.
+      expect(arriba.x).toBeGreaterThanOrEqual(0);
+      expect(arriba.x).toBeLessThanOrEqual(tamano);
+    }
   });
 });

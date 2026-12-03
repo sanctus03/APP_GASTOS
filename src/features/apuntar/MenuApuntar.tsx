@@ -16,7 +16,7 @@ import { HojaInferior } from '@/compartido/componentes/HojaInferior';
 // Icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, REFLEJO_LENTE, sombraLente, superficieCristal, tipografia, useTema } from '@/compartido/tema';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Opciones del menú.
@@ -69,7 +69,7 @@ function Baldosa({ opcion, onPress }: { opcion: OpcionApuntar; onPress: () => vo
       style={({ pressed }) => [estilos.baldosa, pressed && estilos.pulsada]} // Estilo.
     >
       {/* Gema de color con el icono. */}
-      <View style={[estilos.gema, { backgroundColor: color + '24', borderColor: color + '40' }]}>
+      <View style={[estilos.gema, { backgroundColor: color + '24', borderColor: color + '40', boxShadow: sombraLente(colores, color) } as ViewStyle]}>
         <Icono nombre={opcion.icono} tamano={20} color={color} />
       </View>
       {/* Nombre. */}
@@ -99,8 +99,8 @@ const useEstilos = crearEstilos((c) => ({
     // En la web, el hundimiento es una transición suave.
     ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '140ms', cursor: 'pointer' } as ViewStyle) : null),
   },
-  // Al pulsar se hunde.
-  pulsada: { transform: [{ scale: 0.96 }] },
+  // Al pulsar se hunde (más pequeña y un poco más abajo).
+  pulsada: { transform: [{ scale: 0.97 }, { translateY: 2 }] },
   // Gema del icono.
   gema: {
     width: 38, // Ancho.
@@ -110,7 +110,7 @@ const useEstilos = crearEstilos((c) => ({
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
     marginBottom: espacio.xs, // Separación con el nombre.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de cristal (lente).
   },
   // Nombre de la opción.
   titulo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },

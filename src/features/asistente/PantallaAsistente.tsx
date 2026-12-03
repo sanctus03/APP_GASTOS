@@ -31,7 +31,7 @@ import { hoyTexto } from '@/compartido/fechas';
 // Idioma elegido y traducción.
 import { idiomaDeLaApp, t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { anchoMaximo, crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { anchoMaximo, BRILLO_TECLA, crearEstilos, degradadoGel, espacio, esPaletaOscura, hueco, radio, reflejoCristal, sombraGel, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -234,14 +234,24 @@ const useEstilos = crearEstilos((c) => ({
   aviso: { fontSize: tipografia.pequeno, color: c.textoSecundario, textAlign: 'center' },
   // Sugerencias: en fila, saltando de línea, alineadas con las burbujas del asistente.
   sugerencias: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, paddingLeft: 26 + espacio.s },
-  // Cada sugerencia: una píldora con el color suave de la app.
-  chip: { backgroundColor: c.primarioSuave, borderRadius: radio.total, paddingVertical: espacio.s, paddingHorizontal: espacio.m, maxWidth: '100%' },
+  // Cada sugerencia: una tecla de cristal teñida del color de la app (con su canto 3D).
+  chip: {
+    backgroundColor: c.primarioSuave, // Tinte suave de la marca.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
+    borderWidth: 1, // Canto...
+    borderColor: c.cristalBorde, // ...luminoso.
+    boxShadow: sombraTecla(c, c.primario), // Relieve con canto teñido.
+    borderRadius: radio.total, // Píldora.
+    paddingVertical: espacio.s, // Relleno vertical.
+    paddingHorizontal: espacio.m, // Relleno lateral.
+    maxWidth: '100%', // Nunca más ancha que la fila.
+  },
   // Texto de la sugerencia.
   textoChip: { color: c.primario, fontSize: tipografia.pequeno + 1, fontWeight: '600' },
   // Algo transparente mientras se pulsa.
   pulsado: { opacity: 0.6 },
-  // Barra inferior con borde arriba.
-  barra: { borderTopWidth: 1, borderTopColor: c.borde, backgroundColor: c.tarjeta, paddingTop: espacio.s, paddingHorizontal: espacio.l },
+  // Barra inferior de cristal con borde arriba.
+  barra: { borderTopWidth: 1, borderTopColor: c.cristalBorde, backgroundColor: c.cristalBarra, backgroundImage: reflejoCristal(c), paddingTop: espacio.s, paddingHorizontal: espacio.l },
   // Caja y botón en fila, centrados y con ancho máximo.
   filaBarra: { flexDirection: 'row', alignItems: 'flex-end', gap: espacio.s, width: '100%', maxWidth: anchoMaximo, alignSelf: 'center' },
   // Caja de texto redondeada (16 px de letra para que el iPhone no haga zoom).
@@ -249,18 +259,25 @@ const useEstilos = crearEstilos((c) => ({
     flex: 1, // Ocupa el ancho disponible.
     minHeight: 42, // Alto mínimo.
     maxHeight: 120, // Como mucho unas 5 líneas.
-    borderWidth: 1, // Borde fino.
-    borderColor: c.borde, // Gris.
+    ...hueco(c), // Hundida en el cristal (fondo, borde y sombras).
     borderRadius: 21, // Píldora.
-    backgroundColor: c.tarjetaSuave, // Fondo suave.
     paddingHorizontal: espacio.l, // Relleno lateral.
     paddingTop: 11, // Relleno arriba.
     paddingBottom: 11, // Relleno abajo.
     fontSize: 16, // Tamaño de letra.
     color: c.texto, // Color del texto.
   },
-  // Botón redondo de enviar.
-  enviar: { width: 42, height: 42, borderRadius: radio.total, backgroundColor: c.primario, alignItems: 'center', justifyContent: 'center' },
+  // Botón redondo de enviar: gota de gel de la marca con su canto 3D.
+  enviar: {
+    width: 42, // Ancho.
+    height: 42, // Alto.
+    borderRadius: radio.total, // Redondo.
+    backgroundColor: c.primario, // Color de la marca.
+    backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), // Relieve de gel.
+    boxShadow: sombraGel(c.primario), // Brillo, canto y sombra de color.
+    alignItems: 'center', // Icono centrado en horizontal.
+    justifyContent: 'center', // Y en vertical.
+  },
   // Apagado cuando no hay nada que enviar.
   enviarApagado: { opacity: 0.4 },
 }));

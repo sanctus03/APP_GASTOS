@@ -18,7 +18,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas: hoy y fecha legible.
 import { fechaLegible, hoyTexto, nombreMes } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, radio, relieveInterior, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Cálculos del calendario.
@@ -97,7 +97,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
                 accessibilityRole="button" // Botón.
                 accessibilityLabel={t('Ver {0}', nombreMes(opcion))} // Texto leído.
                 accessibilityState={{ selected: activo }} // ¿Es el que se ve?
-                style={[estilos.pildoraMes, activo && { borderColor: colores.primario, backgroundColor: colores.primarioSuave }]} // Estilo.
+                style={[estilos.pildoraMes, activo && { borderColor: colores.primario, backgroundColor: colores.primarioSuave, boxShadow: sombraTecla(colores, colores.primario) }]} // Estilo.
               >
                 <Text style={[estilos.textoPildora, activo && { color: colores.primario, fontWeight: '700' }]}>
                   {nombreMes(opcion).slice(0, 3)} {opcion.slice(0, 4)}
@@ -197,8 +197,18 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
 const useEstilos = crearEstilos((c) => ({
   // Fila de píldoras de meses (cuando el periodo tiene varios).
   meses: { gap: espacio.s, paddingBottom: espacio.xs },
-  // Píldora de un mes.
-  pildoraMes: { borderRadius: radio.total, borderWidth: 1, borderColor: c.borde, backgroundColor: c.tarjetaSuave, paddingHorizontal: espacio.m, paddingVertical: 5 },
+  // Píldora de un mes: una tecla de cristal en relieve.
+  pildoraMes: {
+    borderRadius: radio.total, // Píldora.
+    borderWidth: 1, // Canto...
+    borderColor: c.cristalBorde, // ...luminoso.
+    backgroundColor: c.cristal, // Cristal.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
+    boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
+    paddingHorizontal: espacio.m, // Relleno lateral.
+    paddingVertical: 5, // Relleno vertical.
+    marginBottom: 3, // Sitio para el canto.
+  },
   // Texto de la píldora.
   textoPildora: { fontSize: tipografia.pequeno, color: c.texto },
   // Fila de los días de la semana.
@@ -209,23 +219,21 @@ const useEstilos = crearEstilos((c) => ({
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', marginTop: -espacio.s },
   // Casilla: una séptima parte del ancho, con un pequeño margen.
   casilla: { width: `${100 / 7}%`, padding: 2 },
-  // Botón del día.
-  // Desde la 1.6.5 es una baldosa de cristal: canto fino y un reflejo arriba.
+  // Botón del día: una baldosa de cristal en 3D (brillo arriba, abombada y con su canto por debajo).
+  // El color de fondo (según lo gastado ese día) lo pone cada casilla.
   dia: {
+    ...relieveInterior(c), // Lámina en relieve.
     minHeight: 54, // Alto mínimo.
     borderRadius: radio.s + 2, // Esquinas redondeadas.
-    borderWidth: 1, // Borde fino...
-    borderColor: c.borde, // ...del color de borde.
     alignItems: 'center', // Contenido centrado.
     paddingTop: 3, // Relleno arriba.
     paddingBottom: 2, // Relleno abajo.
     gap: 1, // Separación.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo de luz en el canto de arriba.
   },
-  // Día elegido: borde grueso y un halo del color de la marca alrededor.
-  elegido: { borderWidth: 2, boxShadow: `0 0 0 3px ${c.primarioSuave}, inset 0 1px 0 0 ${c.cristalBrillo}` },
-  // Al pulsar.
-  pulsado: { opacity: 0.7 },
+  // Día elegido: borde grueso, su canto del color de la marca y un halo alrededor.
+  elegido: { borderWidth: 2, boxShadow: `0 0 0 3px ${c.primarioSuave}, ${sombraTecla(c, c.primario)}` },
+  // Al pulsar: se hunde.
+  pulsado: { opacity: 0.85, transform: [{ translateY: 2 }] },
   // Círculo del número del día.
   numero: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   // Número del día.

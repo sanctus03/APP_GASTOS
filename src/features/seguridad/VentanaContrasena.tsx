@@ -19,7 +19,7 @@ import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'reac
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, hueco, radio, sombraCristal, tipografia, useTema } from '@/compartido/tema';
 // Comprobación de la contraseña.
 import { problemaContrasena } from './cifrado';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -174,17 +174,15 @@ const useEstilos = crearEstilos((c) => ({
   // Fondo oscuro semitransparente.
   fondo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.sombra, opacity: 0.5 },
   // Caja central.
-  caja: { width: '100%', maxWidth: 420, backgroundColor: c.tarjeta, borderRadius: radio.l, padding: espacio.l, gap: espacio.m },
+  caja: { width: '100%', maxWidth: 420, backgroundColor: c.tarjeta, borderWidth: 1, borderColor: c.cristalBorde, boxShadow: sombraCristal(c, 3), borderRadius: radio.l, padding: espacio.l, gap: espacio.m },
   // Cabecera en fila.
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Texto que ocupa el espacio sobrante.
   flexible: { flex: 1 },
   // Campo de contraseña.
   campo: {
-    borderWidth: 1, // Borde.
-    borderColor: c.borde, // Color del borde.
+    ...hueco(c), // Hundido en la caja (fondo, borde y sombras).
     borderRadius: radio.m, // Esquinas.
-    backgroundColor: c.tarjetaSuave, // Fondo.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: espacio.m, // Relleno vertical.
     fontSize: tipografia.normal, // Letra.

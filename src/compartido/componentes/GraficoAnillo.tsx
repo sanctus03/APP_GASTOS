@@ -6,8 +6,9 @@
 // cualquier contenido (por ejemplo, un texto).
 //
 // Es el mismo gráfico que el de quesitos (GraficoQuesitos), con el anillo más
-// fino: al tocar un trozo, el anillo se inclina en 3D y ese trozo se levanta;
-// al tocarlo otra vez, vuelve a quedar plano.
+// fino: siempre en 3D (inclinado, con grosor y luz de cristal); al tocar un
+// trozo, el anillo se inclina un poco más y ese trozo se levanta; al tocarlo
+// otra vez, vuelve a su postura.
 // =============================================================================
 
 // Hooks y tipos de React.
@@ -25,7 +26,7 @@ export interface SegmentoAnillo {
 // Propiedades del gráfico.
 interface Props {
   segmentos: SegmentoAnillo[]; // Trozos que se dibujan.
-  tamano?: number; // Ancho y alto del gráfico en píxeles (160 por defecto).
+  tamano?: number; // Ancho del gráfico en píxeles (160 por defecto); el alto sale de la perspectiva.
   grosor?: number; // Grosor del anillo en píxeles (22 por defecto).
   children?: ReactNode; // Contenido opcional del centro.
 }
@@ -35,7 +36,7 @@ const MARGEN = 11;
 
 // Componente GraficoAnillo.
 export function GraficoAnillo({ segmentos, tamano = 160, grosor = 22, children }: Props) {
-  // Trozo levantado (su posición en la lista, como texto) o null si el anillo está plano.
+  // Trozo levantado (su posición en la lista, como texto) o null si el anillo está en reposo.
   const [elegido, setElegido] = useState<string | null>(null);
   // Radio exterior que usará el gráfico.
   const exterior = tamano / 2 - MARGEN;
@@ -46,7 +47,7 @@ export function GraficoAnillo({ segmentos, tamano = 160, grosor = 22, children }
     <GraficoQuesitos
       quesitos={segmentos.map((s, indice) => ({ id: String(indice), valor: s.valor, color: s.color }))} // Trozos con identificador.
       seleccionado={elegido} // Trozo levantado.
-      onSeleccionar={setElegido} // Al tocar, se levanta (o vuelve a quedar plano).
+      onSeleccionar={setElegido} // Al tocar, se levanta (o vuelve a su postura).
       tamano={tamano} // Tamaño.
       proporcionHueco={proporcionHueco} // Grosor del anillo.
     >

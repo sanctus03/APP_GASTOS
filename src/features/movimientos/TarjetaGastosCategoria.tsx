@@ -22,7 +22,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
 import { formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, relieveInterior, tipografia, useTema, type Colores } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Quesito ya calculado y el id del grupo "Otras categorías".
@@ -173,8 +173,8 @@ const useEstilos = crearEstilos((c) => ({
     paddingHorizontal: espacio.s, // Relleno horizontal.
     borderRadius: radio.s, // Esquinas redondeadas (se ven al seleccionar).
   },
-  // Fila seleccionada: fondo suave.
-  filaElegida: { backgroundColor: c.tarjetaSuave },
+  // Fila seleccionada: una tira de cristal que sobresale (en relieve).
+  filaElegida: relieveInterior(c),
   // Fila apagada (hay otra seleccionada).
   filaApagada: { opacity: 0.45 },
   // Fila mientras se pulsa.

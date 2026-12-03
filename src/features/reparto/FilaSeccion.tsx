@@ -19,7 +19,7 @@ import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 // Símbolo de la moneda.
 import { simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, radio, relieveInterior, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app (moneda elegida).
 import { useAlmacen } from '@/datos/almacen';
 // Color de la sección.
@@ -143,12 +143,12 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
 
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Bloque de la sección con su fondo suave.
-  contenedor: { gap: espacio.s, backgroundColor: c.tarjetaSuave, borderRadius: radio.m + 2, padding: espacio.m },
+  // Bloque de la sección: una lámina de cristal en relieve.
+  contenedor: { ...relieveInterior(c), gap: espacio.s, borderRadius: radio.m + 2, padding: espacio.m },
   // Fila de cabecera.
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
-  // Barrita vertical de color.
-  barrita: { width: 5, alignSelf: 'stretch', borderRadius: 3 },
+  // Barrita vertical de color (de gel: brillo a la izquierda).
+  barrita: { width: 5, alignSelf: 'stretch', borderRadius: 3, backgroundImage: 'linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%)' },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1, gap: 2 },
   // Nombre editable: sin bordes, con una línea fina debajo.
@@ -163,13 +163,15 @@ const useEstilos = crearEstilos((c) => ({
     height: 40, // Alto.
     borderRadius: radio.m, // Esquinas.
     borderWidth: 1, // Borde.
-    borderColor: c.borde, // Color del borde.
+    borderColor: c.cristalBorde, // Canto luminoso.
     backgroundColor: c.tarjeta, // Fondo.
+    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
+    boxShadow: sombraTecla(c, c.textoSecundario), // Tecla en relieve con canto gris.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },
-  // Opacidad al pulsar.
-  pulsado: { opacity: 0.6 },
+  // Al pulsar: la tecla se hunde.
+  pulsado: { opacity: 0.85, transform: [{ translateY: 2 }], boxShadow: sombraTecla(c, c.textoSecundario, true) },
   // Signo igual.
   igual: { fontSize: tipografia.normal, color: c.textoSecundario, fontWeight: '700' },
 }));

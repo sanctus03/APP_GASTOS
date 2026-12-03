@@ -14,6 +14,10 @@
 //   - La pared de fuera solo se ve en la mitad de delante (de 90° a 270°) y la
 //     pared del hueco del centro, en la mitad de atrás (de 270° a 90°).
 // Con k = 1 y grosor 0 sale exactamente el gráfico plano de siempre.
+//
+// Desde la 1.6.6 la tarta está SIEMPRE en 3D (inclinada y con grosor); al
+// tocar un quesito se inclina un poco más y ese quesito se levanta. Las
+// medidas de las dos posturas están en TARTA y medidasTarta.
 // =============================================================================
 
 // Cómo se mira la tarta: centro en la pantalla y cuánto se aplasta en vertical.
@@ -27,6 +31,33 @@ export interface Vista3D {
 export interface Punto {
   x: number; // Horizontal (píxeles).
   y: number; // Vertical (píxeles, hacia abajo).
+}
+
+// Medidas de la tarta en 3D (para un ancho de 200 píxeles; el grosor se escala con el tamaño).
+export const TARTA = {
+  separacion: 9, // Cuánto se separa hacia fuera el quesito elegido (píxeles).
+  kReposo: 0.76, // Aplastamiento en reposo: ya inclinada (1 sería plana, vista desde arriba).
+  kElegido: 0.72, // Aplastamiento con un quesito elegido: se inclina solo un poco más (así el texto del centro sigue cabiendo).
+  grosor: 16, // Grosor de la tarta (píxeles, para 200 de ancho).
+  elevacion: 12, // Cuánto sube el quesito elegido (píxeles).
+} as const;
+
+// Medidas de la tarta para un ancho: radio de fuera, grosor, alto del dibujo y centro de la base.
+// El alto es menor que el ancho (la tarta inclinada es una elipse) y deja sitio para que el
+// quesito elegido suba y se separe sin salirse del dibujo.
+export function medidasTarta(tamano: number) {
+  // Proporción respecto a la tarta de referencia (200 píxeles).
+  const escala = tamano / 200;
+  // Radio de fuera: deja sitio alrededor para separar el quesito elegido.
+  const exterior = tamano / 2 - TARTA.separacion - 2;
+  // Grosor proporcional al tamaño (con un decimal).
+  const grosor = Math.round(TARTA.grosor * escala * 10) / 10;
+  // Alto del dibujo: la elipse en reposo (con la separación), el grosor, la subida y un margen para la sombra.
+  const alto = Math.ceil(2 * (exterior + TARTA.separacion) * TARTA.kReposo + grosor + TARTA.elevacion + 12);
+  // Centro de la base: la tarta en reposo queda centrada en el dibujo (un pelín más abajo, para la subida).
+  const cy = alto / 2 + grosor / 2 + 2;
+  // Devolvemos las medidas.
+  return { exterior, grosor, alto, cy };
 }
 
 // Pasa grados a radianes.

@@ -16,7 +16,7 @@ import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 // Icono y su tipo.
 import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, REFLEJO_LENTE, sombraLente, superficieCristal, tipografia, useTema } from '@/compartido/tema';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Menú completo y sus opciones.
@@ -54,6 +54,8 @@ export function AccionesRapidas() {
 
 // Un botón redondo de cristal con su icono de color y su nombre debajo.
 function Accion({ icono, color, etiqueta, onPress }: { icono: NombreIcono; color: string; etiqueta: string; onPress: () => void }) {
+  // Colores del modo actual (para el volumen de la gema).
+  const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Botón pulsable.
@@ -67,7 +69,7 @@ function Accion({ icono, color, etiqueta, onPress }: { icono: NombreIcono; color
       {/* Burbuja de cristal con el icono. */}
       <View style={estilos.burbuja}>
         {/* Gema de color dentro de la burbuja. */}
-        <View style={[estilos.gema, { backgroundColor: color + '22', borderColor: color + '38' }]}>
+        <View style={[estilos.gema, { backgroundColor: color + '22', borderColor: color + '38', boxShadow: sombraLente(colores, color) } as ViewStyle]}>
           <Icono nombre={icono} tamano={20} color={color} />
         </View>
       </View>
@@ -91,11 +93,11 @@ const useEstilos = crearEstilos((c) => ({
     // En la web, el hundimiento es una transición suave.
     ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '140ms', cursor: 'pointer' } as ViewStyle) : null),
   },
-  // Al pulsar se hunde.
-  pulsada: { transform: [{ scale: 0.92 }] },
+  // Al pulsar se hunde (más pequeña y un poco más abajo, como una tecla).
+  pulsada: { transform: [{ scale: 0.93 }, { translateY: 2 }] },
   // Burbuja de cristal redonda.
   burbuja: {
-    ...superficieCristal(c), // Cristal.
+    ...superficieCristal(c, 2), // Cristal grueso en relieve.
     width: 60, // Ancho.
     height: 60, // Alto.
     borderRadius: radio.total, // Redonda.
@@ -110,7 +112,7 @@ const useEstilos = crearEstilos((c) => ({
     borderWidth: 1, // Canto.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
-    boxShadow: `inset 0 1px 0 0 ${c.cristalBrillo}`, // Reflejo arriba.
+    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
   },
   // Nombre del botón.
   etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.texto },

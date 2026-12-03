@@ -3,7 +3,8 @@
 // -----------------------------------------------------------------------------
 // El cristal solo "parece cristal" si detrás hay algo de color que se
 // transparenta. Este fondo pinta cuatro manchas de luz muy difusas (verde de la
-// marca, azul, morado y ámbar) en las esquinas de la pantalla.
+// marca, azul, morado y ámbar) en las esquinas de la pantalla y, desde la
+// 1.6.6, una quinta muy suave en el centro (da más vida al cristal).
 //   - En la web NO se usa este componente: el aura se pinta una sola vez en el
 //     fondo de la página (src/app/_layout.tsx), que es lo más barato posible.
 //   - En el móvil se dibuja con SVG detrás de cada pantalla.
@@ -26,7 +27,7 @@ function partirColor(rgba: string): { color: string; opacidad: number } {
   return { color: `rgb(${numeros[0]}, ${numeros[1]}, ${numeros[2]})`, opacidad: numeros[3] ?? 1 };
 }
 
-// Las cuatro manchas: color (de la paleta), centro (en %) y radio (en %).
+// Las cinco manchas: color (de la paleta), centro (en %) y radio (en %).
 function manchas(c: Colores) {
   // Lista de manchas.
   return [
@@ -34,6 +35,7 @@ function manchas(c: Colores) {
     { id: 'aura2', ...partirColor(c.aura2), cx: '100%', cy: '18%', r: '60%' }, // Arriba a la derecha.
     { id: 'aura3', ...partirColor(c.aura3), cx: '100%', cy: '88%', r: '65%' }, // Abajo a la derecha.
     { id: 'aura4', ...partirColor(c.aura4), cx: '0%', cy: '100%', r: '60%' }, // Abajo a la izquierda.
+    { id: 'aura5', ...partirColor(c.aura2), cx: '35%', cy: '55%', r: '45%' }, // Centro, muy difusa (igual que en la web desde la 1.6.6).
   ];
 }
 
