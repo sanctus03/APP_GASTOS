@@ -13,7 +13,9 @@ Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, 
 | `intereses.ts` | Cálculo de los intereses de las cuentas remuneradas (TAE), con abono diario, mensual, trimestral, semestral o anual. |
 | `intereses.test.ts` | Pruebas automáticas de los intereses. |
 | `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE y cada cuánto se abonan los intereses, previsión (en inversión y remuneradas), botón **Importar extracto (PDF)**, ingresos y gastos fijos y últimos movimientos. |
-| `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta. |
+| `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta (solo guarda lo escrito y lo dibuja). |
+| `formulario.ts` | **Reglas del formulario** (`prepararCuenta`): qué campos usa cada tipo de cuenta, los errores de cada campo y la cuenta lista para guardar, incluido desde cuándo cuentan los intereses (si se acaba de hacer remunerada empiezan hoy; si ya lo era, se conserva lo que llevaba). |
+| `formulario.test.ts` | Pruebas automáticas de esas reglas. |
 | `TarjetaConfigCuentas.tsx` | Desplegable **Configuración de cuentas** de Ajustes con dos partes: **Gestión de cuentas** (lista con tipo, banco, final del IBAN y saldo, y el botón **Añadir cuenta**; al tocar una se abre para editarla o eliminarla) y **Unidad monetaria** (la moneda de la app). |
 | `CamposRendimiento.tsx` | Parte del formulario para la TAE (cuentas remuneradas) o la rentabilidad esperada (inversión), la aportación mensual y el interruptor **Descontar IRPF**. |
 

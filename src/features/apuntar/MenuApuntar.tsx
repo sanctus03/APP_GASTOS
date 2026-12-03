@@ -9,18 +9,20 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Hoja que sube desde abajo.
 import { HojaInferior } from '@/compartido/componentes/HojaInferior';
-// Icono.
-import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, REFLEJO_LENTE, sombraLente, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, superficieCristal, tipografia, useTema } from '@/compartido/tema';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Opciones del menú.
 import { OPCIONES_APUNTAR, type OpcionApuntar } from './opciones';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
+// Rebote de gelatina al soltar.
+import { transicionGelatina } from '@/compartido/efectos/gelatina';
 
 // Propiedades.
 interface Props {
@@ -69,9 +71,7 @@ function Baldosa({ opcion, onPress }: { opcion: OpcionApuntar; onPress: () => vo
       style={({ pressed }) => [estilos.baldosa, pressed && estilos.pulsada]} // Estilo.
     >
       {/* Gema de color con el icono. */}
-      <View style={[estilos.gema, { backgroundColor: color + '24', borderColor: color + '40', boxShadow: sombraLente(colores, color) } as ViewStyle]}>
-        <Icono nombre={opcion.icono} tamano={20} color={color} />
-      </View>
+      <GemaIcono icono={opcion.icono} color={color} tamano={38} tamanoIcono={20} estilo={estilos.gema} />
       {/* Nombre. */}
       <Text style={estilos.titulo} numberOfLines={1}>
         {opcion.titulo}
@@ -96,22 +96,13 @@ const useEstilos = crearEstilos((c) => ({
     borderRadius: radio.l, // Redondeada.
     padding: espacio.m + 2, // Relleno.
     gap: 4, // Separación.
-    // En la web, el hundimiento es una transición suave.
-    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '140ms', cursor: 'pointer' } as ViewStyle) : null),
+    // Se hunde al pulsar y vuelve con un rebote de gelatina (en la web).
+    ...transicionGelatina(),
   },
   // Al pulsar se hunde (más pequeña y un poco más abajo).
   pulsada: { transform: [{ scale: 0.97 }, { translateY: 2 }] },
   // Gema del icono.
-  gema: {
-    width: 38, // Ancho.
-    height: 38, // Alto.
-    borderRadius: radio.m, // Redondeada.
-    borderWidth: 1, // Canto.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-    marginBottom: espacio.xs, // Separación con el nombre.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de cristal (lente).
-  },
+  gema: { marginBottom: espacio.xs }, // Separación con el nombre.
   // Nombre de la opción.
   titulo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
 }));

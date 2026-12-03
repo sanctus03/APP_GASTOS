@@ -169,7 +169,7 @@ export const PLAN = conTema('plan', [
     id: 'resumen-pestana',
     preguntas: ['¿Qué hay en la pestaña Resumen?', 'Resumen', 'Para qué sirve el resumen', 'Tarjetas del resumen', 'Pestaña de resumen'],
     claves: ['resumen', 'balance', 'tarjetas'],
-    respuesta: 'En **Resumen**, para el periodo que elijas arriba:\n• **Balance**: lo que entró, lo que salió y lo que sobró, con su gráfico.\n• **Capacidad de gasto** (si es un solo mes).\n• **Tu reparto**: el dinero de cada sección.\n• **¿En qué se va tu dinero?**: quesitos por categoría.\n• **Ahorro e inversión**: lo que ganan tus ahorros e inversiones.',
+    respuesta: 'En **Resumen**, para el periodo que elijas arriba:\n• **Balance**: lo que entró, lo que salió y lo que sobró, con su gráfico.\n• **Capacidad de gasto** (si es un solo mes).\n• **Tu reparto**: el dinero de cada sección.\n• **¿En qué se va tu dinero?**: gráfico circular por categoría.\n• **Ahorro e inversión**: lo que ganan tus ahorros e inversiones.',
     ir: 'resumen',
     relacionadas: ['periodo-elegir', 'grafico-quesitos', 'ahorro-inversion-tarjeta'],
   },

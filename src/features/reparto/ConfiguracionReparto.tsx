@@ -32,7 +32,7 @@ import { hoyTexto, mesActual, nombreMes, mesEnFrase } from '@/compartido/fechas'
 // Formato de porcentajes y símbolo de la moneda.
 import { porcentajeATexto, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, hueco, radio, REFLEJO_LENTE, relieveTintado, sombraLente, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, hueco, radio, relieveTintado, tipografia, useTema } from '@/compartido/tema';
 // Crear identificadores.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -53,6 +53,8 @@ import { RejillaPlantillas } from './RejillaPlantillas';
 import type { BaseReparto, PlantillaReparto, Reparto, SeccionReparto } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Componente ConfiguracionReparto.
 export function ConfiguracionReparto() {
@@ -139,9 +141,7 @@ export function ConfiguracionReparto() {
         style={({ pressed }) => [estilos.cabecera, pressed && estilos.pulsada]} // Estilo.
       >
         {/* Icono en un círculo. */}
-        <View style={estilos.circulo}>
-          <Icono nombre="flash-outline" tamano={16} color={colores.primario} />
-        </View>
+        <GemaIcono icono="flash-outline" tamano={30} tamanoIcono={16} />
         {/* Título y reparto actual. */}
         <View style={estilos.flexible}>
           <Text style={estilos.titulo}>{t('Plantillas del reparto')}</Text>
@@ -299,17 +299,6 @@ const useEstilos = crearEstilos((c) => ({
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Mientras se pulsa.
   pulsada: { opacity: 0.7 },
-  // Círculo del icono: una lente de cristal de la marca.
-  circulo: {
-    width: 30, // Ancho.
-    height: 30, // Alto.
-    borderRadius: radio.total, // Redondo.
-    backgroundColor: c.primarioSuave, // Tinte suave.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica.
-    boxShadow: sombraLente(c, c.primario), // Volumen de esfera.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-  },
   // Título de la tarjeta.
   titulo: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto },
   // Subtítulo de cada bloque dentro de la tarjeta.

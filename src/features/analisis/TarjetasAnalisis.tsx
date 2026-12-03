@@ -13,7 +13,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
@@ -26,7 +26,7 @@ import { fechaLegible, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Formatos de porcentaje y cifras abreviadas.
 import { formatearCompacto, formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, REFLEJO_LENTE, relieveInterior, relieveTintado, sombraLente, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, relieveInterior, relieveTintado, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app (moneda).
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -37,6 +37,8 @@ import { esUnMes, nombreMesSolo, nombrePeriodo, type RangoMeses } from '@/featur
 import type { AcumuladoDiario, CifrasBalance, GananciasPeriodo, MesAnalizado } from './calculos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Abreviatura del mes: '2026-11' → 'nov'.
 function mesCorto(mes: string): string {
@@ -167,9 +169,7 @@ function CajaCifra({ icono, titulo, valor, color, fondo }: { icono: 'arrow-down'
     <View style={[estilos.caja, relieveTintado(colores, color)]}>
       {/* Icono (en una lente de cristal) y título. */}
       <View style={estilos.filaIcono}>
-        <View style={[estilos.circulo, { backgroundColor: fondo, boxShadow: sombraLente(colores, color) } as ViewStyle]}>
-          <Icono nombre={icono} tamano={14} color={color} />
-        </View>
+        <GemaIcono icono={icono} color={color} tamano={22} tamanoIcono={13} />
         <Text style={texto.secundario}>{titulo}</Text>
       </View>
       {/* Cifra. */}
@@ -412,8 +412,6 @@ const useEstilos = crearEstilos((c) => ({
   caja: { flex: 1, gap: espacio.xs, borderRadius: radio.m, padding: espacio.m },
   // Icono y título de la caja.
   filaIcono: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Circulito del icono: una lente de cristal.
-  circulo: { width: 22, height: 22, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Cifra de la caja.
   cifraCaja: { fontSize: 19, fontWeight: '800', letterSpacing: -0.3 },
   // Leyenda del gráfico.

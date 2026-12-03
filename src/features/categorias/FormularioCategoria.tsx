@@ -17,7 +17,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 // useState guarda lo que se va escribiendo.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -27,7 +27,7 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { BRILLO_TECLA, canica, crearEstilos, espacio, radio, REFLEJO_LENTE, sombraLente, sombraTecla, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, canica, crearEstilos, espacio, radio, sombraTecla, useTema } from '@/compartido/tema';
 // Confirmación antes de borrar.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -40,6 +40,8 @@ import type { TipoMovimiento } from '@/features/movimientos/tipos';
 import { COLORES_CATEGORIA, crearIdCategoria, iconosLibres, limpiarNombre, nombreRepetido } from './galeria';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Componente de la pantalla.
 export default function FormularioCategoria() {
@@ -111,9 +113,7 @@ export default function FormularioCategoria() {
 
       {/* Vista previa: icono con su color y el nombre. */}
       <View style={estilos.vista}>
-        <View style={[estilos.circuloGrande, { backgroundColor: color + '22', boxShadow: sombraLente(colores, color) } as ViewStyle]}>
-          {icono ? <Icono nombre={icono} tamano={34} color={color} /> : null}
-        </View>
+        <GemaIcono icono={icono ?? undefined} color={color} tamano={72} tamanoIcono={34} />
         <Text style={[texto.subtitulo, estilos.centrado]} numberOfLines={1}>
           {limpio || t('Nombre de la categoría')}
         </Text>
@@ -206,8 +206,6 @@ export default function FormularioCategoria() {
 const useEstilos = crearEstilos((c) => ({
   // Vista previa centrada.
   vista: { alignItems: 'center', gap: espacio.xs, paddingVertical: espacio.s },
-  // Círculo grande del icono: una lente de cristal del color elegido.
-  circuloGrande: { width: 72, height: 72, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Texto centrado.
   centrado: { textAlign: 'center' },
   // Rejilla que salta de línea.

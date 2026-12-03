@@ -12,6 +12,8 @@ import { Pressable, Text, View } from 'react-native';
 import { BRILLO_TECLA, crearEstilos, espacio, radio, sombraTecla, tipografia, useTema } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
+// Rebote de gelatina al soltar.
+import { transicionGelatina } from '../efectos/gelatina';
 
 // Una opción del selector. T es el tipo del valor (texto, null...).
 export interface Opcion<T> {
@@ -96,6 +98,7 @@ const useEstilos = crearEstilos((c) => ({
     backgroundColor: c.cristal, // Cristal.
     backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
+    ...transicionGelatina(), // Rebote de gelatina al soltar (en la web).
   },
   // Al pulsar se hunde (como una tecla).
   pulsada: { transform: [{ scale: 0.97 }, { translateY: 2 }] },

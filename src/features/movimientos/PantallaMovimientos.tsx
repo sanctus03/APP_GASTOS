@@ -22,7 +22,7 @@ import { router } from 'expo-router';
 // useMemo evita repetir cálculos si los datos no cambian; useState guarda el filtro.
 import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
-import { Text, View, type ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -35,7 +35,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas legibles.
 import { fechaLegible, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, REFLEJO_LENTE, relieveTintado, sombraLente, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, relieveTintado, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -57,6 +57,8 @@ import { buscarCategoria } from './categorias';
 import type { Movimiento, TipoMovimiento } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Filtros posibles de la lista.
 type Filtro = 'todos' | TipoMovimiento;
@@ -164,9 +166,7 @@ export default function PantallaMovimientos() {
         <Tarjeta estilo={estilos.total}>
           {/* Icono y etiqueta. */}
           <View style={estilos.etiquetaTotal}>
-            <View style={[estilos.circulo, { backgroundColor: colores.ingresoSuave, boxShadow: sombraLente(colores, colores.ingreso) } as ViewStyle]}>
-              <Icono nombre="arrow-down" tamano={14} color={colores.ingreso} />
-            </View>
+            <GemaIcono icono="arrow-down" color={colores.ingreso} tamano={24} tamanoIcono={14} />
             <Text style={texto.secundario}>{t('Ingresos')}</Text>
           </View>
           {/* Cifra. */}
@@ -178,9 +178,7 @@ export default function PantallaMovimientos() {
         <Tarjeta estilo={estilos.total}>
           {/* Icono y etiqueta. */}
           <View style={estilos.etiquetaTotal}>
-            <View style={[estilos.circulo, { backgroundColor: colores.gastoSuave, boxShadow: sombraLente(colores, colores.gasto) } as ViewStyle]}>
-              <Icono nombre="arrow-up" tamano={14} color={colores.gasto} />
-            </View>
+            <GemaIcono icono="arrow-up" color={colores.gasto} tamano={24} tamanoIcono={14} />
             <Text style={texto.secundario}>{t('Gastos')}</Text>
           </View>
           {/* Cifra. */}
@@ -305,8 +303,6 @@ const useEstilos = crearEstilos((c) => ({
   total: { flex: 1, gap: espacio.s },
   // Icono y etiqueta de cada total.
   etiquetaTotal: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Circulito del icono: una lente de cristal.
-  circulo: { width: 24, height: 24, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Cifra de los totales.
   cifra: { fontSize: tipografia.titulo, fontWeight: '800', letterSpacing: -0.3 },
   // Aviso de filtro por día.

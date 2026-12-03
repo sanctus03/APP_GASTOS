@@ -6,7 +6,7 @@
 // brillo en el canto de arriba, luz que atraviesa por el borde de abajo, su
 // grosor asomando por debajo y una sombra que la despega del fondo. Puede
 // llevar:
-//   - Un título (con un icono opcional en una "lente" de cristal) y un
+//   - Un título (con un icono opcional en una burbuja de cristal de color) y un
 //     elemento a la derecha del título (por ejemplo, un enlace "Ver todo").
 //   - onPress: entonces toda la tarjeta se puede tocar y, al pulsarla, se
 //     inclina en 3D hacia el dedo (con un brillo en ese punto) y se hunde un
@@ -19,11 +19,16 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, REFLEJO_LENTE, sombraLente, superficieCristal, useTema } from '../tema';
+import { crearEstilos, espacio, radio, superficieCristal, useTema } from '../tema';
 // Inclinación 3D hacia el dedo.
 import { useInclinacion3D } from '../efectos/useInclinacion3D';
-// Icono y su tipo.
-import { Icono, type NombreIcono } from './Icono';
+// Tipo de los iconos.
+import type { NombreIcono } from './Icono';
+// Burbuja de cristal de color con el icono del título.
+import { GemaIcono } from './GemaIcono';
+// Destello de cristal al aparecer y rebote de gelatina al soltar.
+import { Destello } from '../efectos/Destello';
+import { transicionGelatina } from '../efectos/gelatina';
 
 // Propiedades de la tarjeta.
 interface Props {
@@ -51,7 +56,7 @@ export function Tarjeta({ children, titulo, icono, derecha, estilo, onPress, eti
         <View style={estilos.cabecera}>
           {/* Icono y título juntos. */}
           <View style={estilos.titulo}>
-            {/* Icono en una lente de cristal (si lo hay). */}
+            {/* Icono en una burbuja de cristal de color (si lo hay). */}
             {icono ? <GemaIcono icono={icono} /> : null}
             {/* Título de la tarjeta. */}
             {titulo ? (
@@ -78,7 +83,13 @@ export function Tarjeta({ children, titulo, icono, derecha, estilo, onPress, eti
     );
   }
   // Tarjeta normal.
-  return <View style={[estilos.tarjeta, estilo]}>{contenido}</View>;
+  return (
+    <View style={[estilos.tarjeta, estilo]}>
+      {contenido}
+      {/* Destello de cristal que la cruza una vez al aparecer. */}
+      <Destello esquinas={radio.l} />
+    </View>
+  );
 }
 
 // Tarjeta pulsable: se inclina en 3D hacia el dedo, con un brillo en el punto tocado.
@@ -108,37 +119,9 @@ function TarjetaPulsable({ children, onPress, etiqueta, estilo }: { children: Re
         ]}
       />
       {children}
+      {/* Destello de cristal que la cruza una vez al aparecer. */}
+      <Destello esquinas={radio.l} />
     </Pressable>
-  );
-}
-
-// Lente de cristal con un icono: una esfera tintada del color de la marca (o del que se
-// indique), con un reflejo de canica arriba a la izquierda, el borde de abajo más oscuro y
-// una sombra corta, como una gota de cristal de color apoyada en la tarjeta.
-export function GemaIcono({ icono, color, tamano = 30 }: { icono: NombreIcono; color?: string; tamano?: number }) {
-  // Colores del modo actual.
-  const { colores } = useTema();
-  // Estilos del modo actual.
-  const estilos = useEstilos();
-  // Color del icono (el de la marca si no se indica otro).
-  const tinte = color ?? colores.primario;
-  // Círculo con el tinte suave, el reflejo y el icono.
-  return (
-    <View
-      style={[
-        estilos.gema, // Forma.
-        {
-          width: tamano, // Ancho.
-          height: tamano, // Alto.
-          backgroundColor: tinte + '24', // Tinte suave.
-          borderColor: tinte + '30', // Canto teñido.
-          boxShadow: sombraLente(colores, tinte), // Volumen de esfera.
-        } as ViewStyle,
-      ]}
-    >
-      {/* Icono del color elegido. */}
-      <Icono nombre={icono} tamano={Math.round(tamano * 0.55)} color={tinte} />
-    </View>
   );
 }
 
@@ -151,10 +134,10 @@ const useEstilos = crearEstilos((c) => ({
     padding: espacio.l, // Relleno interior.
     gap: espacio.m, // Separación entre los elementos de dentro.
   },
-  // Tarjeta pulsable: en la web, la inclinación es una transición suave hecha por el navegador.
+  // Tarjeta pulsable: en la web, la inclinación es una transición hecha por el navegador, con rebote de gelatina al soltar.
   pulsable:
     Platform.OS === 'web'
-      ? ({ transitionProperty: 'transform', transitionDuration: '220ms', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)', cursor: 'pointer' } as ViewStyle)
+      ? transicionGelatina(460)
       : {},
   // Brillo que sigue al dedo (ocupa toda la tarjeta, con sus mismas esquinas).
   brillo: {
@@ -172,12 +155,4 @@ const useEstilos = crearEstilos((c) => ({
   titulo: { flexDirection: 'row', alignItems: 'center', gap: espacio.s + 2, flexShrink: 1 },
   // El título puede encogerse si no cabe.
   textoTitulo: { flexShrink: 1 },
-  // Lente: círculo con canto y reflejo de canica.
-  gema: {
-    borderRadius: radio.total, // Redonda.
-    borderWidth: 1, // Canto fino.
-    alignItems: 'center', // Icono centrado en horizontal.
-    justifyContent: 'center', // Y en vertical.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica arriba a la izquierda.
-  },
 }));
