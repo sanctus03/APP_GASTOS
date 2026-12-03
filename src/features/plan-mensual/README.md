@@ -12,7 +12,8 @@ Desde la versión 1.6.5 la pestaña **Plan** empieza por **Tu mes fijo**: lo que
 | Archivo | Qué hace |
 | --- | --- |
 | `tipos.ts` | Define un `Recurrente`: nombre, importe mensual, categoría, cuenta y día del mes. |
-| `calculos.ts` | Total del mes mezclando lo **real** (marcado) y lo **previsto** (sin marcar), y creación del movimiento al marcar. |
+| `calculos.ts` | Total del mes mezclando lo **real** (marcado) y lo **previsto** (sin marcar), creación del movimiento al marcar y **`planDelMes`**: el Plan de un mes completo (cada ingreso y fijo con su estado e importe, totales, lo libre, cobrados, pagados y lo que falta por pagar). Lo usan la pestaña Plan y el asistente, así los dos dicen lo mismo. |
+| `plan.test.ts` | Pruebas automáticas del Plan de un mes. |
 | `PantallaPlanMensual.tsx` | Pestaña **Plan**: resumen «Tu mes fijo» con barras de progreso y listas de ingresos y gastos fijos con su casilla de cobrado/pagado. |
 | `FormularioRecurrente.tsx` | Crear, editar o eliminar un ingreso mensual o gasto fijo. |
 

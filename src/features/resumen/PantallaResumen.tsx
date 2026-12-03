@@ -27,19 +27,15 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 import { hoyTexto, mesActual } from '@/compartido/fechas';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
-// Cálculos y tarjetas del análisis del periodo.
-import { acumuladoPorDia, calcularResumenPeriodo, gananciasDelPeriodo, saldoAhorroEInversion } from '@/features/analisis/calculos';
-import { TarjetaAhorroInversion, TarjetaBalancePeriodo, type CifrasBalance } from '@/features/analisis/TarjetasAnalisis';
-// Gastos por categoría (quesitos) y su tarjeta.
-import { movimientosDelMes, quesitosPorCategoria } from '@/features/movimientos/calculos';
+// Lo que enseña Resumen del periodo (un mes o varios), ganancias y saldo de ahorro e inversión.
+import { calcularVistaPeriodo, gananciasDelPeriodo, saldoAhorroEInversion } from '@/features/analisis/calculos';
+// Tarjetas del análisis del periodo.
+import { TarjetaAhorroInversion, TarjetaBalancePeriodo } from '@/features/analisis/TarjetasAnalisis';
+// Tarjeta de los gastos por categoría (quesitos).
 import { TarjetaGastosCategoria } from '@/features/movimientos/TarjetaGastosCategoria';
 // Periodo elegido y su selector con ruedas.
-import { esUnMes, periodoActual, periodoEnFrase } from '@/features/periodo/periodo';
+import { periodoActual, periodoEnFrase } from '@/features/periodo/periodo';
 import { SelectorPeriodo } from '@/features/periodo/SelectorPeriodo';
-// Saber si un ingreso/gasto fijo está marcado.
-import { estaMarcado } from '@/features/plan-mensual/calculos';
-// Cálculo de un mes.
-import { calcularResumenMes, mediaGastoVariable } from './capacidad';
 // Guía de inicio.
 import { PrimerosPasos } from './PrimerosPasos';
 // Tarjetas del resumen.
@@ -70,61 +66,20 @@ export default function PantallaResumen() {
 
   // Periodo que se ve (un mes o varios).
   const periodo = useMemo(() => periodoActual(mes, rango), [mes, rango]);
-  // ¿Es un solo mes?
-  const unMes = esUnMes(periodo);
-  // Datos para los cálculos.
-  const datos = useMemo(() => ({ movimientos, recurrentes, reparto, baseReparto }), [movimientos, recurrentes, reparto, baseReparto]);
-  // Cálculo completo del mes elegido (capacidad, reparto... de un mes).
-  const resumenMes = useMemo(() => calcularResumenMes(datos, mes, hoy), [datos, mes, hoy]);
-  // Cálculo del periodo (suma de sus meses).
-  const resumenPeriodo = useMemo(() => calcularResumenPeriodo(datos, periodo, hoy), [datos, periodo, hoy]);
+  // Todo lo que enseña la pantalla para ese periodo (cifras, reparto, quesitos, día a día...):
+  // con un mes sale del cálculo de ese mes y con varios, de la suma de sus meses (ver analisis/calculos.ts).
+  const vista = useMemo(
+    () => calcularVistaPeriodo({ movimientos, recurrentes, reparto, baseReparto }, periodo, hoy), // Cálculo.
+    [movimientos, recurrentes, reparto, baseReparto, periodo, hoy], // Datos de los que depende.
+  );
+  // Lo que se usa directamente al dibujar.
+  const { unMes, resumenMes, resumenPeriodo, cifras, objetivosPorSeccion, objetivo, quesitos, totalGastos, diario, media, sinEmpezar, periodoVacio } = vista;
   // Ganancias de ahorro e inversión en el periodo.
   const ganancias = useMemo(() => gananciasDelPeriodo(cuentas, movimientos, periodo, hoy), [cuentas, movimientos, periodo, hoy]);
-  // Gasto medio de los meses anteriores (para la capacidad).
-  const media = useMemo(() => mediaGastoVariable(movimientos, mes), [movimientos, mes]);
-  // Acumulado día a día del mes (solo con un mes).
-  const diario = useMemo(() => (unMes ? acumuladoPorDia(movimientos, mes, hoy) : null), [unMes, movimientos, mes, hoy]);
-  // Gastos del periodo: con un mes, todos los del mes; con varios, los de los meses que se cuentan.
-  const gastos = useMemo(
-    () => (unMes ? movimientosDelMes(movimientos, mes).filter((m) => m.tipo === 'gasto') : resumenPeriodo.gastosDelPeriodo),
-    [unMes, movimientos, mes, resumenPeriodo],
-  );
-  // Quesitos de los gastos por categoría.
-  const quesitos = useMemo(() => quesitosPorCategoria(gastos), [gastos]);
-  // Total gastado (de los quesitos).
-  const totalGastos = quesitos.reduce((suma, q) => suma + q.total, 0);
   // Quesito elegido (si ya no existe al cambiar de periodo, se ignora).
   const quesitoElegido = quesitos.find((q) => q.id === categoria)?.id ?? null;
   // El periodo dentro de una frase ("este mes", "en noviembre", "de octubre a diciembre").
   const frase = unMes && mes === mesActual() ? t('este mes') : periodoEnFrase(periodo);
-
-  // Cifras del balance: del mes (con previstos) o del periodo.
-  const cifras: CifrasBalance = unMes
-    ? {
-        ingresos: resumenMes.ingresosTotales, // Ingresos del mes.
-        gastosFijos: resumenMes.gastosFijos, // Fijos del mes.
-        gastosDiaADia: resumenMes.gastosVariables, // Día a día del mes.
-        ahorro: resumenMes.balance, // Lo que sobra.
-        tasaAhorro: resumenMes.ingresosTotales > 0 ? resumenMes.balance / resumenMes.ingresosTotales : null, // Tasa.
-        hayPrevistos: recurrentes.some((r) => !estaMarcado(movimientos, r.id, mes)), // ¿Previstos?
-      }
-    : {
-        ingresos: resumenPeriodo.ingresos, // Ingresos del periodo.
-        gastosFijos: resumenPeriodo.gastosFijos, // Fijos del periodo.
-        gastosDiaADia: resumenPeriodo.gastosDiaADia, // Día a día del periodo.
-        ahorro: resumenPeriodo.ahorro, // Lo que sobró.
-        tasaAhorro: resumenPeriodo.tasaAhorro, // Tasa.
-        hayPrevistos: resumenPeriodo.hayPrevistos, // ¿Previstos?
-      };
-  // Objetivos del reparto: del mes o sumados en el periodo.
-  const objetivosPorSeccion = unMes ? resumenMes.objetivosPorSeccion : resumenPeriodo.objetivosPorSeccion;
-  // Objetivo de ahorro + inversión.
-  const objetivo = unMes ? resumenMes.objetivoAhorro + resumenMes.objetivoInversion : resumenPeriodo.objetivoAhorro;
-
-  // ¿Mostramos la guía de primeros pasos? (un mes sin ingresos y sin ningún movimiento apuntado).
-  const sinEmpezar = unMes && resumenMes.estado === 'sin-ingresos' && movimientos.length === 0;
-  // ¿El periodo de varios meses no tiene ningún dato?
-  const rangoVacio = !unMes && resumenPeriodo.mesesConDatos.length === 0;
 
   // Dibujamos la pantalla.
   return (
@@ -134,7 +89,7 @@ export default function PantallaResumen() {
       {sinEmpezar ? (
         // Aún no hay nada: guía de inicio.
         <PrimerosPasos />
-      ) : rangoVacio ? (
+      ) : periodoVacio ? (
         // Varios meses sin datos: mensaje e invitación a importar extractos.
         <Tarjeta>
           <EstadoVacio

@@ -15,11 +15,12 @@ Cálculos y tarjetas de la pestaña **Resumen** que juntan varios meses: el peri
 - En un periodo de varios meses solo cuentan los **meses que ya han empezado y tienen algún movimiento** (apuntado o importado de un extracto). Un mes vacío es que aún no usabas la app y se deja fuera.
 - En el mes actual de *Ahorro e inversión*, si ya se ha cobrado más de lo previsto, cuenta lo cobrado; si no, lo previsto.
 - Los extractos importados rellenan los meses pasados: importa los PDF del banco para tener el análisis completo.
+- **Un mes o varios** (`calcularVistaPeriodo`): con un mes, las cifras salen del cálculo de ese mes (aunque aún no tenga movimientos, con los fijos previstos, la capacidad y el día a día); con varios, de la suma de los meses con datos. El objetivo del reparto es siempre ahorro + inversión.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
-| `calculos.ts` | Meses que ya han empezado, resumen del periodo, ganancias de ahorro e inversión mes a mes y por cuenta, acumulado día a día de un mes, previsión a 12 meses y saldo en ahorro e inversión. |
+| `calculos.ts` | Meses que ya han empezado, resumen del periodo, ganancias de ahorro e inversión mes a mes y por cuenta, acumulado día a día de un mes, previsión a 12 meses, saldo en ahorro e inversión y **`calcularVistaPeriodo`**: todo lo que enseña Resumen (balance, reparto, quesitos, día a día, guía de inicio...) decidido en un solo sitio, tanto con un mes como con varios. La pantalla solo dibuja. |
 | `calculos.test.ts` | Pruebas automáticas de esos cálculos. |
 | `TarjetasAnalisis.tsx` | Tarjetas **Balance** y **Ahorro e inversión**. |
