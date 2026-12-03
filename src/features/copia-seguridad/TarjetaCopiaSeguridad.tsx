@@ -26,14 +26,14 @@ import { fechaCorta } from '@/compartido/fechas';
 import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Pedir confirmación.
 import { confirmar } from '@/compartido/utilidades';
-// Datos de la app.
-import { useAlmacen } from '@/datos/almacen';
 // Guardar y abrir archivos (Expo elige la versión web o la nativa automáticamente).
 import { elegirArchivo, guardarArchivo, PUEDE_RECUPERAR } from './archivos';
 // Ventana de contraseña.
 import { VentanaContrasena, type PasoFinal } from '@/features/seguridad/VentanaContrasena';
 // Crear y leer el contenido de las copias.
-import { copiaCifrada, crearTextoCopia, crearTextoCopiaCifrada, ErrorContrasenaCopia, leerCopia, nombreArchivoCopia, type CopiaLeida } from './copia';
+import { copiaCifrada, ErrorContrasenaCopia, leerCopia, nombreArchivoCopia, type CopiaLeida } from './copia';
+// Copia completa: datos y fotos de los tickets.
+import { crearCopiaCifradaCompleta, crearCopiaSinCifrar, restaurarCopiaCompleta } from './copiaCompleta';
 // ¿Se puede cifrar en este dispositivo?
 import { cifradoDisponible } from '@/features/seguridad/cifrado';
 // Contraseña de la última copia, guardada cifrada en el dispositivo.
@@ -53,8 +53,6 @@ export function TarjetaCopiaSeguridad() {
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Acción para sustituir los datos por los de una copia.
-  const restaurarDatos = useAlmacen((estado) => estado.restaurarDatos);
   // Mensaje actual (null = ninguno).
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
   // Ventana de contraseña abierta: 'guardar' (cifrar una copia), 'abrir' (descifrar una copia) o null.
@@ -84,8 +82,8 @@ export function TarjetaCopiaSeguridad() {
     try {
       // Fecha y hora actuales.
       const ahora = new Date();
-      // Texto de la copia cifrada con los datos actuales del almacén.
-      const contenido = await crearTextoCopiaCifrada(useAlmacen.getState(), ahora, contrasena);
+      // Texto de la copia cifrada con los datos actuales y las fotos de los tickets.
+      const contenido = await crearCopiaCifradaCompleta(ahora, contrasena);
       // La dejamos preparada.
       setPreparada({ nombre: nombreArchivoCopia(ahora), contenido });
       // La recordamos (cifrada) para la próxima copia; si no se puede, la copia sigue adelante igual.
@@ -111,7 +109,7 @@ export function TarjetaCopiaSeguridad() {
     // Sin cifrado: fecha actual.
     const ahora = new Date();
     // Guardamos la copia sin cifrar directamente.
-    guardar({ nombre: nombreArchivoCopia(ahora), contenido: crearTextoCopia(useAlmacen.getState(), ahora) });
+    guardar({ nombre: nombreArchivoCopia(ahora), contenido: crearCopiaSinCifrar(ahora) });
   }
 
   // Guarda la copia ya preparada. No esperamos a nada antes de llamar a guardarArchivo, porque el
@@ -151,8 +149,8 @@ export function TarjetaCopiaSeguridad() {
     );
     // Si no acepta, terminamos.
     if (!aceptado) return;
-    // Sustituimos los datos.
-    restaurarDatos(copia.datos);
+    // Sustituimos los datos (y guardamos las fotos de sus tickets).
+    await restaurarCopiaCompleta(copia);
     // Mensaje de éxito.
     setMensaje({ texto: t('Copia del {0} recuperada.', fecha), error: false });
   }

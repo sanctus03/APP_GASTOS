@@ -10,6 +10,10 @@
 // (AES-256-GCM con PBKDF2, ver features/seguridad/cifrado.ts). Sin la
 // contraseña, el archivo no deja ver ni un IBAN ni un saldo. Las copias
 // antiguas sin cifrar se siguen pudiendo recuperar.
+//
+// Desde la 1.7 (formato 4) la copia también guarda los objetivos de ahorro,
+// los presupuestos, el diseño de Inicio, el modo privado y las FOTOS de los
+// tickets (dentro del bloque cifrado, como todo lo demás).
 // =============================================================================
 
 // Lista de monedas válidas.
@@ -24,6 +28,16 @@ import { leerApariencia } from '@/datos/migraciones';
 import type { Cuenta, FrecuenciaIntereses, TipoCuenta } from '@/features/cuentas/tipos';
 import type { Movimiento, TipoMovimiento } from '@/features/movimientos/tipos';
 import type { Recurrente } from '@/features/plan-mensual/tipos';
+// Lectura del diseño de Inicio (lo deja siempre válido).
+import { leerDiseno } from '@/features/inicio/diseno';
+// Tipos de los objetivos y su galería de iconos.
+import { ICONOS_OBJETIVO, type Objetivo } from '@/features/objetivos/tipos';
+// Tipo de los presupuestos por categoría.
+import type { Presupuesto } from '@/features/presupuestos/tipos';
+// Fotos de los tickets: tipo, comprobaciones y límites.
+import { esIdTicket, esJpeg, MAXIMO_TICKETS, TAMANO_MAXIMO_TICKET, type AdjuntoCopia } from '@/features/tickets/almacenTickets';
+// Conversión de Base64 a bytes (para comprobar las fotos).
+import { deBase64 } from '@/features/seguridad/cifrado';
 // Lectura del reparto (en el formato antiguo o en el actual).
 import { leerRepartoOInicial } from '@/features/reparto/calculos';
 // Cifrado con contraseña.
@@ -37,14 +51,17 @@ export const APP_COPIA = 'cuentas-claras';
 // Principio del nombre de los archivos de copia (el nombre actual de la app).
 const PREFIJO_ARCHIVO = 'auren-finance';
 // Versión del formato de las copias. La 2 guarda el reparto por secciones y la apariencia;
-// la 3 añade el idioma y el cifrado con contraseña.
-// Las copias de las versiones 1 y 2 se siguen pudiendo recuperar (se adaptan solas).
-export const VERSION_COPIA = 3;
+// la 3 añade el idioma y el cifrado con contraseña; la 4 (app 1.7), los objetivos, los
+// presupuestos, el diseño de Inicio, el modo privado y las fotos de los tickets.
+// Las copias de las versiones 1, 2 y 3 se siguen pudiendo recuperar (se adaptan solas).
+export const VERSION_COPIA = 4;
 // Contexto del cifrado de las copias (un archivo cifrado para otra cosa no sirve como copia).
 const CONTEXTO_COPIA = 'auric-copia-v1';
-// Tamaño máximo de un archivo de copia (20 millones de caracteres): evita que un archivo
-// enorme o malicioso deje la app colgada.
-const TAMANO_MAXIMO = 20_000_000;
+// Tamaño máximo de un archivo de copia (80 millones de caracteres, unas 300 fotos de tickets):
+// evita que un archivo enorme o malicioso deje la app colgada.
+const TAMANO_MAXIMO = 80_000_000;
+// Como mucho 2.000 fotos de tickets en una copia.
+const MAXIMO_ADJUNTOS = 2000;
 // Mensaje cuando el archivo no es una copia de la app (en el idioma elegido).
 const noEsCopia = () => t('El archivo elegido no es una copia de seguridad de Auren Finance.');
 
@@ -65,16 +82,18 @@ export interface CopiaSeguridad {
   version: number; // Versión del formato.
   fecha: string; // Momento en que se hizo la copia (formato ISO, por ejemplo 2026-12-01T18:00:00.000Z).
   datos: DatosGuardados; // Todos los datos del usuario.
+  adjuntos: AdjuntoCopia[]; // Fotos de los tickets (id e imagen JPEG en Base64).
 }
 
-// Resultado de leer una copia: los datos y la fecha en que se hizo.
+// Resultado de leer una copia: los datos, las fotos y la fecha en que se hizo.
 export interface CopiaLeida {
   datos: DatosGuardados; // Datos listos para cargar en la app.
+  adjuntos: AdjuntoCopia[]; // Fotos de los tickets (ya comprobadas).
   fecha: string; // Fecha de la copia (puede estar vacía si el archivo no la tenía).
 }
 
-// Crea el texto de la copia de seguridad a partir de los datos actuales.
-export function crearTextoCopia(datos: DatosGuardados, ahora: Date): string {
+// Crea el texto de la copia de seguridad a partir de los datos actuales y las fotos de los tickets.
+export function crearTextoCopia(datos: DatosGuardados, ahora: Date, adjuntos: AdjuntoCopia[] = []): string {
   // Construimos el objeto de la copia copiando solo los datos que interesan.
   const copia: CopiaSeguridad = {
     app: APP_COPIA, // Marca de la app.
@@ -90,17 +109,23 @@ export function crearTextoCopia(datos: DatosGuardados, ahora: Date): string {
       apariencia: datos.apariencia, // Modo claro, oscuro o automático.
       idioma: datos.idioma, // Idioma.
       categoriasPropias: datos.categoriasPropias, // Categorías propias.
+      objetivos: datos.objetivos, // Objetivos de ahorro.
+      presupuestos: datos.presupuestos, // Presupuestos por categoría.
+      suscripcionesIgnoradas: datos.suscripcionesIgnoradas, // Suscripciones descartadas.
+      inicio: datos.inicio, // Diseño de Inicio.
+      privadoAlAbrir: datos.privadoAlAbrir, // Modo privado al abrir.
     },
+    adjuntos, // Fotos de los tickets.
   };
-  // Lo convertimos en texto JSON con sangría para que se pueda leer si se abre el archivo.
-  return JSON.stringify(copia, null, 2);
+  // Lo convertimos en texto JSON (sin sangría si lleva fotos, para que ocupe menos).
+  return JSON.stringify(copia, null, adjuntos.length > 0 ? undefined : 2);
 }
 
 // Crea el texto de una copia CIFRADA con contraseña. Por fuera solo se ven la marca de la app,
 // la versión y la fecha; todo lo demás va dentro del bloque cifrado.
-export async function crearTextoCopiaCifrada(datos: DatosGuardados, ahora: Date, contrasena: string): Promise<string> {
-  // Texto completo de la copia (el mismo que una copia sin cifrar).
-  const interior = crearTextoCopia(datos, ahora);
+export async function crearTextoCopiaCifrada(datos: DatosGuardados, ahora: Date, contrasena: string, adjuntos: AdjuntoCopia[] = []): Promise<string> {
+  // Texto completo de la copia (el mismo que una copia sin cifrar), con las fotos.
+  const interior = crearTextoCopia(datos, ahora, adjuntos);
   // Lo ciframos con la contraseña.
   const cifrado = await cifrarConClave(interior, contrasena, CONTEXTO_COPIA);
   // Archivo final.
@@ -224,6 +249,13 @@ function limpiarMovimiento(m: Record<string, unknown>): Movimiento | null {
   // Marcas opcionales: solo con su único valor válido.
   if (m.automatico === 'intereses') movimiento.automatico = 'intereses'; // Intereses automáticos.
   if (m.origen === 'extracto') movimiento.origen = 'extracto'; // Importado de un extracto.
+  // Fotos de los tickets: solo ids válidos, sin repetir y como mucho 3.
+  if (Array.isArray(m.tickets)) {
+    // Ids válidos sin repetir.
+    const tickets = [...new Set(m.tickets.filter(esIdTicket))].slice(0, MAXIMO_TICKETS);
+    // Solo si queda alguno.
+    if (tickets.length > 0) movimiento.tickets = tickets;
+  }
   // Movimiento limpio.
   return movimiento;
 }
@@ -235,7 +267,7 @@ function limpiarRecurrente(r: Record<string, unknown>): Recurrente | null {
   // Día del mes entre 1 y 31 (si no es válido, el 1).
   const dia = esNumero(r.diaDelMes) && Number.isInteger(r.diaDelMes) && r.diaDelMes >= 1 && r.diaDelMes <= 31 ? r.diaDelMes : 1;
   // Datos limpios.
-  return {
+  const recurrente: Recurrente = {
     id: r.id as string, // Identificador.
     tipo: r.tipo, // Ingreso o gasto.
     nombre: texto(r.nombre, t('Sin nombre'), 100), // Nombre.
@@ -244,6 +276,84 @@ function limpiarRecurrente(r: Record<string, unknown>): Recurrente | null {
     cuentaId: textoONulo(r.cuentaId), // Cuenta.
     diaDelMes: dia, // Día del mes.
   };
+  // Clave del comercio (si salió de una suscripción detectada): solo letras minúsculas y espacios.
+  if (typeof r.comercio === 'string' && /^[a-z ]{1,60}$/.test(r.comercio)) recurrente.comercio = r.comercio;
+  // Gasto fijo limpio.
+  return recurrente;
+}
+
+// Objetivo de ahorro limpio (null si le falta algo imprescindible: entonces se descarta).
+function limpiarObjetivo(o: Record<string, unknown>): Objetivo | null {
+  // Imprescindible: meta numérica mayor que 0.
+  if (!esNumero(o.meta) || o.meta <= 0) return null;
+  // Icono: solo uno de la galería (si no, el primero).
+  const icono = ICONOS_OBJETIVO.find((i) => i.icono === o.icono)?.icono ?? ICONOS_OBJETIVO[0].icono;
+  // Hito celebrado: solo 0, 25, 50, 75 o 100.
+  const hito = [0, 25, 50, 75, 100].includes(o.hito as number) ? (o.hito as number) : 0;
+  // Datos limpios.
+  return {
+    id: o.id as string, // Identificador.
+    nombre: texto(o.nombre, t('Sin nombre'), 60), // Nombre.
+    icono, // Icono.
+    color: esColor(o.color) ? o.color : '#0891B2', // Color (si no tiene el formato, turquesa).
+    meta: o.meta, // Meta.
+    fecha: esFecha(o.fecha) ? o.fecha : null, // Fecha límite (o ninguna).
+    cuentaId: textoONulo(o.cuentaId), // Cuenta.
+    ahorrado: esNumero(o.ahorrado) && o.ahorrado > 0 ? o.ahorrado : 0, // Apartado a mano.
+    hito, // Último hito celebrado.
+    creado: esFecha(o.creado) ? o.creado : '2026-01-01', // Día de creación.
+  };
+}
+
+// Lee los presupuestos de una copia: solo categoría de texto y límite mayor que 0 (sin repetir).
+function leerPresupuestos(valor: unknown): Presupuesto[] {
+  // Si no es una lista, ninguno.
+  if (!Array.isArray(valor)) return [];
+  // Resultado.
+  const lista: Presupuesto[] = [];
+  // Recorremos los elementos.
+  for (const p of valor) {
+    // Deben tener categoría y límite válidos, y la categoría no repetida.
+    if (!esObjeto(p) || typeof p.categoriaId !== 'string' || !esNumero(p.limite) || p.limite <= 0) continue;
+    // Sin repetir categoría.
+    if (lista.some((otro) => otro.categoriaId === p.categoriaId)) continue;
+    // Lo añadimos limpio.
+    lista.push({ categoriaId: p.categoriaId.slice(0, 100), limite: p.limite });
+  }
+  // Devolvemos la lista.
+  return lista;
+}
+
+// Lee las fotos de los tickets de una copia: solo ids válidos, imágenes JPEG de tamaño razonable
+// y que usa algún movimiento de la copia. Una foto dañada se descarta (no estropea la copia).
+function leerAdjuntos(valor: unknown, usados: Set<string>): AdjuntoCopia[] {
+  // Si no es una lista, ninguna.
+  if (!Array.isArray(valor)) return [];
+  // Resultado.
+  const lista: AdjuntoCopia[] = [];
+  // Recorremos como mucho el máximo permitido.
+  for (const a of valor.slice(0, MAXIMO_ADJUNTOS)) {
+    // Debe tener id válido, usado por un movimiento, no repetido, y la imagen en texto.
+    if (!esObjeto(a) || !esIdTicket(a.id) || !usados.has(a.id) || typeof a.jpeg !== 'string') continue;
+    // Sin repetir.
+    if (lista.some((otro) => otro.id === a.id)) continue;
+    // El Base64 de una foto válida no pasa de 4/3 del tamaño máximo (y solo lleva caracteres de Base64).
+    if (a.jpeg.length > Math.ceil(TAMANO_MAXIMO_TICKET / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(a.jpeg)) continue;
+    // Comprobamos que de verdad es un JPEG.
+    try {
+      // Bytes de la imagen.
+      const bytes = deBase64(a.jpeg);
+      // Si no empieza como un JPEG, fuera.
+      if (!esJpeg(bytes)) continue;
+    } catch {
+      // Base64 dañado: fuera.
+      continue;
+    }
+    // La añadimos.
+    lista.push({ id: a.id, jpeg: a.jpeg });
+  }
+  // Devolvemos las fotos.
+  return lista;
 }
 
 // Lee las categorías propias de una copia: solo las que tienen todos sus datos (las copias antiguas no traen ninguna).
@@ -376,6 +486,14 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
 
   // Moneda: debe ser una de las disponibles; si no, euros.
   const moneda = MONEDAS.find((m) => m.codigo === datos.moneda)?.codigo ?? 'EUR';
+  // Objetivos de ahorro (las copias antiguas no traen ninguno): los dañados se descartan.
+  const objetivos = listaConIds(datos.objetivos) ? datos.objetivos.map(limpiarObjetivo).filter((o): o is Objetivo => o !== null) : [];
+  // Suscripciones descartadas: solo textos cortos (como mucho 300).
+  const ignoradas = Array.isArray(datos.suscripcionesIgnoradas)
+    ? datos.suscripcionesIgnoradas.filter((c): c is string => typeof c === 'string' && c.length <= 120).slice(-300)
+    : [];
+  // Ids de las fotos que usan los movimientos de la copia (solo esas fotos se recuperan).
+  const usados = new Set((movimientos as Movimiento[]).flatMap((m) => m.tickets ?? []));
 
   // Devolvemos los datos ya comprobados.
   return {
@@ -389,7 +507,13 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
       apariencia: leerApariencia(datos.apariencia), // Apariencia (si no venía, automático).
       idioma: leerIdioma(datos.idioma), // Idioma (si no venía, el del dispositivo).
       categoriasPropias: leerCategoriasPropias(datos.categoriasPropias), // Categorías propias (si no venían, ninguna).
+      objetivos, // Objetivos de ahorro.
+      presupuestos: leerPresupuestos(datos.presupuestos), // Presupuestos por categoría.
+      suscripcionesIgnoradas: ignoradas, // Suscripciones descartadas.
+      inicio: leerDiseno(datos.inicio), // Diseño de Inicio (si no venía, el de siempre).
+      privadoAlAbrir: datos.privadoAlAbrir === true, // Modo privado al abrir.
     },
+    adjuntos: leerAdjuntos(contenido.adjuntos, usados), // Fotos de los tickets.
     fecha: typeof contenido.fecha === 'string' ? contenido.fecha : '', // Fecha de la copia.
   };
 }

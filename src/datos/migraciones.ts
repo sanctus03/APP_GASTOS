@@ -18,15 +18,22 @@
 //     - Se añade el idioma de la app. Quien ya usaba la app la tenía en
 //       español, así que sigue en español (aunque su móvil esté en inglés);
 //       puede cambiarlo en Ajustes → Apariencia.
+//
+//   Versión 4 → 5 (app 1.7):
+//     - Se añaden los objetivos de ahorro, los presupuestos por categoría, las
+//       suscripciones descartadas (todo empieza vacío), el diseño de Inicio (el
+//       de siempre) y el modo privado al abrir (apagado).
 // =============================================================================
 
 // Tipo de la apariencia.
 import type { Apariencia } from '@/compartido/tema';
 // Lectura de repartos en cualquier formato.
 import { leerRepartoOInicial } from '@/features/reparto/calculos';
+// Lectura del diseño de Inicio (lo deja siempre válido).
+import { leerDiseno } from '@/features/inicio/diseno';
 
 // Versión actual del formato de los datos guardados.
-export const VERSION_DATOS = 4;
+export const VERSION_DATOS = 5;
 
 // Comprueba que la apariencia guardada es una de las válidas (si no, "automático").
 export function leerApariencia(valor: unknown): Apariencia {
@@ -55,6 +62,15 @@ export function migrarDatos(guardados: unknown, version: number): Record<string,
   if (version < 4) {
     // Inglés solo si ya estaba elegido; si no, español.
     datos.idioma = datos.idioma === 'en' ? 'en' : 'es';
+  }
+  // De la versión 4 a la 5: novedades de la 1.7 (todo vacío o como siempre).
+  if (version < 5) {
+    // Listas nuevas: si no existen, vacías.
+    for (const campo of ['objetivos', 'presupuestos', 'suscripcionesIgnoradas']) if (!Array.isArray(datos[campo])) datos[campo] = [];
+    // Diseño de Inicio válido (el de siempre si no había).
+    datos.inicio = leerDiseno(datos.inicio);
+    // Modo privado al abrir: solo si ya estaba activado.
+    datos.privadoAlAbrir = datos.privadoAlAbrir === true;
   }
   // Devolvemos los datos ya adaptados.
   return datos;

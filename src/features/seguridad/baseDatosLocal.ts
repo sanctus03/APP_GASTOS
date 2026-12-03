@@ -29,6 +29,12 @@ export const baseDatos = {
     for (const clave of borrar) memoria.delete(clave);
   },
 
+  // Lista las claves guardadas que empiezan por un prefijo.
+  async claves(prefijo: string): Promise<string[]> {
+    // Claves de la memoria que empiezan por el prefijo.
+    return [...memoria.keys()].filter((clave) => clave.startsWith(prefijo));
+  },
+
   // Borra todo el contenido.
   async borrarTodo(): Promise<void> {
     // Vaciamos la memoria.

@@ -1,8 +1,9 @@
 // =============================================================================
 // DATOS DE EJEMPLO
 // -----------------------------------------------------------------------------
-// Crea un conjunto de datos realista (cuentas, sueldo, gastos fijos y gastos del
-// mes) para que cualquiera pueda probar la app sin tener que escribir nada.
+// Crea un conjunto de datos realista (cuentas, sueldo, gastos fijos, gastos del
+// mes, objetivos de ahorro, presupuestos y un par de suscripciones que la app
+// detecta sola) para que cualquiera pueda probar la app sin escribir nada.
 // Se cargan desde Ajustes → "Cargar datos de ejemplo".
 // =============================================================================
 
@@ -14,6 +15,8 @@ import type { DatosGuardados } from './almacen';
 import { seccionesBasicas } from '@/features/reparto/tipos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
+// Diseño de Inicio de siempre.
+import { DISENO_INICIAL } from '@/features/inicio/diseno';
 
 // Construye los datos de ejemplo tomando "ahora" como fecha actual.
 export function crearDatosEjemplo(ahora: Date): DatosGuardados {
@@ -21,6 +24,8 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
   const mes = mesActual(ahora);
   // Mes anterior, para que haya historial con el que comparar.
   const mesPasado = sumarMeses(mes, -1);
+  // Dos meses atrás (para que las suscripciones tengan varios cargos seguidos).
+  const mesAntepasado = sumarMeses(mes, -2);
   // Día de hoy (número), para no crear gastos en días que aún no han llegado.
   const hoy = diaDeFecha(hoyTexto(ahora));
 
@@ -81,6 +86,12 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
       gasto('ej-a3', mes, 6, 55, 'transporte', 'Gasolina'),
       gasto('ej-a4', mes, 8, 32.99, 'ocio', 'Entradas de cine'),
       gasto('ej-a5', mes, 9, 18.6, 'salud', 'Farmacia'),
+      // Suscripciones que no están en el Plan: la app las detecta sola (Spotify, además, ha subido de precio).
+      gasto('ej-s1', mesAntepasado, 12, 10.99, 'suscripciones', 'Spotify Premium'),
+      gasto('ej-s2', mesPasado, 12, 10.99, 'suscripciones', 'Spotify Premium'),
+      gasto('ej-s3', mes, 12, 11.99, 'suscripciones', 'Spotify Premium'),
+      gasto('ej-s4', mesPasado, 7, 9.99, 'suscripciones', 'Disney+'),
+      gasto('ej-s5', mes, 7, 9.99, 'suscripciones', 'Disney+'),
     ],
     // Reparto 65 % gasto, 20 % ahorro, 10 % inversión y una sección propia "Viajes" (5 %, cuenta como ahorro).
     reparto: [
@@ -92,5 +103,30 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
     apariencia: 'sistema', // Apariencia automática (al cargar el ejemplo se mantiene la que ya tenía el usuario).
     idioma: 'es', // Español (al cargar el ejemplo se mantiene el idioma que ya tenía el usuario).
     categoriasPropias: [], // Sin categorías propias.
+    // Tres objetivos de ahorro: uno con fecha y dinero apartado a mano, otro que vive en la cuenta
+    // de ahorro (su saldo cuenta como ahorrado) y uno a más largo plazo. Sus hitos ya están celebrados.
+    objetivos: [
+      {
+        id: 'ej-japon', nombre: 'Viaje a Japón', icono: 'airplane', color: '#DB2777', meta: 3000,
+        fecha: fechaEnMes(sumarMeses(mes, 6), 30), cuentaId: null, ahorrado: 1150, hito: 25, creado: fechaEnMes(mesAntepasado, 1),
+      },
+      {
+        id: 'ej-colchon', nombre: 'Colchón de emergencia', icono: 'umbrella', color: '#2563EB', meta: 10000,
+        fecha: null, cuentaId: 'ej-ahorro', ahorrado: 0, hito: 75, creado: fechaEnMes(mesAntepasado, 1),
+      },
+      {
+        id: 'ej-coche', nombre: 'Coche nuevo', icono: 'car-sport', color: '#EA580C', meta: 6000,
+        fecha: fechaEnMes(sumarMeses(mes, 18), 1), cuentaId: null, ahorrado: 900, hito: 0, creado: fechaEnMes(mesPasado, 1),
+      },
+    ],
+    // Límites al mes en tres categorías (el del supermercado ya va por encima del 80 %).
+    presupuestos: [
+      { categoriaId: 'supermercado', limite: 100 }, // Supermercado.
+      { categoriaId: 'restaurantes', limite: 60 }, // Restaurantes.
+      { categoriaId: 'ocio', limite: 80 }, // Ocio.
+    ],
+    suscripcionesIgnoradas: [], // Ninguna suscripción descartada.
+    inicio: DISENO_INICIAL, // Inicio como siempre (al cargar el ejemplo se mantiene el del usuario).
+    privadoAlAbrir: false, // Sin modo privado (al cargar el ejemplo se mantiene el del usuario).
   };
 }

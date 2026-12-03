@@ -26,4 +26,7 @@ export interface Movimiento {
   // Si el movimiento se importó del extracto de un banco, 'extracto'. Estos movimientos
   // NO cambian el saldo de la cuenta (el saldo ya los incluye: es el que dice el banco).
   origen?: 'extracto';
+  // Fotos del ticket o la factura (1.7): identificadores de las imágenes, que se guardan
+  // aparte y cifradas en este dispositivo (ver src/features/tickets). Como mucho 3.
+  tickets?: string[];
 }

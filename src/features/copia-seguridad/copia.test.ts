@@ -4,6 +4,8 @@
 import { DATOS_INICIALES, type DatosGuardados } from '@/datos/almacen';
 // Secciones básicas del reparto.
 import { seccionesBasicas } from '@/features/reparto/tipos';
+// Conversión de bytes a Base64 (la misma que usa la app).
+import { aBase64 } from '@/features/seguridad/cifrado';
 // Funciones a probar.
 import { copiaCifrada, crearTextoCopia, crearTextoCopiaCifrada, ErrorContrasenaCopia, leerCopia, leerCopiaSinCifrar, nombreArchivoCopia } from './copia';
 
@@ -39,6 +41,94 @@ describe('crearTextoCopia y leerCopia', () => {
   });
 });
 
+// Novedades de la 1.7 (formato 4): objetivos, presupuestos, Inicio, modo privado y fotos de los tickets.
+describe('copias de la 1.7', () => {
+  // Una foto JPEG mínima (empieza por FF D8 FF) en Base64.
+  const JPEG = aBase64(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]));
+  // Datos con todo lo nuevo.
+  const NUEVOS: DatosGuardados = {
+    ...DATOS, // Datos de prueba.
+    movimientos: [{ ...DATOS.movimientos[0], tickets: ['foto-1'] }], // Un movimiento con una foto.
+    recurrentes: [{ ...DATOS.recurrentes[0] }, { id: 'r2', tipo: 'gasto', nombre: 'Netflix', importe: 13.99, categoriaId: 'suscripciones', cuentaId: 'c1', diaDelMes: 5, comercio: 'netflix' }], // Un fijo de suscripción.
+    objetivos: [
+      { id: 'o1', nombre: 'Viaje', icono: 'airplane', color: '#DB2777', meta: 3000, fecha: '2027-06-30', cuentaId: null, ahorrado: 500, hito: 0, creado: '2026-12-01' },
+    ], // Un objetivo.
+    presupuestos: [{ categoriaId: 'ocio', limite: 80 }], // Un presupuesto.
+    suscripcionesIgnoradas: ['spotify premium'], // Una suscripción descartada.
+    inicio: { orden: ['cuentas', 'total', 'accesos', 'mes', 'objetivos', 'baldosas', 'nota'], ocultos: ['nota'] }, // Inicio cambiado.
+    privadoAlAbrir: true, // Modo privado al abrir.
+  };
+  // Ida y vuelta con fotos.
+  it('guarda y recupera todo lo nuevo, también las fotos', () => {
+    // Copia con una foto.
+    const leida = leerCopiaSinCifrar(crearTextoCopia(NUEVOS, new Date('2026-12-03T10:00:00Z'), [{ id: 'foto-1', jpeg: JPEG }]));
+    // Los datos coinciden.
+    expect(leida.datos).toEqual(NUEVOS);
+    // La foto también.
+    expect(leida.adjuntos).toEqual([{ id: 'foto-1', jpeg: JPEG }]);
+  });
+  // Fotos trucadas o que no usa ningún movimiento se descartan sin romper la copia.
+  it('descarta las fotos que no son JPEG, no se usan o tienen un id raro', () => {
+    // Fotos: una buena, una que no es JPEG, una que nadie usa y una con id peligroso.
+    const adjuntos = [
+      { id: 'foto-1', jpeg: JPEG }, // Buena.
+      { id: 'foto-1', jpeg: JPEG }, // Repetida.
+      { id: 'sin-uso', jpeg: JPEG }, // Ningún movimiento la usa.
+      { id: '../config', jpeg: JPEG }, // Id peligroso.
+    ];
+    // Copia con un movimiento que usa foto-1 y la foto falsa.
+    const copia = JSON.parse(crearTextoCopia(NUEVOS, new Date(), adjuntos));
+    // Añadimos una "foto" que en realidad es un texto.
+    copia.adjuntos.push({ id: 'foto-2', jpeg: aBase64(new TextEncoder().encode('<script>')) });
+    // El movimiento dice usar también foto-2 y un id raro.
+    copia.datos.movimientos[0].tickets = ['foto-1', 'foto-2', '__proto__', 'foto-1'];
+    // Leemos la copia.
+    const leida = leerCopiaSinCifrar(JSON.stringify(copia));
+    // Solo queda la foto buena.
+    expect(leida.adjuntos).toEqual([{ id: 'foto-1', jpeg: JPEG }]);
+    // Y el movimiento conserva solo los ids válidos, sin repetir.
+    expect(leida.datos.movimientos[0].tickets).toEqual(['foto-1', 'foto-2']);
+  });
+  // Objetivos y presupuestos dañados se descartan o se corrigen.
+  it('limpia objetivos, presupuestos y el diseño de Inicio', () => {
+    // Copia con datos raros.
+    const copia = JSON.parse(crearTextoCopia(NUEVOS, new Date()));
+    // Un objetivo sin meta y otro con icono y color raros.
+    copia.datos.objetivos.push({ id: 'o2', nombre: 'Malo', meta: 'mucho' }, { id: 'o3', nombre: 'Raro', meta: 100, icono: 'bomba', color: 'red', hito: 33 });
+    // Un presupuesto negativo y uno repetido.
+    copia.datos.presupuestos.push({ categoriaId: 'cine', limite: -5 }, { categoriaId: 'ocio', limite: 10 });
+    // Un diseño de Inicio que intenta ocultar el asistente.
+    copia.datos.inicio = { orden: 'nada', ocultos: ['baldosas'] };
+    // Leemos la copia.
+    const leida = leerCopiaSinCifrar(JSON.stringify(copia));
+    // El objetivo sin meta desaparece; el raro se corrige.
+    expect(leida.datos.objetivos.map((o) => o.id)).toEqual(['o1', 'o3']);
+    // Icono, color y hito corregidos.
+    expect(leida.datos.objetivos[1]).toMatchObject({ icono: 'airplane', color: '#0891B2', hito: 0, ahorrado: 0, fecha: null });
+    // Solo el presupuesto bueno.
+    expect(leida.datos.presupuestos).toEqual([{ categoriaId: 'ocio', limite: 80 }]);
+    // Inicio como siempre y sin ocultar el asistente.
+    expect(leida.datos.inicio).toEqual(DATOS_INICIALES.inicio);
+  });
+  // Una copia de la 1.6 (formato 3) se lee con las novedades vacías.
+  it('lee copias antiguas sin las novedades', () => {
+    // Copia en formato 3 sin los campos nuevos.
+    const copia = JSON.parse(crearTextoCopia(DATOS, new Date()));
+    // Versión 3.
+    copia.version = 3;
+    // Sin campos nuevos ni fotos.
+    for (const campo of ['objetivos', 'presupuestos', 'suscripcionesIgnoradas', 'inicio', 'privadoAlAbrir']) delete copia.datos[campo];
+    // Sin fotos.
+    delete copia.adjuntos;
+    // Se lee con los valores de siempre.
+    const leida = leerCopiaSinCifrar(JSON.stringify(copia));
+    // Todo igual que los datos de prueba (que llevan los valores iniciales).
+    expect(leida.datos).toEqual(DATOS);
+    // Sin fotos.
+    expect(leida.adjuntos).toEqual([]);
+  });
+});
+
 // Copias cifradas con contraseña.
 describe('copias cifradas', () => {
   // PBKDF2 con muchas vueltas tarda un poco.
@@ -62,7 +152,7 @@ describe('copias cifradas', () => {
     // Con otra contraseña: error de contraseña incorrecta.
     await expect(leerCopia(texto, 'otra contraseña')).rejects.toThrow('no es correcta');
     // Con la buena, los mismos datos.
-    await expect(leerCopia(texto, 'mi contraseña segura')).resolves.toEqual({ datos: conIban, fecha: '2026-12-02T10:00:00.000Z' });
+    await expect(leerCopia(texto, 'mi contraseña segura')).resolves.toEqual({ datos: conIban, adjuntos: [], fecha: '2026-12-02T10:00:00.000Z' });
   });
   // Las copias antiguas sin cifrar se siguen leyendo con leerCopia.
   it('lee copias antiguas sin cifrar', async () => {
@@ -71,7 +161,7 @@ describe('copias cifradas', () => {
     // No es cifrada.
     expect(copiaCifrada(texto)).toBe(false);
     // Se lee sin contraseña.
-    await expect(leerCopia(texto)).resolves.toEqual({ datos: DATOS, fecha: '2026-12-01T10:00:00.000Z' });
+    await expect(leerCopia(texto)).resolves.toEqual({ datos: DATOS, adjuntos: [], fecha: '2026-12-01T10:00:00.000Z' });
   });
   // Un archivo trucado con muy pocas vueltas de PBKDF2 se rechaza.
   it('rechaza copias cifradas con parámetros trucados', async () => {

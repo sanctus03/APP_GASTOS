@@ -104,6 +104,20 @@ export const baseDatos = {
     await terminar(transaccion);
   },
 
+  // Lista las claves guardadas que empiezan por un prefijo (por ejemplo, 'ticket:').
+  async claves(prefijo: string): Promise<string[]> {
+    // Abrimos la base de datos.
+    const bd = await abrir();
+    // Transacción de solo lectura.
+    const transaccion = bd.transaction(ALMACEN, 'readonly');
+    // Pedimos todas las claves (sin leer los valores, que pueden ser grandes).
+    const peticion = transaccion.objectStore(ALMACEN).getAllKeys();
+    // Esperamos a que termine.
+    await terminar(transaccion);
+    // Nos quedamos con las de texto que empiezan por el prefijo.
+    return peticion.result.filter((clave): clave is string => typeof clave === 'string' && clave.startsWith(prefijo));
+  },
+
   // Borra todo el contenido (al empezar de cero).
   async borrarTodo(): Promise<void> {
     // Abrimos la base de datos.
