@@ -94,6 +94,8 @@ export default function FormularioRecurrente() {
       categoriaId, // Categoría.
       cuentaId, // Cuenta.
       diaDelMes: dia, // Día del mes.
+      // Mantiene el comercio si vino de una suscripción detectada (para reconocer sus cargos y avisar de subidas).
+      ...(existente?.comercio ? { comercio: existente.comercio } : {}),
     });
     // Cerramos el formulario.
     router.back();

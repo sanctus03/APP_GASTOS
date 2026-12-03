@@ -45,6 +45,8 @@ import { planDelMes, type FilaPlan } from './calculos';
 import { t } from '@/compartido/idioma/traducir';
 // Botón "+" con el menú "¿Qué quieres apuntar?".
 import { BotonApuntar } from '@/features/apuntar/BotonApuntar';
+// Suscripciones detectadas en tus movimientos (1.7).
+import { TarjetaSuscripciones } from '@/features/suscripciones/TarjetaSuscripciones';
 
 // Abre el formulario de un ingreso mensual o gasto fijo ('nuevo' o su id).
 function abrirRecurrente(id: string, tipo: TipoMovimiento) {
@@ -174,6 +176,8 @@ export default function PantallaPlanMensual() {
         <Boton titulo={t('Añadir ingreso mensual')} icono="add" variante="secundario" onPress={() => abrirRecurrente('nuevo', 'ingreso')} />
       </Tarjeta>
 
+      {/* Suscripciones detectadas y subidas de precio (1.7; solo si hay algo). */}
+      <TarjetaSuscripciones />
       {/* Tarjeta de gastos fijos. */}
       <Tarjeta titulo={t('Gastos fijos')} derecha={<Text style={[estilos.total, { color: colores.gasto }]}>{dinero(totalFijos)}</Text>}>
         {/* Lista o mensaje si está vacía. */}
