@@ -4,12 +4,13 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 
 | Documento | Qué contiene |
 | --- | --- |
+| [`pentest-1.7.md`](pentest-1.7.md) | Prueba de intrusión de la versión 1.7: modo privado, fotos de tickets, copias con fotos y Dropbox. |
 | [`pentest-1.6.md`](pentest-1.6.md) | Prueba de intrusión de la versión 1.6: qué se atacó, qué se encontró y cómo se arregló. |
 | [`arquitectura-cuentas.md`](arquitectura-cuentas.md) | Diseño de seguridad para las futuras cuentas con servidor (cifrado de extremo a extremo, IDOR, proveedor recomendado). |
 | [`regla-proteger-main.json`](regla-proteger-main.json) | Regla de GitHub lista para importar que protege la rama principal. |
 | [`../../SECURITY.md`](../../SECURITY.md) | Cómo avisar de un fallo de seguridad en privado. |
 
-## Qué protege la app (versión 1.6)
+## Qué protege la app (versión 1.7)
 
 ### Tus datos en el móvil
 
@@ -20,6 +21,16 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 - **Bloqueo automático** al salir de la app (al momento o tras 1, 5 o 15 minutos) y **cortina** que tapa los saldos en el selector de apps.
 - Mientras la app está bloqueada, todo lo que hay detrás queda oculto del todo: no se ve y tampoco lo pueden leer VoiceOver ni otros lectores de pantalla.
 - **Copias de seguridad cifradas** con una contraseña que eliges tú. Al recuperar una copia, cada dato se comprueba y se limpia, así que un archivo trucado no puede colgar la app ni colar datos raros.
+
+### Lo nuevo de la 1.7
+
+Detalles y pruebas en [pentest-1.7.md](pentest-1.7.md).
+
+- **Modo privado**: el ojo de Inicio cambia todas las cifras por «•••• €» en todas las pantallas, también en los textos para lectores de pantalla, y el asistente deja de decir cifras. Con «Ocultar al abrir», se vuelven a tapar cada vez que sales de la app. Es una cortina para miradas ajenas; lo que protege tus datos de quien tenga tu móvil es el código.
+- **Fotos de tickets cifradas** con la misma llave que el resto de tus datos (AES-256-GCM, cada foto con su propio contexto) y vueltas a cifrar al poner o quitar el código. Antes de guardarlas se reducen a 1600 px y se les **quitan los datos ocultos** (ubicación GPS, marca y modelo de la cámara). Como mucho 3 fotos por movimiento, 1,5 MB y 2048 px por lado cada una; las de más de 100 megapíxeles se rechazan antes de dibujarlas.
+- **Copias con fotos**: la copia cifrada lleva las fotos dentro. Al recuperarla, cada foto se comprueba (que sea un JPEG, su peso y sus píxeles) y lo que no cuadra se descarta, así que una foto "bomba" no puede colgar la app.
+- **Objetivos, presupuestos, suscripciones y diseño de Inicio** se guardan cifrados con el resto y se limpian al recuperar una copia (nombres recortados, metas imposibles descartadas, bloques desconocidos fuera).
+- **Suscripciones detectadas** se calculan en el móvil con tus movimientos: nada sale de él.
 
 ### Copia automática en Dropbox (opcional, desde la 1.7)
 
@@ -32,6 +43,7 @@ Solo si tú la activas en *Ajustes → Copia de seguridad → Conectar Dropbox*.
 - **El código de vuelta se borra de la dirección** en cuanto la app la lee (no queda en el historial).
 - **Una app vacía nunca sube nada**, y *Borrar todos los datos* desconecta antes Dropbox: así no se puede pisar una copia buena con una vacía. Se guardan las 7 copias más recientes (una por día).
 - **CSP**: `connect-src` solo se abre a `https://api.dropboxapi.com` y `https://content.dropboxapi.com`.
+- **Tamaño máximo** al bajar una copia: un archivo enorme en la carpeta no puede dejar la app sin memoria.
 
 ### La web app
 
@@ -51,10 +63,10 @@ Solo si tú la activas en *Ajustes → Copia de seguridad → Conectar Dropbox*.
 
 ## Lo que solo puedes hacer tú en GitHub
 
-Estos ajustes necesitan tu cuenta de GitHub. Son 5 minutos y cierran las puertas que quedan:
+Estos ajustes necesitan tu cuenta de GitHub. Los puntos 1 y 2 ya están hechos (comprobado el 3 de diciembre de 2026); el resto conviene revisarlo de vez en cuando:
 
-1. **Proteger la rama principal** → [Reglas del repositorio](https://github.com/sanctus03/Auren_Finance/settings/rules): *New ruleset → Import a ruleset* y elige [`regla-proteger-main.json`](regla-proteger-main.json). Impide borrar `main`, reescribir su historia y subir cambios sin pasar por una pull request que compile bien.
-2. **Avisos de seguridad** → [Seguridad del repositorio](https://github.com/sanctus03/Auren_Finance/settings/security_analysis): activa *Private vulnerability reporting*, *Dependabot alerts*, *Dependabot security updates*, *Secret scanning* y *Push protection*.
+1. ✅ **Proteger la rama principal** → [Reglas del repositorio](https://github.com/sanctus03/Auren_Finance/settings/rules): *New ruleset → Import a ruleset* y elige [`regla-proteger-main.json`](regla-proteger-main.json). Impide borrar `main`, reescribir su historia y subir cambios sin pasar por una pull request que compile bien.
+2. ✅ **Avisos de seguridad** → [Seguridad del repositorio](https://github.com/sanctus03/Auren_Finance/settings/security_analysis): activa *Private vulnerability reporting*, *Dependabot alerts*, *Dependabot security updates*, *Secret scanning* y *Push protection*.
 3. **Revisar quién tiene acceso** → [Colaboradores](https://github.com/sanctus03/Auren_Finance/settings/access): no debería haber nadie más que tú.
 4. **Revisar las apps con acceso a tu cuenta** → [Aplicaciones autorizadas](https://github.com/settings/applications): quita GitKraken u otras si no las usas.
 5. **Revisar llaves y tokens** → [Llaves SSH](https://github.com/settings/keys) y [Tokens](https://github.com/settings/tokens): borra los que no reconozcas.
