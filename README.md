@@ -8,7 +8,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
   <tr>
     <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio con el dinero total en cristal 3D y los accesos rápidos con iconos de cristal" /><br /><sub>Inicio</sub></td>
     <td align="center"><img src="docs/capturas/resumen.png" width="180" alt="Resumen con un sector del gráfico circular elevado en 3D" /><br /><sub>Resumen con gráfico circular 3D</sub></td>
-    <td align="center"><img src="docs/capturas/movimientos.png" width="180" alt="Movimientos con los totales y el calendario" /><br /><sub>Movimientos y calendario</sub></td>
+    <td align="center"><img src="docs/capturas/movimientos.png" width="180" alt="Movimientos con el aviso de presupuesto, los totales y el calendario" /><br /><sub>Movimientos y calendario</sub></td>
     <td align="center"><img src="docs/capturas/plan.png" width="180" alt="Plan mensual con el resumen «Tu mes fijo»" /><br /><sub>Plan mensual</sub></td>
   </tr>
   <tr>
@@ -22,6 +22,12 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
     <td align="center"><img src="docs/capturas/resumen-oscuro.png" width="180" alt="Resumen en modo oscuro" /><br /><sub>Gráfico circular 3D en oscuro</sub></td>
     <td align="center"><img src="docs/capturas/inicio-ingles.png" width="180" alt="Inicio en inglés" /><br /><sub>En inglés</sub></td>
     <td align="center"><img src="docs/capturas/menu-mas.png" width="180" alt="Menú «¿Qué quieres apuntar?» del botón +" /><br /><sub>Menú «+»</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/capturas/objetivos.png" width="180" alt="Objetivos de ahorro con su progreso, lo que apartar cada mes y la comparación con el reparto" /><br /><sub>Objetivos de ahorro</sub></td>
+    <td align="center"><img src="docs/capturas/presupuestos.png" width="180" alt="Presupuestos por categoría con la barra de cada límite este mes" /><br /><sub>Presupuestos por categoría</sub></td>
+    <td align="center"><img src="docs/capturas/suscripciones.png" width="180" alt="Suscripciones detectadas en el Plan, con la subida de precio de Spotify" /><br /><sub>Suscripciones detectadas</sub></td>
+    <td align="center"><img src="docs/capturas/inicio-privado.png" width="180" alt="Inicio con el modo privado: todas las cifras se ven como •••• €" /><br /><sub>Modo privado</sub></td>
   </tr>
 </table>
 
@@ -40,6 +46,8 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 ### Tu dinero de un vistazo
 
 - **Inicio**: el dinero total entre todas tus cuentas en un bloque de cristal 3D que se inclina con el dedo (tócalo para ver **cómo evolucionaría** en 6 meses, 1, 3 o 5 años con los intereses y la rentabilidad previstos), **accesos rápidos** para apuntar un gasto, un ingreso o importar el extracto, tu **capacidad de gasto, ahorro e inversión** del mes con una barra que cambia de color según te acercas al límite y tus cuentas en un bloque con su gráfico de anillo en 3D.
+- **Inicio a tu gusto**: elige qué bloques ves y en qué orden (en *Ajustes*, al final de Inicio o manteniendo pulsada la pestaña *Inicio*).
+- **Modo privado**: el ojo de la cabecera de Inicio cambia todas las cifras por «•••• €» (en todas las pantallas y en el asistente), para enseñar la app o usarla en público. Puedes hacer que se abra siempre con las cifras ocultas.
 - **Cuentas bancarias** (corriente, ahorro, inversión, efectivo...) con 36 colores. Dentro de cada cuenta, toca el IBAN para verlo completo.
 - **Cuentas remuneradas con TAE**: la app suma los intereses el día en que los paga tu banco: cada día (como Revolut), cada mes, cada 3 o 6 meses o una vez al año.
 - **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con un **gráfico interactivo**: toca o arrastra el dedo para ver el valor de cada mes.
@@ -50,6 +58,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 - **Apunta tus gastos e ingresos** por categorías desde el botón **+** (un solo menú para todo: gasto, ingreso, gasto fijo, ingreso mensual, extracto y cuenta), con un **calendario** que muestra qué días entró y salió dinero y, debajo, el historial del periodo con un **buscador** (por nota, categoría, cuenta o importe).
 - **Importa el extracto del banco en PDF**: sus movimientos se añaden solos a la cuenta, sin repetir lo que ya tenías ni contar como gasto los traspasos entre tus cuentas, y el saldo se pone al día (solo en la web app).
 - **Categorías propias** de gasto o de ingreso, con icono y color, al final de la pestaña *Movimientos*.
+- **Fotos de tickets y facturas**: hasta 3 por movimiento, reducidas, sin datos ocultos (como la ubicación) y **cifradas** como el resto de tus datos (en la web app).
 - **Elige el periodo con ruedas como las del iPhone**: un mes o un rango de meses en Resumen y Movimientos.
 
 ### Planificación
@@ -57,6 +66,9 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 - **Ingresos mensuales** (sueldo...) y **gastos fijos** (alquiler, luz, gimnasio...) en la pestaña *Plan*, con lo que te queda libre y cuánto llevas cobrado y pagado arriba del todo.
 - **Reparto** de gasto, ahorro e inversión (por ejemplo 70 / 20 / 10) en porcentaje **o en euros**, con plantillas y **secciones propias** (por ejemplo, «Viajes» dentro del ahorro).
 - **Capacidad de gasto**: cuánto te queda este mes, cuánto puedes gastar al día y a qué ritmo vas.
+- **Objetivos de ahorro**: nombre, cantidad y fecha («Viaje a Japón: 3.000 € para junio»). La app te dice **cuánto apartar cada mes**, lo compara con lo que tu reparto dedica a ahorrar y **lo celebra** al llegar al 25, 50, 75 y 100 %. El dinero puede vivir en una cuenta (su saldo cuenta como ahorrado) o apuntarse a mano.
+- **Presupuestos por categoría**: un límite al mes para restaurantes, el súper o el ocio, con su barra en *Resumen* y un aviso en *Movimientos* al llegar al 80 % y al pasarte. Se suman a tu capacidad de gasto, no la sustituyen.
+- **Suscripciones detectadas**: la app encuentra los cargos que se repiten cada mes (Netflix, Spotify, el gimnasio…), te propone pasarlos a gastos fijos con un toque y **avisa si suben de precio**. Todo se calcula en el móvil.
 - **Resumen de cualquier periodo**: balance, reparto, en qué se fue el dinero (**gráfico circular en 3D**: toca un sector y se eleva) y lo que ganan tus ahorros e inversiones.
 
 ### Inversión y mercados
@@ -72,9 +84,10 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 ### Seguridad y personalización
 
 - **Datos cifrados** (AES-256) y bloqueo con **código, contraseña o Face ID** (si lo activas, Face ID salta solo al abrir la app). Se bloquea sola al salir y tapa los saldos en el selector de apps.
-- **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada. La contraseña de la última copia sale ya puesta (guardada cifrada en el móvil).
+- **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada (incluye las fotos de los tickets). La contraseña de la última copia sale ya puesta (guardada cifrada en el móvil).
+- **Copia automática en Dropbox** (opcional): conectas tu Dropbox una vez y la app sube sola una copia **cifrada** tras cada cambio (una al día, las 7 últimas). Dropbox no puede leerla y la app solo ve su propia carpeta.
 - **Interfaz de cristal 3D (glass design)**: superficies de cristal translúcido con volumen, bordes redondeados y luz de colores detrás; iconos como gemas de cristal brillantes; botones de gel que rebotan al tocarlos; tarjetas que se iluminan con un destello al aparecer; barra de pestañas flotante con burbuja que se desliza y transiciones fluidas. En *Efectos* puedes dejar las animaciones al mínimo o poner las superficies sólidas.
-- **Ajustes por apartados**: arriba la versión y el estado de la seguridad; después **tu dinero** (plantillas del reparto y **configuración de cuentas** con la unidad monetaria), **apariencia** (modo claro, oscuro o automático, efectos e **idioma español o inglés**), **seguridad y privacidad** y **datos**.
+- **Ajustes por apartados**: arriba la versión y el estado de la seguridad; después **tu dinero** (plantillas del reparto y **configuración de cuentas** con la unidad monetaria), **apariencia** (modo claro, oscuro o automático, efectos e **idioma español o inglés**), **seguridad y privacidad** (con el modo privado) y **datos**.
 
 ## Instalarla en el iPhone
 
@@ -90,12 +103,13 @@ Las actualizaciones llegan solas al abrir la app con conexión. Más detalles en
 
 ## Versiones
 
-La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.6.8"`; las que acaban en `.0` se muestran sin él: `1.6.0` → **1.6**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión. El próximo paquete grande será la **1.7**.
+La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.7.0"`; las que acaban en `.0` se muestran sin él: `1.6.0` → **1.6**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión. El próximo paquete grande será la **1.8**.
 
 El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANGELOG.md), y cada versión tiene su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases) (con su etiqueta `vX.Y` y el enlace para comparar con la anterior).
 
 | Versión | Qué trajo |
 | --- | --- |
+| 1.7 | **Objetivos, presupuestos y privacidad**: **objetivos de ahorro** con cuánto apartar cada mes, comparación con el reparto y celebraciones al 25, 50, 75 y 100 %; **presupuestos por categoría** con barras en Resumen y avisos en Movimientos al 80 y al 100 %; **suscripciones detectadas** en tus movimientos, con un toque para pasarlas a gastos fijos y aviso de subidas de precio; **modo privado** (el ojo de Inicio oculta todas las cifras, también en el asistente); **Inicio a tu gusto** (ocultar y ordenar bloques); **fotos de tickets** cifradas en cada movimiento y dentro de la copia; **copia automática cifrada en Dropbox**. Prueba de intrusión de lo nuevo con sus arreglos (fotos "bomba" y archivos enormes rechazados). |
 | 1.6.8 | **Cristal 3D animado**: los iconos pasan a ser gemas de cristal de color con brillo, reflejo en cúpula y una franja de luz lateral (como un icono de app en relieve); tarjetas, botones y pastillas con más volumen y la misma franja de luz; botones, pestañas y tarjetas que **rebotan** al tocarlos y un **destello de luz** que recorre cada tarjeta al aparecer (se desactiva con «animaciones mínimas»). La **copia de seguridad recuerda su última contraseña** (guardada cifrada en el móvil, nunca en la copia). Textos más profesionales (gráfico circular y sectores). Mismo rendimiento. |
 | 1.6.7 | **Cristal de burbuja**: todo pasa de lámina con canto plano a burbuja de cristal con los bordes redondeados (halo de luz en los bordes, brillo siguiendo la curva, reflejo en cúpula y sombras suaves), esquinas más redondas en toda la app y gráfico circular con los bordes de cada cara redondeados. Mismo rendimiento. |
 | 1.6.6 | **Cristal en 3D**: todas las tarjetas, cajas y gráficos en 3D sin perder la transparencia del cristal. Tarjetas de cristal grueso (canto, grosor y sombra), cajas interiores en relieve, campos y barras hundidos, iconos en lentes de cristal y botones como teclas. Gráfico circular y anillo siempre en 3D (disco inclinado con grosor y luz), gráfico de líneas en cintas con puntos en esfera y barras de gel. Cristal mejorado (reflejos, desenfoque más vivo, cabecera con reflejo) en claro, oscuro y sólido. Mismo rendimiento que la 1.6.5. |
@@ -112,6 +126,7 @@ El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANG
 - Tus datos se guardan **solo en tu móvil, cifrados**. La app no se conecta a ningún banco ni envía tus datos a ningún servidor.
 - Si tú la activas, la **copia automática en Dropbox** sube tus datos **ya cifrados** a la carpeta de la app en tu Dropbox: Dropbox no puede leerlos.
 - La otra conexión externa es la de la pantalla de *Inversión*, que muestra los mercados de TradingView sin enviarle nada tuyo. El **asistente** funciona sin internet: tus preguntas no salen del móvil.
+- Las **fotos de los tickets** se guardan cifradas como el resto, sin la ubicación ni los datos de la cámara. El **modo privado** tapa todas las cifras para quien mire tu pantalla.
 - Este repositorio solo contiene el **código**: nunca datos de nadie.
 
 Más detalles, la prueba de intrusión y lo que puedes configurar en GitHub: [`docs/seguridad`](docs/seguridad/README.md). Para avisar de un fallo de seguridad en privado: [`SECURITY.md`](SECURITY.md).
@@ -222,7 +237,7 @@ src/
 │   └── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │
 ├── features/             → FUNCIONALIDADES (una carpeta por cada una)
-│   ├── inicio/           → Página principal: logo, dinero total en 3D y su evolución, accesos rápidos, capacidad del mes y cuentas.
+│   ├── inicio/           → Página principal: logo, dinero total en 3D y su evolución, accesos rápidos, capacidad del mes y cuentas; bloques a tu gusto.
 │   ├── apuntar/          → El botón «+» y su menú «¿Qué quieres apuntar?» (gasto, ingreso, fijos, extracto, cuenta).
 │   ├── cuentas/          → Cuentas bancarias, saldos, intereses (TAE) y pantalla de cada cuenta.
 │   ├── prevision/        → Previsión a 3, 6 y 12 meses con gráfico interactivo.
@@ -231,14 +246,20 @@ src/
 │   ├── asistente/        → Chat de dudas sin internet: buscador, base de conocimiento, calculadoras y respuestas con tus datos.
 │   ├── movimientos/      → Gastos e ingresos del día a día, categorías, gráfico circular y calendario.
 │   ├── categorias/       → Categorías propias con su galería de iconos y colores.
+│   ├── tickets/          → Fotos de tickets y facturas: reducirlas, quitarles los datos ocultos y guardarlas cifradas.
 │   ├── periodo/          → Mes o rango de meses que se ve, con su selector de ruedas.
 │   ├── extractos/        → Importar el extracto del banco en PDF (lectura, duplicados, saldo).
 │   ├── plan-mensual/     → Sueldo y otros ingresos mensuales, gastos fijos.
+│   ├── suscripciones/    → Cargos que se repiten cada mes y subidas de precio de los gastos fijos.
+│   ├── objetivos/        → Objetivos de ahorro: progreso, cuánto apartar al mes, comparación con el reparto y celebraciones.
+│   ├── presupuestos/     → Límites al mes por categoría, barras y avisos al 80 y al 100 %.
 │   ├── reparto/          → Reparto en secciones (gasto, ahorro, inversión y las tuyas), en % o en €.
 │   ├── resumen/          → Cálculo de la capacidad de gasto del mes.
 │   ├── analisis/         → Análisis de un periodo: balance, mes a mes, ganancias de ahorro e inversión.
 │   ├── seguridad/        → Cifrado de los datos, bloqueo con código, contraseña o Face ID.
+│   ├── privacidad/       → Modo privado: ocultar las cifras (y al abrir la app).
 │   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo cifrado.
+│   ├── copia-nube/       → Copia automática cifrada en Dropbox (PKCE, sin secretos).
 │   └── configuracion/    → Página de Ajustes: estado, tu dinero (reparto, cuentas, moneda), apariencia (modo, efectos, idioma), seguridad y datos.
 │
 ├── datos/                → Dónde y cómo se guardan los datos en el móvil.
