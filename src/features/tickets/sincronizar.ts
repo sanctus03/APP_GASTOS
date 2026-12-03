@@ -40,7 +40,7 @@ if (TICKETS_DISPONIBLES) {
 
 // Borra las fotos guardadas que no usa ningún movimiento (se llama una vez al abrir la app, con los datos cargados).
 // disponibles: si hay fotos en este dispositivo (las pruebas lo fuerzan a true).
-export async function limpiarTicketsHuerfanos(disponibles = TICKETS_DISPONIBLES): Promise<void> {
+export async function limpiarTicketsHuerfanos(disponibles: boolean = TICKETS_DISPONIBLES): Promise<void> {
   // Solo donde hay fotos.
   if (!disponibles) return;
   // Intentamos (si falla, no es grave: se intentará en la próxima apertura).

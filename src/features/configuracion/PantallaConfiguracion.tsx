@@ -35,6 +35,8 @@ import { TarjetaConfigCuentas } from '@/features/cuentas/TarjetaConfigCuentas';
 import { ConfiguracionReparto } from '@/features/reparto/ConfiguracionReparto';
 // Tarjeta del bloqueo con código y el cifrado.
 import { TarjetaSeguridad } from '@/features/seguridad/TarjetaSeguridad';
+// Tarjeta del modo privado (cifras ocultas).
+import { TarjetaPrivacidad } from '@/features/privacidad/TarjetaPrivacidad';
 // Olvidar la contraseña recordada de la última copia (al borrar todos los datos).
 import { olvidarContrasenaCopia } from '@/features/seguridad/boveda';
 // Desconectar la copia automática en Dropbox (al borrar todos los datos).
@@ -131,6 +133,7 @@ export default function PantallaConfiguracion() {
       {/* ---------- 3. Seguridad y privacidad ---------- */}
       <Apartado titulo={t('Seguridad y privacidad')} explicacion={t('Protege la app con un código. Tus datos se guardan cifrados en este dispositivo.')} />
       <TarjetaSeguridad />
+      <TarjetaPrivacidad />
 
       {/* ---------- 4. Datos ---------- */}
       <Apartado titulo={t('Datos')} />

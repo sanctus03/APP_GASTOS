@@ -56,6 +56,8 @@ import { iniciarCopiaNube } from '@/features/copia-nube/copiaAutomatica';
 import { useVueltaDropbox } from '@/features/copia-nube/useVueltaDropbox';
 // Tickets adjuntos: borra las fotos cifradas que ya no usa ningún movimiento (al importarlo y al abrir la app).
 import { limpiarTicketsHuerfanos } from '@/features/tickets/sincronizar';
+// Modo privado: al salir de la app, si se eligió, se ocultan las cifras.
+import { iniciarModoPrivadoAlSalir } from '@/features/privacidad/privacidad';
 
 // Pedimos que la pantalla de carga no se oculte sola: la ocultaremos nosotros.
 SplashScreen.preventAutoHideAsync();
@@ -63,6 +65,9 @@ SplashScreen.preventAutoHideAsync();
 // Preparamos la copia en la nube ANTES que la seguridad: así lee (y borra) de la dirección el código de
 // vuelta de Dropbox enseguida y se apunta al aviso de "app desbloqueada" antes de que llegue.
 iniciarCopiaNube();
+
+// Modo privado al volver a la app (si se eligió en Ajustes).
+iniciarModoPrivadoAlSalir();
 
 // Arrancamos la seguridad nada más abrir la app: lee si hay código y prepara la llave de los datos.
 if (SEGURIDAD_DISPONIBLE) useSeguridad.getState().iniciar();

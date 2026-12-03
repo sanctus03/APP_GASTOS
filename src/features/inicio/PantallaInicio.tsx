@@ -57,6 +57,8 @@ import { TarjetaEvolucion } from './TarjetaEvolucion';
 import { TarjetaTotal } from './TarjetaTotal';
 // Logo de la cabecera.
 import { LogoCabecera } from './LogoCabecera';
+// Botón del ojo (modo privado).
+import { BotonModoPrivado } from '@/features/privacidad/BotonModoPrivado';
 // Accesos rápidos (Gasto, Ingreso, Extracto y Más).
 import { AccionesRapidas } from './AccionesRapidas';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -117,7 +119,7 @@ export default function PantallaInicio() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla centro={<LogoCabecera />}>
+    <Pantalla centro={<LogoCabecera />} accion={<BotonModoPrivado />}>
       {/* Bloque con el dinero total: al tocarlo se abre o cierra su evolución. */}
       <TarjetaTotal cuentas={cuentas} interesesMes={interesesMes} abierta={verEvolucion} onPress={() => setVerEvolucion((v) => !v)} />
       {/* Evolución prevista del dinero total (si se ha abierto y hay cuentas). */}

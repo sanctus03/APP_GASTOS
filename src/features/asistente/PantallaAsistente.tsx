@@ -18,7 +18,7 @@
 // Navegación.
 import { router } from 'expo-router';
 // Hooks de React.
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Componentes básicos de React Native.
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 // Márgenes de la zona segura (la barra de abajo del iPhone).
@@ -36,6 +36,8 @@ import { anchoMaximo, BRILLO_TECLA, crearEstilos, degradadoGel, espacio, esPalet
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
+// Modo privado: el asistente no dice tus cifras.
+import { usePrivado } from '@/features/privacidad/privacidad';
 // Motor del asistente.
 import { LONGITUD_MAXIMA, responder, sugerenciasIniciales, type Contexto } from './asistente';
 // Burbuja de un mensaje.
@@ -91,6 +93,19 @@ export default function PantallaAsistente() {
   const contexto = useRef<Contexto>({});
   // Lista con scroll (para bajar al último mensaje).
   const lista = useRef<ScrollViewInstance>(null);
+  // ¿Modo privado? (las cifras de las respuestas salen como «•••• €»).
+  const privado = usePrivado();
+
+  // Si se enciende el modo privado con el chat abierto (por ejemplo, al bloquearse la app), se borra la
+  // conversación: las respuestas anteriores podían llevar cifras.
+  useEffect(() => {
+    // Solo al encenderse.
+    if (!privado) return;
+    // Empezamos de cero.
+    setMensajes((anteriores) => (anteriores.length > 1 ? [bienvenida()] : anteriores));
+    // Sin contexto anterior.
+    contexto.current = {};
+  }, [privado]);
 
   // Datos que usan las respuestas (se renuevan si cambia algo).
   const datos = useMemo<DatosAsistente>(
@@ -155,6 +170,8 @@ export default function PantallaAsistente() {
         <View style={estilos.columna}>
           {/* En inglés, aviso de que las respuestas van en español. */}
           {idiomaDeLaApp() === 'en' ? <Text style={estilos.aviso}>{t('El asistente responde en español.')}</Text> : null}
+          {/* Con el modo privado, aviso de que no dice cifras. */}
+          {privado ? <Text style={estilos.aviso}>{t('Modo privado: el asistente no dice tus cifras. Apágalo con el ojo de Inicio.')}</Text> : null}
           {/* Mensajes. */}
           {mensajes.map((mensaje) => (
             // Burbuja de cada mensaje.
