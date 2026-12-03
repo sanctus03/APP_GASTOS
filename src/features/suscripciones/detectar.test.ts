@@ -11,7 +11,7 @@ import type { Movimiento } from '@/features/movimientos/tipos';
 // Tipo de gasto fijo.
 import type { Recurrente } from '@/features/plan-mensual/tipos';
 // Funciones a probar.
-import { claveComercio, claveSubida, detectarSuscripciones, nombreComercio, subidasDeFijos } from './detectar';
+import { claveComercio, claveSubida, detectarSuscripciones, fijoDeSuscripcion, nombreComercio, subidasDeFijos } from './detectar';
 
 // Día de "hoy" en las pruebas.
 const HOY = '2026-12-10';
@@ -113,5 +113,23 @@ describe('subidasDeFijos', () => {
     expect(subidasDeFijos(pagos, [fijo], [claveSubida('r1', 11.99)], HOY)).toEqual([]);
     // Con el importe ya actualizado, tampoco.
     expect(subidasDeFijos(pagos, [{ ...fijo, importe: 11.99 }], [], HOY)).toEqual([]);
+  });
+});
+
+// Convertir una suscripción en gasto fijo.
+describe('fijoDeSuscripcion', () => {
+  // El fijo deja de proponerse y avisa de sus subidas.
+  test('crea el gasto fijo enlazado a su comercio', () => {
+    // Spotify detectado.
+    const [spotify] = detectarSuscripciones(SPOTIFY, [], [], HOY);
+    // Gasto fijo que sale de ella.
+    const fijo = fijoDeSuscripcion(spotify, 'r1');
+    // Con el último importe, el día y la cuenta de sus cargos.
+    expect(fijo).toEqual({ id: 'r1', tipo: 'gasto', nombre: spotify.nombre, importe: 11.99, categoriaId: 'suscripciones', cuentaId: 'c1', diaDelMes: 5, comercio: spotify.clave });
+    // Ya no se propone como suscripción.
+    expect(detectarSuscripciones(SPOTIFY, [fijo], [], HOY)).toEqual([]);
+    // Y si su siguiente cargo enlazado sube, avisa.
+    const pagos = [...SPOTIFY.map((m) => ({ ...m, recurrenteId: 'r1' })), cargo('s4', 'SPOTIFY X', 12.99, '2026-12-09', { recurrenteId: 'r1' })];
+    expect(subidasDeFijos(pagos, [fijo], [], HOY).map((s) => s.importeNuevo)).toEqual([12.99]);
   });
 });

@@ -36,7 +36,7 @@ import { useMoneda } from '@/datos/useMoneda';
 // Datos de la categoría.
 import { buscarCategoria } from '@/features/movimientos/categorias';
 // Detección de suscripciones y subidas.
-import { detectarSuscripciones, subidasDeFijos, type SubidaFijo, type Suscripcion } from './detectar';
+import { detectarSuscripciones, fijoDeSuscripcion, subidasDeFijos, type SubidaFijo, type Suscripcion } from './detectar';
 
 // Componente de la tarjeta (nada si no hay suscripciones ni subidas).
 export function TarjetaSuscripciones() {
@@ -97,18 +97,9 @@ function FilaSuscripcion({ suscripcion }: { suscripcion: Suscripcion }) {
 
   // Crea el gasto fijo y enlaza sus cargos.
   function anadirComoFijo() {
-    // Gasto fijo con el último importe, el día y la cuenta de sus cargos.
+    // Gasto fijo con el último importe, el día, la cuenta y el comercio de sus cargos (ver detectar.ts).
     convertirEnFijo(
-      {
-        id: crearId(), // Id nuevo.
-        tipo: 'gasto', // Gasto fijo.
-        nombre: suscripcion.nombre, // «Spotify».
-        importe: suscripcion.importe, // Último importe.
-        categoriaId: suscripcion.categoriaId, // Categoría.
-        cuentaId: suscripcion.cuentaId, // Cuenta.
-        diaDelMes: suscripcion.diaDelMes, // Día del cargo.
-        comercio: suscripcion.clave, // Comercio (para reconocer sus cargos y avisar de subidas).
-      },
+      fijoDeSuscripcion(suscripcion, crearId()), // Gasto fijo nuevo.
       suscripcion.movimientoIds, // Sus cargos.
     );
   }

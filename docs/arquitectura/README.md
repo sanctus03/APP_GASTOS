@@ -15,6 +15,27 @@ Aquí queda apuntado qué se revisó, qué se aplicó y qué se descartó (y por
 | **Localidad** | Que una regla esté en un solo sitio: un cambio o un error se arregla ahí y en ningún otro. |
 | **Apalancamiento** | Cuántos sitios se benefician de un módulo (pantallas, asistente, tests). |
 
+## 1.7 · 3 de diciembre de 2026
+
+Revisión automática al cambiar de versión. Se miró sobre todo lo nuevo, que es lo que más ha cambiado: objetivos, presupuestos, suscripciones detectadas, modo privado, Inicio a tu gusto, fotos de tickets y la copia en Dropbox. La mayoría ya nació con su módulo de cálculo profundo y probado (`objetivos/calculos.ts`, `presupuestos/calculos.ts`, `suscripciones/detectar.ts`, `inicio/diseno.ts`, `tickets/almacenTickets.ts`, `copia-nube/motor.ts`). Las fricciones estaban otra vez en **reglas metidas en pantallas**.
+
+### Aplicado (sin cambiar nada de lo que se ve)
+
+| Módulo nuevo | Antes | Ahora |
+| --- | --- | --- |
+| `objetivos/formulario.ts` → `prepararObjetivo` | La pantalla del formulario de objetivos limpiaba el nombre, validaba la meta, la fecha y lo apartado, y decidía qué se conserva al editar (id, hitos celebrados, día de creación y lo apartado a mano cuando el dinero pasa a una cuenta). Nada de eso tenía pruebas: un despiste volvía a celebrar un hito o perdía lo apartado. | Una función recibe lo escrito y devuelve el nombre limpio, los errores y el objetivo listo para guardar, igual que `prepararCuenta` en las cuentas. La pantalla solo guarda lo escrito y lo dibuja. 5 tests nuevos. |
+| `suscripciones/detectar.ts` → `fijoDeSuscripcion` | La tarjeta de suscripciones montaba a mano el gasto fijo, incluida la **clave de comercio** que enlaza el fijo con sus cargos. Esa clave la leen `detectarSuscripciones` (para no volver a proponerla) y `subidasDeFijos` (para avisar si sube): la regla estaba a un lado de la costura y sus lectores al otro. | El gasto fijo se monta junto a quien lo lee. 1 test nuevo recorre el viaje completo: detectar → convertir → deja de proponerse → avisa de la subida. |
+| `componentes/SelectorIcono.tsx` y `SelectorColor.tsx` | El formulario de categorías y el nuevo de objetivos dibujaban cada uno su galería de iconos y su fila de colores. | Dos componentes compartidos (`iconos`/`colores`, `valor`, `onCambiar`); los dos formularios los usan. |
+
+### Descartado por ahora
+
+| Candidato | Por qué no |
+| --- | --- |
+| Las reglas de `PantallaPresupuestos` (límite máximo y errores) en un `presupuestos/formulario.ts` | Es un solo campo con una comprobación; el cálculo que importa (`cambiarLimite`, `seguimientoPresupuestos`, avisos al 80 y al 100 %) ya está en `calculos.ts` con pruebas. Revisar si la hoja gana campos. |
+| Llevar a `datos/useMoneda.ts` la cifra corta del calendario de Movimientos | Es el único sitio que oculta las cifras sin pasar por `useMoneda`. Hoy funciona (la prueba de intrusión lo comprobó), pero si aparece un segundo formato propio, conviene que todas las cifras pasen por un solo módulo para que el modo privado no se escape. |
+| Llevar cada `limpiarObjetivo`, `limpiarPresupuesto`… de `copia-seguridad/copia.ts` a su función | `copia.ts` crece con cada función nueva, pero limpiar una copia es una tarea distinta a validar un formulario (allí se descarta en silencio, aquí se explica el error). Repartirlo solo movería código y rompería la lectura de la copia en un solo sitio, que es lo que la protege de copias trucadas. |
+| Los pendientes de la 1.6.8 (`rendimientoDeCuenta`, `resumenCuentas`) | Siguen en pie: cambian cifras que se ven (asistente e Inversión). La 1.7 no toca las cuentas. |
+
 ## 1.6.8 · 3 de diciembre de 2026
 
 Revisión automática al cambiar de versión. Se miró sobre todo lo que más ha cambiado últimamente: el aspecto (`tema.ts` y los componentes), las cuentas (pantalla, formulario y fichas de Inicio), el almacén y los formularios.

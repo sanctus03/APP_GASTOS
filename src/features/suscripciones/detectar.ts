@@ -215,6 +215,23 @@ export function detectarSuscripciones(
   return resultado.sort((a, b) => b.importe - a.importe);
 }
 
+// Gasto fijo que sale de una suscripción detectada: el último importe, el día y la cuenta de
+// sus cargos, y su clave de comercio. Esa clave es la que hace que detectarSuscripciones no la
+// vuelva a proponer y que subidasDeFijos avise si sube de precio: por eso se monta aquí.
+export function fijoDeSuscripcion(suscripcion: Suscripcion, id: string): Recurrente {
+  // Gasto fijo listo para guardar.
+  return {
+    id, // Id nuevo.
+    tipo: 'gasto', // Gasto fijo.
+    nombre: suscripcion.nombre, // «Spotify».
+    importe: suscripcion.importe, // Último importe.
+    categoriaId: suscripcion.categoriaId, // Categoría.
+    cuentaId: suscripcion.cuentaId, // Cuenta.
+    diaDelMes: suscripcion.diaDelMes, // Día del cargo.
+    comercio: suscripcion.clave, // Comercio (para reconocer sus cargos y avisar de subidas).
+  };
+}
+
 // Clave para ignorar el aviso de subida de un fijo a un importe concreto.
 export function claveSubida(recurrenteId: string, importe: number): string {
   // 'subida:<id>:<importe en céntimos>'.

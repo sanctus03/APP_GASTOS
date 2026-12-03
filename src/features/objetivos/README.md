@@ -19,10 +19,12 @@ Metas con **nombre, cantidad y fecha** («Viaje a Japón: 3.000 € para julio»
 | `tipos.ts` | Tipo `Objetivo`, hitos, iconos, colores y límites (nombre de 60 letras, meta de hasta mil millones). |
 | `calculos.ts` | Orden, dinero de cada objetivo, meses que quedan, aporte mensual, hitos y comparación con el reparto. Sin pantallas: se prueba solo. |
 | `PantallaObjetivos.tsx` | Pantalla `/objetivos`: celebración, comparación con el reparto, lista y la hoja de añadir o retirar. |
-| `FormularioObjetivo.tsx` | Formulario `/objetivo/nuevo` o `/objetivo/<id>`. |
+| `formulario.ts` | Reglas del formulario: nombre limpio, errores de cada campo y el objetivo listo para guardar (conserva id, hitos y creación al editar). Sin pantallas: se prueba solo. |
+| `FormularioObjetivo.tsx` | Formulario `/objetivo/nuevo` o `/objetivo/<id>`: guarda lo escrito y lo dibuja (las reglas están en `formulario.ts`). |
 | `FilaObjetivo.tsx` | Icono, nombre, porcentaje, barra de progreso y «qué toca» (se usa en la pantalla y en Inicio). |
 | `TarjetaObjetivosInicio.tsx` | Bloque de Inicio con las 3 metas más cercanas. |
 | `calculos.test.ts` | Pruebas de los cálculos. |
+| `formulario.test.ts` | Pruebas de las reglas del formulario. |
 
 ## Datos
 

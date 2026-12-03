@@ -20,7 +20,7 @@ Al **añadir como gasto fijo**, sus cargos de los meses anteriores quedan **enla
 
 | Archivo | Qué hace |
 | --- | --- |
-| `detectar.ts` | Comercio de una nota, detección de suscripciones y subidas de precio de los fijos. Sin pantallas: se prueba solo. |
+| `detectar.ts` | Comercio de una nota, detección de suscripciones, el gasto fijo que sale de una (`fijoDeSuscripcion`, con su clave de comercio) y subidas de precio de los fijos. Sin pantallas: se prueba solo. |
 | `TarjetaSuscripciones.tsx` | La tarjeta del Plan. |
 | `AvisoSuscripciones.tsx` | El aviso al terminar de importar un extracto. |
 | `detectar.test.ts` | Pruebas. |

@@ -30,7 +30,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
 import { fechaEnMes, hoyTexto, mesActual, sumarMeses } from '@/compartido/fechas';
 // Importes.
-import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
+import { importeATexto, simboloMoneda } from '@/compartido/formato';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
@@ -39,8 +39,10 @@ import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 import { confirmar, crearId } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
-// Iconos, colores y límites de los objetivos.
-import { COLORES_OBJETIVO, ICONOS_OBJETIVO, LARGO_NOMBRE_OBJETIVO, META_MAXIMA } from './tipos';
+// Reglas del formulario: errores y objetivo listo para guardar.
+import { prepararObjetivo } from './formulario';
+// Iconos, colores y largo máximo del nombre de los objetivos.
+import { COLORES_OBJETIVO, ICONOS_OBJETIVO, LARGO_NOMBRE_OBJETIVO } from './tipos';
 
 // Iconos de la galería (solo los nombres de icono).
 const ICONOS = ICONOS_OBJETIVO.map((opcion) => opcion.icono);
@@ -79,39 +81,24 @@ export default function FormularioObjetivo() {
   const [color, setColor] = useState(existente?.color ?? COLORES_OBJETIVO[0]); // Color.
   const [intentado, setIntentado] = useState(false); // ¿Se intentó guardar?
 
-  // Nombre sin espacios sobrantes.
-  const limpio = nombre.trim().replace(/\s+/g, ' ');
-  // Cantidad escrita.
-  const metaNumero = parsearImporte(meta);
-  // Apartado a mano (vacío = 0).
-  const ahorradoNumero = ahorrado.trim() === '' ? 0 : parsearImporte(ahorrado);
-  // Errores de cada campo.
-  const errorNombre = limpio === '' ? t('Ponle un nombre, por ejemplo «Viaje a Japón»') : null;
-  const errorMeta = metaNumero === null || metaNumero <= 0 || metaNumero > META_MAXIMA ? t('Escribe una cantidad mayor que 0, por ejemplo 3000') : null;
-  const errorAhorrado = cuentaId === null && (ahorradoNumero === null || ahorradoNumero < 0) ? t('Escribe una cantidad válida o déjalo vacío') : null;
-  const errorFecha = conFecha && fecha < hoyTexto() ? t('Elige una fecha a partir de hoy') : null;
-  // ¿Se puede guardar?
-  const valido = !errorNombre && !errorMeta && !errorAhorrado && !errorFecha;
+  // Objetivo preparado con lo escrito: nombre limpio, errores y objetivo listo para guardar (ver formulario.ts).
+  const preparado = prepararObjetivo(
+    { nombre, meta, conFecha, fecha, cuentaId, ahorrado, icono, color }, // Lo escrito.
+    existente, // Objetivo que se edita (o null al crear).
+    hoyTexto(), // Hoy.
+    crearId, // Id para un objetivo nuevo.
+  );
+  // Errores de cada campo (se muestran solo tras intentar guardar).
+  const errores = preparado.errores;
 
   // Guarda el objetivo y vuelve atrás.
   function guardar() {
     // Marcamos el intento para mostrar errores.
     setIntentado(true);
     // Sin datos válidos no se guarda.
-    if (!valido || metaNumero === null) return;
+    if (!preparado.objetivo) return;
     // Guardamos (nuevo o editado).
-    guardarObjetivo({
-      id: existente?.id ?? crearId(), // Id existente o uno nuevo.
-      nombre: limpio.slice(0, LARGO_NOMBRE_OBJETIVO), // Nombre.
-      icono, // Icono.
-      color, // Color.
-      meta: metaNumero, // Cantidad.
-      fecha: conFecha ? fecha : null, // Fecha límite (o ninguna).
-      cuentaId, // Cuenta (o a mano).
-      ahorrado: cuentaId === null ? (ahorradoNumero ?? 0) : (existente?.ahorrado ?? 0), // Apartado a mano.
-      hito: existente?.hito ?? 0, // Hitos ya celebrados.
-      creado: existente?.creado ?? hoyTexto(), // Día de creación.
-    });
+    guardarObjetivo(preparado.objetivo);
     // Volvemos.
     router.back();
   }
@@ -141,7 +128,7 @@ export default function FormularioObjetivo() {
       <View style={estilos.vista}>
         <GemaIcono icono={icono} color={color} tamano={72} tamanoIcono={34} />
         <Text style={[texto.subtitulo, estilos.centrado]} numberOfLines={1}>
-          {limpio || t('Tu objetivo')}
+          {preparado.nombre || t('Tu objetivo')}
         </Text>
       </View>
 
@@ -153,7 +140,7 @@ export default function FormularioObjetivo() {
           valor={nombre}
           onCambiar={(valor) => setNombre(valor.slice(0, LARGO_NOMBRE_OBJETIVO))}
           placeholder={t('Por ejemplo: Viaje a Japón')}
-          error={intentado ? errorNombre : null}
+          error={intentado ? errores.nombre : null}
         />
         {/* Cantidad que se quiere reunir. */}
         <CampoTexto
@@ -163,7 +150,7 @@ export default function FormularioObjetivo() {
           placeholder="3000"
           teclado="decimal-pad"
           sufijo={simboloMoneda(moneda)}
-          error={intentado ? errorMeta : null}
+          error={intentado ? errores.meta : null}
         />
       </Tarjeta>
 
@@ -180,7 +167,7 @@ export default function FormularioObjetivo() {
         {/* Fecha (si la tiene). */}
         {conFecha ? <SelectorFecha etiqueta={t('Fecha límite')} fecha={fecha} onCambiar={setFecha} /> : null}
         {/* Error de la fecha. */}
-        {conFecha && intentado && errorFecha ? <Text style={estilos.error}>{errorFecha}</Text> : null}
+        {conFecha && intentado && errores.fecha ? <Text style={estilos.error}>{errores.fecha}</Text> : null}
         {/* Explicación. */}
         <Text style={texto.secundario}>
           {conFecha ? t('Con fecha, la app te dice cuánto apartar cada mes para llegar.') : t('Sin fecha, solo verás cuánto llevas y cuánto te falta.')}
@@ -206,7 +193,7 @@ export default function FormularioObjetivo() {
             placeholder="0"
             teclado="decimal-pad"
             sufijo={simboloMoneda(moneda)}
-            error={intentado ? errorAhorrado : null}
+            error={intentado ? errores.ahorrado : null}
           />
         ) : null}
         {/* Explicación. */}
