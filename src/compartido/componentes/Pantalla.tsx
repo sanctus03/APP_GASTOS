@@ -15,7 +15,7 @@
 // =============================================================================
 
 // Herramientas de React para recorrer los bloques, leer contextos y guardar valores.
-import { Children, Fragment, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 // Componentes básicos de React Native.
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 // Márgenes que el móvil reserva (barra de inicio del iPhone).
@@ -83,6 +83,16 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
   const [bajado, setBajado] = useState(false);
   // Referencia al scroll (para subir arriba al tocar otra vez la pestaña).
   const scroll = useRef<ScrollViewInstance>(null);
+  // Última posición del scroll (para devolverla al volver a una pestaña congelada, que se saca de la página).
+  const ultimaPosicion = useRef(0);
+  // Al volver a verse (las pestañas ocultas se sacan de la página y pierden la posición), la recuperamos.
+  // Los efectos "de diseño" se vuelven a ejecutar cada vez que una pestaña congelada se ve de nuevo.
+  useLayoutEffect(() => {
+    // Posición guardada.
+    const y = ultimaPosicion.current;
+    // Si había bajado, volvemos a ese punto sin animación (antes de que se pinte).
+    if (y > 0) scroll.current?.scrollTo({ y, animated: false });
+  }, []);
   // ¿Seguimos en el primer momento? (la cascada solo se hace al abrir la pantalla).
   const [enCascada, setEnCascada] = useState(true);
   // Pasado un momento, lo que aparezca nuevo (por ejemplo, al desplegar algo) entra sin retraso.
@@ -97,6 +107,10 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
 
   // Al desplazar: solo cambia el estado cuando cruza el borde (no en cada píxel, para no redibujar).
   function alDesplazar(evento: NativeSyntheticEvent<NativeScrollEvent>) {
+    // Si la pantalla está oculta (alto 0), el aviso es del navegador al sacarla: no cuenta.
+    if (evento.nativeEvent.layoutMeasurement.height === 0) return;
+    // Guardamos la posición.
+    ultimaPosicion.current = evento.nativeEvent.contentOffset.y;
     // ¿Ha bajado algo?
     const ahora = evento.nativeEvent.contentOffset.y > 4;
     // Solo si cambia.
@@ -121,8 +135,8 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
         ref={scroll} // Para subir arriba.
         contentContainerStyle={[estilos.contenido, { paddingTop: huecoArriba + espacio.s, paddingBottom: huecoAbajo }]} // Huecos.
         keyboardShouldPersistTaps="handled" // Toques con el teclado abierto.
-        onScroll={conCabecera ? alDesplazar : undefined} // Solo hace falta con cabecera.
-        scrollEventThrottle={conCabecera ? 32 : undefined} // Avisos de desplazamiento cada ~2 fotogramas.
+        onScroll={conCabecera || enPestanas ? alDesplazar : undefined} // Con cabecera o en pestañas.
+        scrollEventThrottle={conCabecera || enPestanas ? 32 : undefined} // Avisos de desplazamiento cada ~2 fotogramas.
       >
         {/* Columna centrada con ancho máximo (para tablets y web). */}
         <View style={estilos.columna}>

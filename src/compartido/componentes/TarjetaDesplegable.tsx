@@ -13,7 +13,7 @@ import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, tipografia, useTema } from '../tema';
 // Icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 // Tarjeta base.

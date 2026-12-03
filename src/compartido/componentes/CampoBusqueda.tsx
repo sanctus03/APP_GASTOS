@@ -41,7 +41,8 @@ export function CampoBusqueda({ valor, onCambiar, placeholder }: Props) {
         placeholderTextColor={colores.textoSecundario} // Color de la ayuda.
         style={estilos.entrada} // Estilo.
         returnKeyType="search" // Tecla "Buscar" en el teclado.
-        autoCorrect={false} // Sin autocorrector (molesta al buscar).
+        autoCorrect={false} // Sin autocorrector ni corrector ortográfico (molestan al buscar y así lo escrito no sale del móvil).
+        autoComplete="off" // El navegador no guarda un historial de lo que buscas.
         accessibilityLabel={placeholder} // Texto leído.
         maxLength={60} // Límite razonable.
       />

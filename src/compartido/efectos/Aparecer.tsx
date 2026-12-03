@@ -12,7 +12,9 @@
 //   - En el móvil usa Animated con el "driver nativo" (tampoco usa JavaScript
 //     mientras dura).
 //   - Al terminar, el bloque queda sin ninguna transformación (no deja capas
-//     extra que consuman memoria).
+//     extra que consuman memoria) y, en la web, se le quita la animación: así
+//     no se repite al volver a una pestaña congelada (que se saca de la página
+//     y, al volver, el navegador reiniciaría la animación).
 // Con "Reducir movimiento" (del móvil o de Ajustes) no se anima nada.
 // =============================================================================
 
@@ -40,12 +42,24 @@ interface Props {
 export function Aparecer({ children, retraso = 0, estilo }: Props) {
   // ¿Hay que reducir el movimiento?
   const reducido = useMovimientoReducido();
+  // ¿Ya terminó la entrada? (entonces es una caja normal).
+  const [terminada, setTerminada] = useState(false);
+  // Al montar, apuntamos cuándo termina la entrada (retraso + duración + un margen). Solo importa en la web.
+  useEffect(() => {
+    // En el móvil la animación nativa ya acaba quieta: no hace falta.
+    if (Platform.OS !== 'web') return;
+    // Temporizador de fin.
+    const temporizador = setTimeout(() => setTerminada(true), retraso + DURACION + 80);
+    // Si el bloque desaparece antes, lo cancelamos.
+    return () => clearTimeout(temporizador);
+  }, [retraso]);
   // Sin movimiento: una caja normal.
   if (reducido) return <View style={estilo}>{children}</View>;
-  // En la web: animación CSS (el retraso va en línea; el resto en la clase precompilada).
+  // En la web: animación CSS mientras dura (el retraso va en línea; el resto en la clase
+  // precompilada) y, al terminar, la misma caja sin animación (mismo tipo: no se rehace nada dentro).
   if (Platform.OS === 'web') {
-    // Caja con la animación.
-    return <View style={[estilosWeb.aparecer, retraso > 0 ? ({ animationDelay: `${retraso}ms` } as ViewStyle) : null, estilo]}>{children}</View>;
+    // Caja con o sin la animación.
+    return <View style={[terminada ? null : estilosWeb.aparecer, !terminada && retraso > 0 ? ({ animationDelay: `${retraso}ms` } as ViewStyle) : null, estilo]}>{children}</View>;
   }
   // En el móvil: animación nativa.
   return (

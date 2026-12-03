@@ -39,3 +39,10 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Versiones y capturas (reglas del proyecto)
+
+- La versión está en `app.json` y `package.json` (`1.6.5`…). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión.
+- Cada versión nueva se apunta **al principio de `CHANGELOG.md`** (y en la tabla «Versiones» del `README.md`) y, al fusionar en `main`, se crea su etiqueta `vX.Y` (o `vX.Y.Z`) en ese commit y su **Release separada** en GitHub con las mismas notas y el enlace «compare» con la versión anterior.
+- Cada vez que se mejora algo visible, se **rehacen las capturas** de `docs/capturas` (390×844 a 2x = 780×1688, con los datos de ejemplo) y se suben con el mismo cambio.
+- Nunca cambies los nombres internos de almacenamiento (`cuentas-claras-datos`, `auric-boveda`, `auric-preferencias`, los contextos `auric-*-v1`, la marca `"app": "cuentas-claras"` de las copias ni `cuentasclaras` en `app.json`): los datos guardados de los usuarios dejarían de abrirse.

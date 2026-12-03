@@ -6,22 +6,22 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 <table>
   <tr>
-    <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio" /><br /><sub>Inicio</sub></td>
+    <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio con el dinero total en cristal 3D y los accesos rápidos" /><br /><sub>Inicio</sub></td>
     <td align="center"><img src="docs/capturas/resumen.png" width="180" alt="Resumen con un quesito levantado en 3D" /><br /><sub>Resumen con quesitos en 3D</sub></td>
-    <td align="center"><img src="docs/capturas/movimientos.png" width="180" alt="Movimientos con el calendario" /><br /><sub>Movimientos y calendario</sub></td>
-    <td align="center"><img src="docs/capturas/plan.png" width="180" alt="Plan mensual" /><br /><sub>Plan mensual</sub></td>
+    <td align="center"><img src="docs/capturas/movimientos.png" width="180" alt="Movimientos con los totales y el calendario" /><br /><sub>Movimientos y calendario</sub></td>
+    <td align="center"><img src="docs/capturas/plan.png" width="180" alt="Plan mensual con el resumen «Tu mes fijo»" /><br /><sub>Plan mensual</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/cuenta.png" width="180" alt="Cuenta de inversión con previsión" /><br /><sub>Cuenta con previsión</sub></td>
     <td align="center"><img src="docs/capturas/bloqueo.png" width="180" alt="Pantalla de bloqueo con código" /><br /><sub>Bloqueo con código</sub></td>
-    <td align="center"><img src="docs/capturas/configuracion.png" width="180" alt="Ajustes: accesibilidad, idioma y seguridad" /><br /><sub>Ajustes</sub></td>
+    <td align="center"><img src="docs/capturas/configuracion.png" width="180" alt="Ajustes con la versión, el estado de la seguridad y Tu dinero" /><br /><sub>Ajustes</sub></td>
     <td align="center"><img src="docs/capturas/configuracion-cuentas.png" width="180" alt="Configuración de cuentas" /><br /><sub>Configuración de cuentas</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/inicio-oscuro.png" width="180" alt="Inicio en modo oscuro" /><br /><sub>Modo oscuro</sub></td>
     <td align="center"><img src="docs/capturas/resumen-oscuro.png" width="180" alt="Resumen en modo oscuro" /><br /><sub>Quesitos 3D en oscuro</sub></td>
     <td align="center"><img src="docs/capturas/inicio-ingles.png" width="180" alt="Inicio en inglés" /><br /><sub>En inglés</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/capturas/menu-mas.png" width="180" alt="Menú «¿Qué quieres apuntar?» del botón +" /><br /><sub>Menú «+»</sub></td>
   </tr>
 </table>
 
@@ -167,6 +167,7 @@ Ejemplo: sueldo de 2.000 €, alquiler de 600 € y reparto 70 / 20 / 10 sobre t
 ### Publicación
 
 - **Web app**: cada cambio que llega a la rama `main` se publica solo en GitHub Pages ([`.github/workflows/publicar-web.yml`](.github/workflows/publicar-web.yml)). La rama `main` está protegida: los cambios entran por *pull request* y solo si la app compila.
+- **Versiones**: al llegar a `main` un cambio de `CHANGELOG.md` o de la versión de `app.json`, GitHub crea solo la etiqueta `vX.Y` y la *Release* de cada versión que aún no la tenga, con sus notas y el enlace para comparar con la anterior ([`.github/workflows/versiones.yml`](.github/workflows/versiones.yml)).
 - **App Store y Google Play**: la app está hecha con **Expo**, que permite compilarla en la nube sin Mac ni Android Studio:
 
   ```bash
@@ -188,9 +189,11 @@ Auren_Finance/
 │   ├── capturas/         → Capturas de pantalla de este README.
 │   └── seguridad/        → Seguridad: resumen, prueba de intrusión, diseño para cuentas en servidor y regla de GitHub.
 ├── .github/
-│   ├── workflows/        → Publicación automática en GitHub Pages y análisis de seguridad (CodeQL).
+│   ├── workflows/        → Publicación automática en GitHub Pages, registro de versiones (etiquetas y Releases) y análisis de seguridad (CodeQL).
+│   ├── versiones/        → Script que crea la etiqueta y la Release de cada versión a partir de CHANGELOG.md.
 │   └── dependabot.yml    → Avisos y actualizaciones de librerías con fallos conocidos.
 ├── README.md             → Este archivo.
+├── CHANGELOG.md          → Registro de todas las versiones, de la 1.0 a la actual.
 ├── SECURITY.md           → Cómo avisar de un fallo de seguridad.
 ├── AGENTS.md             → Instrucciones para asistentes de programación con IA.
 ├── app.json              → Configuración de la app (nombre, versión, iconos).
@@ -244,6 +247,7 @@ src/
     ├── componentes/      → Botones, tarjetas, campos, ruedas tipo iPhone, selectores y gráficos (líneas, quesitos y anillo en 3D).
     ├── cristal/          → Barra de pestañas, cabecera y fondo de luz de cristal.
     ├── efectos/          → Animaciones (y su reducción), inclinación 3D y preferencias de efectos.
+    ├── rendimiento/      → Pestañas que se congelan al no verse y se precargan en los ratos libres.
     ├── idioma/           → Traducción de la app al inglés.
     ├── tema.ts           → Colores (paletas clara y oscura, de cristal y sólidas), tamaños, espacios y ayudas del cristal.
     ├── fechas.ts         → Utilidades de fechas y meses.

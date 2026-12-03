@@ -20,6 +20,10 @@ import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 import { BarraPestanas } from '@/compartido/cristal/BarraPestanas';
 // ¿Hay que reducir el movimiento?
 import { useMovimientoReducido } from '@/compartido/efectos/efectos';
+// Idioma elegido (para volver a dibujar los nombres de las pestañas al cambiarlo).
+import { useIdioma } from '@/compartido/idioma/useIdioma';
+// Precarga de las pestañas en los ratos libres (el primer toque en cada una es instantáneo).
+import { usePrecargarPestanas } from '@/compartido/rendimiento/usePrecargarPestanas';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -36,6 +40,10 @@ function iconoPestana(activo: NombreIcono, inactivo: NombreIcono) {
 export default function LayoutPestanas() {
   // ¿Sin animaciones? (ajuste del móvil o de la app).
   const reducido = useMovimientoReducido();
+  // Al cambiar el idioma se vuelven a escribir los nombres de las pestañas.
+  useIdioma();
+  // En los ratos libres, preparamos ocultas las demás pestañas.
+  usePrecargarPestanas();
   // Dibujamos las pestañas.
   return (
     <Tabs
