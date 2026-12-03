@@ -31,7 +31,7 @@ import type { Recurrente } from '@/features/plan-mensual/tipos';
 // Lectura del diseño de Inicio (lo deja siempre válido).
 import { leerDiseno } from '@/features/inicio/diseno';
 // Tipos de los objetivos y su galería de iconos.
-import { ICONOS_OBJETIVO, type Objetivo } from '@/features/objetivos/tipos';
+import { ICONOS_OBJETIVO, LARGO_NOMBRE_OBJETIVO, META_MAXIMA, type Objetivo } from '@/features/objetivos/tipos';
 // Tipo de los presupuestos por categoría.
 import type { Presupuesto } from '@/features/presupuestos/tipos';
 // Fotos de los tickets: tipo, comprobaciones y límites.
@@ -285,7 +285,7 @@ function limpiarRecurrente(r: Record<string, unknown>): Recurrente | null {
 // Objetivo de ahorro limpio (null si le falta algo imprescindible: entonces se descarta).
 function limpiarObjetivo(o: Record<string, unknown>): Objetivo | null {
   // Imprescindible: meta numérica mayor que 0.
-  if (!esNumero(o.meta) || o.meta <= 0) return null;
+  if (!esNumero(o.meta) || o.meta <= 0 || o.meta > META_MAXIMA) return null;
   // Icono: solo uno de la galería (si no, el primero).
   const icono = ICONOS_OBJETIVO.find((i) => i.icono === o.icono)?.icono ?? ICONOS_OBJETIVO[0].icono;
   // Hito celebrado: solo 0, 25, 50, 75 o 100.
@@ -293,7 +293,7 @@ function limpiarObjetivo(o: Record<string, unknown>): Objetivo | null {
   // Datos limpios.
   return {
     id: o.id as string, // Identificador.
-    nombre: texto(o.nombre, t('Sin nombre'), 60), // Nombre.
+    nombre: texto(o.nombre, t('Sin nombre'), LARGO_NOMBRE_OBJETIVO), // Nombre.
     icono, // Icono.
     color: esColor(o.color) ? o.color : '#0891B2', // Color (si no tiene el formato, turquesa).
     meta: o.meta, // Meta.

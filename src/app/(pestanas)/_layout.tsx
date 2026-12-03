@@ -3,6 +3,7 @@
 // -----------------------------------------------------------------------------
 // Define las 5 pestañas de la app, su orden, su icono y su título:
 //   Inicio · Resumen · Movimientos · Plan · Ajustes
+// Mantener pulsada la pestaña Inicio abre «Personalizar Inicio» (1.7).
 // Desde la 1.6.5 la barra es una píldora de cristal que flota sobre el
 // contenido (src/compartido/cristal/BarraPestanas.tsx) y cada pestaña dibuja
 // su propia cabecera de cristal con el título grande (dentro de Pantalla), así
@@ -26,6 +27,8 @@ import { useIdioma } from '@/compartido/idioma/useIdioma';
 import { usePrecargarPestanas } from '@/compartido/rendimiento/usePrecargarPestanas';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Abrir la hoja «Personalizar Inicio» (pulsación larga en la pestaña Inicio).
+import { abrirPersonalizarInicio } from '@/features/inicio/personalizar';
 
 // Crea la función que dibuja el icono de una pestaña: relleno si está activa y de contorno si no.
 function iconoPestana(activo: NombreIcono, inactivo: NombreIcono) {
@@ -54,10 +57,12 @@ export default function LayoutPestanas() {
         animation: reducido ? 'none' : 'shift', // Cambio de pestaña con un pequeño desplazamiento.
       }}
     >
-      {/* Pestaña Inicio (página principal): dinero total, accesos rápidos, tu mes y tus cuentas. */}
+      {/* Pestaña Inicio (página principal): dinero total, accesos rápidos, tu mes y tus cuentas.
+          Una pulsación larga abre «Personalizar Inicio». */}
       <Tabs.Screen
         name="index"
         options={{ title: 'Auren Finance', tabBarLabel: t('Inicio'), tabBarIcon: iconoPestana('home', 'home-outline') }}
+        listeners={{ tabLongPress: abrirPersonalizarInicio }}
       />
       {/* Pestaña Resumen (del periodo elegido arriba). */}
       <Tabs.Screen

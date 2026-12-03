@@ -32,6 +32,11 @@ export interface Objetivo {
   creado: string; // Día en que se creó ('AAAA-MM-DD'): desempata el orden.
 }
 
+// Largo máximo del nombre de un objetivo (también se recorta así al leer una copia).
+export const LARGO_NOMBRE_OBJETIVO = 60;
+// Cantidad máxima de una meta (mil millones: más ya no es una meta realista, es un error al escribir).
+export const META_MAXIMA = 1_000_000_000;
+
 // Hitos que se celebran, en %.
 export const HITOS = [25, 50, 75, 100] as const;
 

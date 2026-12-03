@@ -49,6 +49,8 @@ import { TarjetaEfectos } from './TarjetaEfectos';
 import { TarjetaEstado, versionCorta } from './TarjetaEstado';
 // Tarjeta del idioma.
 import { TarjetaIdioma } from './TarjetaIdioma';
+// Tarjeta de «Inicio a tu gusto».
+import { TarjetaPersonalizarInicio } from '@/features/inicio/TarjetaPersonalizarInicio';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -129,6 +131,7 @@ export default function PantallaConfiguracion() {
       <TarjetaApariencia />
       <TarjetaEfectos />
       <TarjetaIdioma />
+      <TarjetaPersonalizarInicio />
 
       {/* ---------- 3. Seguridad y privacidad ---------- */}
       <Apartado titulo={t('Seguridad y privacidad')} explicacion={t('Protege la app con un código. Tus datos se guardan cifrados en este dispositivo.')} />
