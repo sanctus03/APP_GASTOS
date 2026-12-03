@@ -24,7 +24,8 @@ import { Text, View } from 'react-native';
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Separador } from '@/compartido/componentes/Listas';
-import { GemaIcono, Tarjeta } from '@/compartido/componentes/Tarjeta';
+import { Tarjeta } from '@/compartido/componentes/Tarjeta';
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 // Nombre del mes y días del mes.
 import { diasDelMes, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
@@ -203,7 +204,7 @@ export function TarjetaCapacidades({ resumen, reparto }: Props) {
         {/* Cuánto puedes gastar al día y explicación de la rayita. */}
         <Text style={[texto.secundario, estilos.textoBarra]}>
           {resumen.disponiblePorDia !== null && quedaDinero ? t('Puedes gastar {0} al día. ', dinero(resumen.disponiblePorDia)) : ''}
-          {ritmoIdeal !== null ? t('La rayita marca lo que llevarías a un ritmo constante ({0}).', dinero(gastoIdeal)) : ''}
+          {ritmoIdeal !== null ? t('La línea vertical marca lo que llevarías gastado a un ritmo constante ({0}).', dinero(gastoIdeal)) : ''}
         </Text>
       </View>
       {/* Desglose de las secciones de gasto (si hay más de una). */}

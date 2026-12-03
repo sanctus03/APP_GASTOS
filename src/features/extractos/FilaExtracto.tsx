@@ -9,7 +9,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, ScrollView, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Icono } from '@/compartido/componentes/Icono';
@@ -17,7 +17,7 @@ import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 // Fecha corta ("3 nov 2026").
 import { fechaCorta } from '@/compartido/fechas';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, REFLEJO_LENTE, sombraGel, sombraLente, sombraTecla, tipografia, useTema } from '@/compartido/tema';
+import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, sombraGel, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Categorías de gastos e ingresos.
@@ -30,6 +30,8 @@ import { limpiarConcepto, type Coincidencia } from './comparar';
 import type { MovimientoExtracto } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Propiedades de la fila.
 interface Props {
@@ -89,9 +91,7 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
         {/* Resto de la fila: al tocarla se abre el editor. */}
         <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityLabel={t('Cambiar tipo o categoría de {0}', fila.concepto)} style={estilos.cuerpo}>
           {/* Icono de la categoría. */}
-          <View style={[estilos.circulo, { backgroundColor: categoria.color + '1F', boxShadow: sombraLente(colores, categoria.color) } as ViewStyle]}>
-            <Icono nombre={categoria.icono} tamano={16} color={categoria.color} />
-          </View>
+          <GemaIcono icono={categoria.icono} color={categoria.color} tamano={32} tamanoIcono={16} />
           {/* Concepto y explicación. */}
           <View style={estilos.textos}>
             {/* Concepto legible. */}
@@ -174,8 +174,6 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Cuerpo pulsable de la fila.
   cuerpo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Circulito del icono de la categoría.
-  circulo: { width: 32, height: 32, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', backgroundImage: REFLEJO_LENTE },
   // Columna de textos.
   textos: { flex: 1, gap: 1 },
   // Concepto.

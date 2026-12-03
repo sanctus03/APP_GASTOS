@@ -11,12 +11,14 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Platform, Pressable, Text, type ViewStyle } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 // Valores del tema visual.
 import { BRILLO_TECLA, crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, sombraGel, sombraTecla, tipografia, useTema, type Colores } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
+// Rebote de gelatina al soltar.
+import { transicionGelatina } from '../efectos/gelatina';
 
 // Estilos de botón disponibles.
 type Variante = 'primario' | 'secundario' | 'peligro' | 'texto';
@@ -90,8 +92,8 @@ const useEstilos = crearEstilos((c) => ({
     borderRadius: radio.total, // Forma de píldora (como los botones de iOS).
     borderWidth: 1, // Canto fino (cada variante le da color).
     borderColor: 'transparent', // Sin canto por defecto.
-    // En la web, el hundimiento y la sombra cambian con una transición suave.
-    ...(Platform.OS === 'web' ? ({ transitionProperty: 'transform, box-shadow, opacity', transitionDuration: '150ms', cursor: 'pointer' } as ViewStyle) : null),
+    // En la web, se hunde al pulsar y vuelve con un rebote de gelatina.
+    ...transicionGelatina(380),
   },
   // Versión pequeña.
   compacto: { paddingVertical: espacio.s, paddingHorizontal: espacio.m },

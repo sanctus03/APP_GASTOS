@@ -21,7 +21,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 // Estado local y cálculos memorizados.
 import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
-import { ActivityIndicator, Text, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -34,7 +34,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
 import { fechaCorta, hoyTexto, mesActual, mesDeFecha, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, REFLEJO_LENTE, relieveInterior, relieveTintado, sombraLente, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, relieveInterior, relieveTintado, tipografia, useTema } from '@/compartido/tema';
 // Ids únicos.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -65,6 +65,8 @@ import { elegirYLeerPdf, ErrorPdf, PUEDE_LEER_PDF } from './leerPdf';
 import type { MovimientoExtracto } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Fases de la pantalla.
 type Fase = 'inicio' | 'leyendo' | 'revision' | 'hecho';
@@ -339,9 +341,7 @@ export default function PantallaImportarExtracto() {
       <Pantalla>
         <Tarjeta>
           {/* Icono de éxito. */}
-          <View style={[estilos.circuloGrande, { backgroundColor: colores.ingresoSuave, boxShadow: sombraLente(colores, colores.ingreso) } as ViewStyle]}>
-            <Icono nombre="checkmark-circle" tamano={34} color={colores.ingreso} />
-          </View>
+          <GemaIcono icono="checkmark" color={colores.ingreso} tamano={64} tamanoIcono={34} estilo={estilos.circuloGrande} />
           {/* Título. */}
           <Text style={[texto.titulo, estilos.centrado]}>
             {cantidad === 0
@@ -620,7 +620,7 @@ const useEstilos = crearEstilos((c) => ({
   // Lista de filas.
   lista: { gap: 2, marginHorizontal: -espacio.xs },
   // Círculo grande del icono de éxito.
-  circuloGrande: { width: 64, height: 64, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', backgroundImage: REFLEJO_LENTE },
+  circuloGrande: { alignSelf: 'center' }, // Centrado en la tarjeta.
   // Texto centrado.
   centrado: { textAlign: 'center' },
   // Caja del saldo de la cuenta.

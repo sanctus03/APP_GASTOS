@@ -30,6 +30,8 @@ import { useAlmacen } from '@/datos/almacen';
 import { useMoneda } from '@/datos/useMoneda';
 // Estimación de intereses mensuales.
 import { interesesMensualesEstimados } from './intereses';
+// ¿Este tipo de cuenta puede ser remunerada? (regla del formulario).
+import { admiteTae } from './formulario';
 // Tipo de cuenta.
 import { FRECUENCIAS_INTERESES, type FrecuenciaIntereses, type TipoCuenta } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -54,12 +56,6 @@ interface Props {
   errorAportacion: string | null; // Error de la aportación (si lo hay).
   irpf: boolean; // ¿Se descuenta el IRPF en la previsión?
   onIrpf: (valor: boolean) => void; // Cambia el interruptor del IRPF.
-}
-
-// ¿Este tipo de cuenta puede ser remunerada? (todas menos inversión y efectivo).
-export function admiteTae(tipo: TipoCuenta): boolean {
-  // Inversión usa la rentabilidad esperada; el efectivo no da intereses.
-  return tipo !== 'inversion' && tipo !== 'efectivo';
 }
 
 // Componente CamposRendimiento.

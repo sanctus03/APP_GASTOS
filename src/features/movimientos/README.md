@@ -8,10 +8,10 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 | --- | --- |
 | `tipos.ts` | Define un `Movimiento`: tipo, importe, fecha, categoría, cuenta, nota y si viene de un ingreso/gasto fijo. |
 | `categorias.ts` | Lista de categorías de gasto e ingreso con su icono y color. Para añadir una, copia una línea. |
-| `calculos.ts` | Filtrar por mes, agrupar por día, sumar importes, totales por categoría, los quesitos del gráfico y los totales de cada día del calendario. |
-| `calculos.test.ts` | Pruebas automáticas de los totales por categoría, de los quesitos y del calendario. |
+| `calculos.ts` | Filtrar por mes, agrupar por día, sumar importes, totales por categoría, los sectores del gráfico circular y los totales de cada día del calendario. |
+| `calculos.test.ts` | Pruebas automáticas de los totales por categoría, de los sectores del gráfico y del calendario. |
 | `PantallaMovimientos.tsx` | Pestaña **Movimientos** (reordenada en la 1.6.5): arriba el periodo (ruedas estilo iPhone), los totales del periodo, el calendario, el **buscador** (nota, categoría, cuenta o importe) con los filtros, el historial del periodo agrupado por días y, al final, la tarjeta de **Categorías** propias (ver `src/features/categorias`). El botón **+** abre el menú «¿Qué quieres apuntar?» (ver `src/features/apuntar`). |
-| `TarjetaGastosCategoria.tsx` | Tarjeta **¿En qué se va tu dinero?**: gráfico de quesitos con los gastos por categoría y su leyenda. La usa la pestaña Resumen para el periodo elegido. |
+| `TarjetaGastosCategoria.tsx` | Tarjeta **¿En qué se va tu dinero?**: gráfico circular con los gastos por categoría y su leyenda. La usa la pestaña Resumen para el periodo elegido. |
 | `CalendarioMes.tsx` | Tarjeta **Calendario**: cada día con lo que entró (verde) y salió (rojo); cuanto más gasto, más rojo. Si el periodo tiene varios meses, unas píldoras eligen cuál se ve. |
 | `FormularioMovimiento.tsx` | Apuntar, editar o eliminar un gasto o ingreso. |
 
@@ -20,12 +20,12 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 - Los movimientos **sueltos** (`recurrenteId = null`) son los gastos del día a día: los que consumen tu capacidad de gasto.
 - Los movimientos creados al marcar un ingreso mensual o un gasto fijo llevan su `recurrenteId` y cuentan como ingreso mensual o gasto fijo, no como gasto del día a día.
 
-## Gráfico de quesitos
+## Gráfico circular
 
-Está en la pestaña **Resumen**. Reparte **todos los gastos del periodo** (fijos y del día a día) entre sus categorías. Cada quesito tiene el color de su categoría y la leyenda indica el dinero y el porcentaje.
+Está en la pestaña **Resumen**. Reparte **todos los gastos del periodo** (fijos y del día a día) entre sus categorías. Cada sector tiene el color de su categoría y la leyenda indica el dinero y el porcentaje.
 
-- Para que se lea bien, como mucho hay **6 quesitos**: si hay más categorías, las más pequeñas se juntan en **«Otras categorías»** (`quesitosPorCategoria` en `calculos.ts`).
-- Al **tocar un quesito** (o su fila de la leyenda), el quesito **se levanta en 3D** y se separa del resto con una animación, y el centro muestra sus datos. Tocarlo otra vez vuelve al total (ver `src/compartido/README.md`).
+- Para que se lea bien, como mucho hay **6 sectores**: si hay más categorías, las más pequeñas se juntan en **«Otras categorías»** (`quesitosPorCategoria` en `calculos.ts`).
+- Al **tocar un sector** (o su fila de la leyenda), el sector **se eleva en 3D** y se separa del resto con una animación, y el centro muestra sus datos. Tocarlo otra vez vuelve al total (ver `src/compartido/README.md`).
 
 ## Calendario
 

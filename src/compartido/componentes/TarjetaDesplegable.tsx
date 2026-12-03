@@ -17,7 +17,8 @@ import { crearEstilos, espacio, tipografia, useTema } from '../tema';
 // Icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 // Tarjeta base.
-import { GemaIcono, Tarjeta } from './Tarjeta';
+import { Tarjeta } from './Tarjeta';
+import { GemaIcono } from './GemaIcono';
 
 // Propiedades de la tarjeta desplegable.
 interface Props {

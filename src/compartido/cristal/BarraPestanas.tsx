@@ -23,6 +23,8 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { crearEstilos, desenfoque, espacio, radio, REFLEJO_LENTE, reflejoCristal, sombraCristal, sombraLente, useTema } from '../tema';
 // ¿Hay que reducir el movimiento?
 import { useMovimientoReducido } from '../efectos/efectos';
+// Rebote de gelatina.
+import { transicionGelatina } from '../efectos/gelatina';
 
 // Alto de la píldora.
 export const ALTO_BARRA = 64;
@@ -183,11 +185,11 @@ const useEstilos = crearEstilos((c) => ({
     boxShadow: sombraLente(c, c.primario), // Volumen: brillo arriba, borde de abajo teñido y sombra corta.
   },
   // Cada pestaña ocupa lo mismo.
-  pestana: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  pestana: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: 2, ...transicionGelatina() },
   // Mientras se pulsa, se encoge un poco (como si se hundiera).
   pulsada: { transform: [{ scale: 0.92 }] },
-  // Caja del icono (con transición del tamaño en la web).
-  icono: Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '300ms' } as ViewStyle) : {},
+  // Caja del icono (con transición del tamaño en la web, con rebote).
+  icono: transicionGelatina(420), // El icono elegido crece con un rebote de gelatina.
   // Icono de la pestaña activa: algo más grande.
   iconoActivo: { transform: [{ scale: 1.08 }] },
   // Nombre de la pestaña: pequeño, sin cortes en letras con "rabito".

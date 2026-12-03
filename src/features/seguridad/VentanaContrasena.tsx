@@ -5,6 +5,7 @@
 //   - Para CREAR (cifrar una copia): dos campos que deben coincidir y un mínimo
 //     de 8 caracteres.
 //   - Para ABRIR (descifrar una copia): un solo campo.
+// Al crear puede venir ya rellenada (con la contraseña de la última copia).
 // Mientras se cifra o descifra muestra un indicador. Opcionalmente, al terminar
 // enseña un "paso final" con un botón (por ejemplo, "Guardar archivo": el
 // navegador solo deja abrir el menú Compartir justo después de un toque).
@@ -42,6 +43,7 @@ interface Props {
   onEnviar: (contrasena: string) => Promise<string | null>; // Devuelve un error o null.
   onCerrar: () => void; // Cancelar.
   pasoFinal?: PasoFinal | null; // Paso final (si ya está listo).
+  inicial?: string | null; // Contraseña con la que empiezan rellenos los campos (la de la última copia), o null.
 }
 
 // Componente VentanaContrasena.
@@ -55,15 +57,17 @@ export function VentanaContrasena(props: Props) {
 }
 
 // Contenido de la ventana.
-function Contenido({ titulo, explicacion, crear, textoBoton, onEnviar, onCerrar, pasoFinal }: Props) {
+function Contenido({ titulo, explicacion, crear, textoBoton, onEnviar, onCerrar, pasoFinal, inicial }: Props) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Contraseña escrita.
-  const [contrasena, setContrasena] = useState('');
-  // Repetición.
-  const [repeticion, setRepeticion] = useState('');
+  // Contraseña escrita (o la recordada de la última copia).
+  const [contrasena, setContrasena] = useState(inicial ?? '');
+  // Repetición (también rellena si hay contraseña recordada).
+  const [repeticion, setRepeticion] = useState(inicial ?? '');
+  // ¿Siguen puestas las contraseñas recordadas? (al escribir algo, el aviso desaparece).
+  const recordada = Boolean(inicial) && contrasena === inicial && repeticion === inicial;
   // Error.
   const [error, setError] = useState<string | null>(null);
   // Ocupado (cifrando o descifrando).
@@ -120,12 +124,21 @@ function Contenido({ titulo, explicacion, crear, textoBoton, onEnviar, onCerrar,
           <>
             {/* Explicación. */}
             <Text style={texto.secundario}>{explicacion}</Text>
+            {/* Aviso si los campos vienen rellenos con la contraseña de la última copia. */}
+            {recordada ? (
+              <View style={estilos.aviso}>
+                {/* Llave. */}
+                <Icono nombre="key-outline" color={colores.primario} tamano={16} />
+                {/* Texto. */}
+                <Text style={[texto.secundario, estilos.flexible]}>{t('Rellenada con la contraseña de tu última copia. Puedes cambiarla.')}</Text>
+              </View>
+            ) : null}
             {/* Contraseña. */}
             <TextInput
               value={contrasena} // Lo escrito.
               onChangeText={setContrasena} // Al escribir.
               secureTextEntry // Oculta.
-              autoFocus // Teclado abierto.
+              autoFocus={!recordada} // Teclado abierto (salvo si ya viene rellena: basta con pulsar el botón).
               autoCapitalize="none" // Sin mayúsculas automáticas.
               autoCorrect={false} // Sin autocorrección.
               autoComplete={crear ? 'new-password' : 'current-password'} // El llavero puede sugerirla o rellenarla.
@@ -188,6 +201,8 @@ const useEstilos = crearEstilos((c) => ({
     fontSize: tipografia.normal, // Letra.
     color: c.texto, // Color.
   },
+  // Aviso de contraseña recordada: icono y texto en fila.
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Fila de botones a la derecha.
   botones: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: espacio.s },
 }));

@@ -27,6 +27,8 @@ import { casillasCalendario, totalesPorDia } from './calculos';
 import type { Movimiento } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Rebote de gelatina al soltar.
+import { transicionGelatina } from '@/compartido/efectos/gelatina';
 
 // Propiedades del calendario.
 interface Props {
@@ -229,6 +231,7 @@ const useEstilos = crearEstilos((c) => ({
     paddingTop: 3, // Relleno arriba.
     paddingBottom: 2, // Relleno abajo.
     gap: 1, // Separación.
+    ...transicionGelatina(), // Rebote de gelatina al soltar (en la web).
   },
   // Día elegido: borde grueso, su canto del color de la marca y un halo alrededor.
   elegido: { borderWidth: 2, boxShadow: `0 0 0 3px ${c.primarioSuave}, ${sombraTecla(c, c.primario)}` },

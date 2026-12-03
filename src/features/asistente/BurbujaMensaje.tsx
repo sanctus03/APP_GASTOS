@@ -13,16 +13,16 @@ import { Text, View } from 'react-native';
 
 // Botón de la app.
 import { Boton } from '@/compartido/componentes/Boton';
-// Icono.
-import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, REFLEJO_LENTE, sombraGel, sombraLente, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, sombraGel, superficieCristal, tipografia } from '@/compartido/tema';
 // Texto y ruta del botón "Ir a...".
 import { datosDestino } from './destinos';
 // Negritas del mensaje.
 import { partirNegritas } from './formatoMensaje';
 // Tipos del asistente.
 import type { Destino } from './tipos';
+// Burbuja de cristal de color con un icono.
+import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Propiedades de la burbuja.
 interface Props {
@@ -34,8 +34,6 @@ interface Props {
 
 // Componente BurbujaMensaje.
 export function BurbujaMensaje({ autor, texto, ir, onIr }: Props) {
-  // Colores del modo actual.
-  const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // ¿Lo ha escrito el usuario?
@@ -49,10 +47,7 @@ export function BurbujaMensaje({ autor, texto, ir, onIr }: Props) {
       {/* Icono del asistente a la izquierda de sus mensajes. */}
       {!propio ? (
         // Círculo con el icono.
-        <View style={estilos.avatar}>
-          {/* Icono de chispas. */}
-          <Icono nombre="sparkles" tamano={14} color={colores.primario} />
-        </View>
+        <GemaIcono icono="sparkles" tamano={26} tamanoIcono={14} />
       ) : null}
       {/* Burbuja con el texto. */}
       <View
@@ -88,17 +83,6 @@ const useEstilos = crearEstilos((c) => ({
   fila: { flexDirection: 'row', alignItems: 'flex-end', gap: espacio.s },
   // Los mensajes propios, pegados a la derecha.
   filaPropia: { justifyContent: 'flex-end' },
-  // Círculo pequeño con el icono del asistente.
-  avatar: {
-    width: 26, // Ancho.
-    height: 26, // Alto.
-    borderRadius: radio.total, // Redondo.
-    backgroundColor: c.primarioSuave, // Fondo suave de la marca.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
-    boxShadow: sombraLente(c, c.primario), // Volumen de esfera.
-    alignItems: 'center', // Icono centrado en horizontal.
-    justifyContent: 'center', // Y en vertical.
-  },
   // Burbuja: como mucho el 85 % del ancho, con esquinas redondeadas.
   burbuja: { maxWidth: '85%', paddingVertical: espacio.m, paddingHorizontal: espacio.m + 2, borderRadius: radio.l, gap: espacio.s },
   // Burbuja propia: gel del color de la app (con su canto 3D), con la esquina de abajo a la derecha menos redonda.
