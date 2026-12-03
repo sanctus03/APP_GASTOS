@@ -54,6 +54,8 @@ import {
 } from './cifrado';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Fotos de los tickets: se vuelven a cifrar al cambiar la llave de datos.
+import { recifrarTickets } from '@/features/tickets/almacenTickets';
 
 // Estados posibles de la app.
 export type EstadoBloqueo = 'iniciando' | 'bloqueada' | 'abierta' | 'error';
@@ -162,6 +164,8 @@ async function rotarLlave(anterior: CryptoKey, nueva: CryptoKey, config: ConfigS
   if (texto !== null) entradas[CLAVES.datos] = await cifrarDatos(nueva, texto);
   // Los secretos guardados (contraseña de la última copia, sesión de Dropbox) también pasan a la llave nueva.
   Object.assign(entradas, await secretosConLlaveNueva(anterior, nueva));
+  // Y las fotos de los tickets (1.7): si no, dejarían de abrirse con la llave nueva.
+  Object.assign(entradas, await recifrarTickets(anterior, nueva));
   // Guardamos todo de una vez (todo o nada).
   await baseDatos.guardar(entradas, borrar);
 }

@@ -15,6 +15,8 @@
 import type { DatosGuardados } from '@/datos/almacen';
 // Copia cifrada con contraseña (el mismo formato que la copia manual).
 import { crearTextoCopiaCifrada } from '@/features/copia-seguridad/copia';
+// Tipo de las fotos de los tickets que van dentro de la copia (1.7).
+import type { AdjuntoCopia } from '@/features/tickets/almacenTickets';
 // Nombres de las copias diarias.
 import { COPIAS_A_GUARDAR, copiasQueSobran, rutaCopiaDelDia } from './copiasDiarias';
 // Errores de Dropbox (con su tipo).
@@ -62,6 +64,7 @@ export interface DependenciasMotor {
   destino: DestinoNube; // Dropbox (o uno falso en las pruebas).
   leerContrasena: () => Promise<string | null>; // Contraseña de la copia (null si no hay o la app está bloqueada).
   leerDatos: () => DatosGuardados; // Datos actuales de la app.
+  leerAdjuntos?: (datos: DatosGuardados) => Promise<AdjuntoCopia[]>; // Fotos de los tickets de esos datos (ninguna si no se indica).
   ahora?: () => Date; // Reloj (el real si no se indica).
   temporizador?: Temporizador; // Temporizador (el real si no se indica).
   espera?: number; // Milisegundos de espera tras el último cambio.
@@ -147,8 +150,10 @@ export function crearMotor(dependencias: DependenciasMotor): MotorCopiaNube {
     cambiar({ subiendo: true });
     // Intentamos cifrar y subir.
     try {
-      // Copia cifrada con la contraseña (mismo formato que la copia manual).
-      const texto = await crearTextoCopiaCifrada(datos, momento, contrasena);
+      // Fotos de los tickets (descifradas solo en memoria; van dentro de la copia cifrada).
+      const adjuntos = dependencias.leerAdjuntos ? await dependencias.leerAdjuntos(datos) : [];
+      // Copia cifrada con la contraseña (mismo formato que la copia manual, con las fotos).
+      const texto = await crearTextoCopiaCifrada(datos, momento, contrasena, adjuntos);
       // La subimos como la copia de hoy (sustituye la de antes de hoy, si la hay).
       await dependencias.destino.subir(rutaCopiaDelDia(momento), texto);
     } finally {

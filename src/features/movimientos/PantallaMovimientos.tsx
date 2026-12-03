@@ -271,6 +271,8 @@ export default function PantallaMovimientos() {
                   subtitulo={subtitulo(movimiento)} // Detalles.
                   valor={`${esGasto ? '−' : '+'}${dinero(movimiento.importe)}`} // Importe con signo.
                   colorValor={esGasto ? colores.gasto : colores.ingreso} // Rojo o verde.
+                  // Icono de ticket si tiene fotos adjuntas.
+                  extra={movimiento.tickets?.length ? <Icono nombre="receipt-outline" tamano={16} color={colores.textoSecundario} /> : undefined}
                   onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: movimiento.id } })} // Editar.
                 />
               );

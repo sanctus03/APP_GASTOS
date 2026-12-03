@@ -54,6 +54,8 @@ import { t } from '@/compartido/idioma/traducir';
 // Copia automática en Dropbox: arranque y vuelta de la página de Dropbox.
 import { iniciarCopiaNube } from '@/features/copia-nube/copiaAutomatica';
 import { useVueltaDropbox } from '@/features/copia-nube/useVueltaDropbox';
+// Tickets adjuntos: borra las fotos cifradas que ya no usa ningún movimiento (al importarlo y al abrir la app).
+import { limpiarTicketsHuerfanos } from '@/features/tickets/sincronizar';
 
 // Pedimos que la pantalla de carga no se oculte sola: la ocultaremos nosotros.
 SplashScreen.preventAutoHideAsync();
@@ -125,6 +127,8 @@ export default function LayoutRaiz() {
     if (!cargados) return;
     // Calculamos los intereses hasta ayer.
     useAlmacen.getState().aplicarIntereses(hoyTexto());
+    // Borramos las fotos de tickets que se quedaron sin movimiento.
+    limpiarTicketsHuerfanos();
     // Si la app se queda abierta en segundo plano y vuelve otro día, también los calculamos.
     const suscripcion = AppState.addEventListener('change', (estado) => {
       // Solo cuando la app vuelve a primer plano.
@@ -174,6 +178,12 @@ export default function LayoutRaiz() {
         <Stack.Screen name="categoria/[id]" options={{ presentation: 'modal', title: t('Categoría') }} />
         {/* Importar el extracto del banco en PDF (ventana que sube desde abajo). */}
         <Stack.Screen name="importar-extracto" options={{ presentation: 'modal', title: t('Importar extracto') }} />
+        {/* Objetivos de ahorro, como pantalla normal. */}
+        <Stack.Screen name="objetivos" options={{ title: t('Objetivos de ahorro') }} />
+        {/* Formulario de objetivo de ahorro, como ventana modal. */}
+        <Stack.Screen name="objetivo/[id]" options={{ presentation: 'modal', title: t('Objetivo') }} />
+        {/* Presupuestos por categoría, como pantalla normal. */}
+        <Stack.Screen name="presupuestos" options={{ title: t('Presupuestos') }} />
         {/* Inversión y mercados, como pantalla normal. */}
         <Stack.Screen name="inversion" options={{ title: t('Inversión y mercados') }} />
         {/* Chat del asistente (solo se abre desde Inicio), como pantalla normal. */}

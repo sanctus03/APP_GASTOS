@@ -75,6 +75,16 @@ function llaveONada(): CryptoKey {
   return llave;
 }
 
+// Fotos guardadas desde que se abrió la app: la limpieza de fotos sin movimiento no las toca
+// (entre guardar la foto y guardar su movimiento pasa un instante en el que aún no tiene dueño).
+const guardadasAhora = new Set<string>();
+
+// ¿Se guardó esta foto desde que se abrió la app?
+export function guardadaEnEstaSesion(id: string): boolean {
+  // Está en la lista.
+  return guardadasAhora.has(id);
+}
+
 // Guarda varias fotos (cifradas) de una vez: o se guardan todas o ninguna.
 export function guardarTickets(fotos: { id: string; bytes: Uint8Array }[]): Promise<void> {
   // Por la cola: así nunca se cruza con un cambio de llave.
@@ -92,6 +102,8 @@ export function guardarTickets(fotos: { id: string; bytes: Uint8Array }[]): Prom
     }
     // Las guardamos todas a la vez.
     await baseDatos.guardar(entradas);
+    // Las apuntamos como recién guardadas.
+    for (const foto of fotos) guardadasAhora.add(foto.id);
   });
 }
 
