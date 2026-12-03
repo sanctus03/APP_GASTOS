@@ -20,9 +20,9 @@ Solo la última versión publicada en <https://sanctus03.github.io/Auren_Finance
 
 ## Cómo se protegen tus datos (resumen)
 
-- **Tus datos no salen de tu móvil.** La app no tiene servidor: no envía cuentas, movimientos ni IBAN a ningún sitio. La política de seguridad de la web (CSP) prohíbe incluso que la página se conecte a otros servidores.
+- **Tus datos no salen de tu móvil sin cifrar.** La app no tiene servidor: no envía cuentas, movimientos ni IBAN a ningún sitio. La única salida es la copia automática en Dropbox, solo si tú la activas, y va cifrada antes de salir. La política de seguridad de la web (CSP) prohíbe que la página se conecte a cualquier otro servidor.
 - **Cifrados en el dispositivo** con AES-256-GCM. Con código (PIN o contraseña), la llave de los datos solo se obtiene con tu código (PBKDF2-SHA256, 600 000 iteraciones) o con Face ID (llave de acceso con la extensión PRF).
-- **Copias de seguridad cifradas** con una contraseña que eliges tú.
+- **Copias de seguridad cifradas** con una contraseña que eliges tú, también las automáticas en Dropbox (inicio de sesión con PKCE, sin secretos en el código, y permiso solo sobre la carpeta de la app).
 - **El repositorio no contiene datos de nadie**: solo el código de la app. Que el repositorio sea público no expone ningún dato de los usuarios.
 
 Detalles técnicos, decisiones y resultados de las pruebas de intrusión en [`docs/seguridad/`](docs/seguridad/README.md).

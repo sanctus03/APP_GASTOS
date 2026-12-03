@@ -37,6 +37,8 @@ import { ConfiguracionReparto } from '@/features/reparto/ConfiguracionReparto';
 import { TarjetaSeguridad } from '@/features/seguridad/TarjetaSeguridad';
 // Olvidar la contraseña recordada de la última copia (al borrar todos los datos).
 import { olvidarContrasenaCopia } from '@/features/seguridad/boveda';
+// Desconectar la copia automática en Dropbox (al borrar todos los datos).
+import { desconectarDropbox } from '@/features/copia-nube/copiaAutomatica';
 // Tarjeta del modo claro u oscuro.
 import { TarjetaApariencia } from './TarjetaApariencia';
 // Tarjeta de los efectos (animaciones y cristal).
@@ -97,6 +99,8 @@ export default function PantallaConfiguracion() {
     );
     // Si acepta, borramos.
     if (aceptado) {
+      // Primero desconectamos Dropbox: así la app vacía nunca sustituye tus copias de la nube.
+      await desconectarDropbox().catch(() => undefined);
       // Los datos de la app.
       borrarTodo();
       // Y la contraseña recordada de la última copia de seguridad.
@@ -141,7 +145,7 @@ export default function PantallaConfiguracion() {
           <Icono nombre="shield-checkmark-outline" color={colores.primario} />
           {/* Texto. */}
           <Text style={[texto.normal, estilos.flexible]}>
-            {t('Todo se guarda solo en este dispositivo y cifrado. La app no se conecta a tu banco ni envía tus datos a ningún servidor.')}</Text>
+            {t('Todo se guarda solo en este dispositivo y cifrado. La app no se conecta a tu banco ni a ningún servidor: solo, si tú la activas, guarda una copia cifrada en tu Dropbox.')}</Text>
         </View>
         {/* Cargar ejemplo. */}
         <Boton titulo={t('Cargar datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={ejemplo} />

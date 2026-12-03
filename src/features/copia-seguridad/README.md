@@ -7,6 +7,8 @@ Tus datos **solo se guardan en este dispositivo** (en la web app, dentro del alm
 
 Si olvidas la contraseña de una copia, **nadie puede abrirla** (ni la app ni nadie más): no hay ninguna "llave maestra".
 
+Debajo de estos botones está la **copia automática en Dropbox** (web app): conectas tu Dropbox una vez y la app sube sola una copia cifrada tras cada cambio. Usa el mismo formato y la misma contraseña recordada. Ver [`../copia-nube`](../copia-nube/README.md).
+
 ## Archivos
 
 | Archivo | Qué hace |
@@ -15,7 +17,7 @@ Si olvidas la contraseña de una copia, **nadie puede abrirla** (ni la app ni na
 | `copia.test.ts` | Pruebas automáticas: lo que se guarda es lo que se recupera, las copias cifradas solo se abren con su contraseña, y los archivos incorrectos o trucados se rechazan o se corrigen. |
 | `archivos.web.ts` | Versión para el navegador (web app): menú Compartir o descarga, y selector de archivos. |
 | `archivos.ts` | Versión para la app nativa (iOS/Android): comparte la copia con el menú del sistema. Recuperar solo está disponible en la versión web. |
-| `TarjetaCopiaSeguridad.tsx` | La tarjeta con los botones que aparece en Ajustes. |
+| `TarjetaCopiaSeguridad.tsx` | La tarjeta con los botones que aparece en Ajustes. Incluye la sección de la copia automática en Dropbox y recupera las copias bajadas de allí (primero prueba la contraseña recordada; si no vale, la pide). |
 
 Expo elige automáticamente `archivos.web.ts` en el navegador y `archivos.ts` en iOS y Android.
 

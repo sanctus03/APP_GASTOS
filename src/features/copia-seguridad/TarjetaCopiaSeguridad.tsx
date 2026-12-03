@@ -9,6 +9,7 @@
 //   - Recuperar una copia: elige un archivo de copia (si está cifrada, pide su
 //     contraseña) y sustituye los datos actuales por los de la copia (pidiendo
 //     confirmación antes).
+//   - Copia automática en Dropbox (sección aparte, ver features/copia-nube).
 // =============================================================================
 
 // useState guarda el mensaje que se muestra tras guardar o recuperar.
@@ -40,6 +41,8 @@ import { cifradoDisponible } from '@/features/seguridad/cifrado';
 import { leerContrasenaCopia, recordarContrasenaCopia } from '@/features/seguridad/boveda';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Sección de la copia automática en Dropbox.
+import { SeccionCopiaNube } from '@/features/copia-nube/SeccionCopiaNube';
 
 // Mensaje que se muestra bajo los botones: texto y si es un error o un éxito.
 interface Mensaje {
@@ -179,6 +182,35 @@ export function TarjetaCopiaSeguridad() {
     }
   }
 
+  // Recupera una copia bajada de Dropbox. Primero prueba con la contraseña recordada (con la que la app
+  // cifra las copias automáticas); si no vale (copia de otra contraseña u otro móvil), la pide.
+  async function recuperarDeNube(contenido: string): Promise<void> {
+    // Quitamos el mensaje anterior.
+    setMensaje(null);
+    // Contraseña recordada (null si no hay).
+    const recordada = await leerContrasenaCopia().catch(() => null);
+    // Si la hay, probamos con ella.
+    if (recordada) {
+      // Intentamos leer la copia.
+      try {
+        // Copia descifrada.
+        const copia = await leerCopia(contenido, recordada);
+        // Confirmamos y la aplicamos.
+        return aplicarCopia(copia);
+      } catch (error) {
+        // Si no es un problema de contraseña (archivo dañado...), lo enseñamos.
+        if (!(error instanceof ErrorContrasenaCopia)) {
+          // Mensaje del error.
+          return setMensaje({ texto: error instanceof Error ? error.message : t('No se ha podido leer el archivo.'), error: true });
+        }
+      }
+    }
+    // Pedimos la contraseña en la ventana.
+    setArchivoCifrado(contenido);
+    // Abrimos la ventana.
+    setVentana('abrir');
+  }
+
   // Recupera una copia elegida por el usuario.
   async function recuperar() {
     // Quitamos el mensaje anterior.
@@ -234,6 +266,8 @@ export function TarjetaCopiaSeguridad() {
           </Text>
         </View>
       ) : null}
+      {/* Copia automática en Dropbox (solo en la web app). */}
+      <SeccionCopiaNube recuperarTexto={recuperarDeNube} />
       {/* Ventana de la contraseña (para cifrar o para abrir una copia). */}
       <VentanaContrasena
         visible={ventana !== null}

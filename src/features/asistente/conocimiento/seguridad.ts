@@ -12,7 +12,7 @@ export const SEGURIDAD = conTema('seguridad', [
     id: 'datos-donde',
     preguntas: ['¿Dónde se guardan mis datos?', '¿Mis datos están seguros?', '¿Es segura la app?', '¿Quién puede ver mis datos?', '¿Mandáis mis datos a algún servidor?', '¿Es privada la app?', '¿Vendéis mis datos?'],
     claves: ['seguro', 'privacidad', 'datos', 'servidor'],
-    respuesta: 'Tus datos se guardan **solo en tu móvil** y **cifrados** (AES-256). No hay servidor, no se conecta a tu banco y la página **no puede enviar nada a otros sitios** (la única excepción es la pantalla de mercados, que trae precios públicos y no recibe ningún dato tuyo). Ni siquiera quien hizo la app puede ver tus cuentas.',
+    respuesta: 'Tus datos se guardan **solo en tu móvil** y **cifrados** (AES-256). No hay servidor, no se conecta a tu banco y la página **no puede enviar nada a otros sitios**. Hay dos excepciones: la pantalla de mercados, que trae precios públicos y no recibe ningún dato tuyo, y la **copia automática en Dropbox** si tú la activas, que sube tus datos **ya cifrados** (Dropbox no puede leerlos). Ni siquiera quien hizo la app puede ver tus cuentas.',
     relacionadas: ['codigo-poner', 'cifrado', 'github-publico'],
   },
   // Cifrado.
@@ -104,9 +104,18 @@ export const SEGURIDAD = conTema('seguridad', [
     id: 'copia-guardar',
     preguntas: ['¿Cómo hago una copia de seguridad?', 'Guardar mis datos', 'Exportar mis datos', 'Backup', 'Hacer copia', 'Guardar copia en iCloud', 'No quiero perder mis datos'],
     claves: ['copia', 'backup', 'icloud', 'guardar'],
-    respuesta: 'En **Ajustes → Datos → Copia de seguridad → Guardar copia cifrada**. Elige una **contraseña** (mínimo 8 caracteres) y se crea un archivo con todo: cuentas, movimientos, plan, reparto, categorías y ajustes, **cifrado**. En el iPhone se abre **Compartir**: elige **Guardar en Archivos** (por ejemplo, en iCloud Drive). Hazlo de vez en cuando.',
+    respuesta: 'En **Ajustes → Datos → Copia de seguridad → Guardar copia cifrada**. Elige una **contraseña** (mínimo 8 caracteres) y se crea un archivo con todo: cuentas, movimientos, plan, reparto, categorías y ajustes, **cifrado**. En el iPhone se abre **Compartir**: elige **Guardar en Archivos** (por ejemplo, en iCloud Drive). Hazlo de vez en cuando, o activa la **copia automática en Dropbox** para que se haga sola.',
     ir: 'ajustes',
-    relacionadas: ['copia-recuperar', 'copia-contrasena-olvidada', 'cambiar-movil'],
+    relacionadas: ['copia-automatica', 'copia-recuperar', 'copia-contrasena-olvidada', 'cambiar-movil'],
+  },
+  // Copia automática en Dropbox.
+  {
+    id: 'copia-automatica',
+    preguntas: ['¿Se puede hacer la copia automática?', 'Copia automática en Dropbox', 'Conectar Dropbox', '¿Cómo activo la copia en Dropbox?', 'Que la copia se haga sola', 'Desconectar Dropbox'],
+    claves: ['dropbox', 'automatica', 'sola'],
+    respuesta: 'En **Ajustes → Datos → Copia de seguridad → Conectar Dropbox**. Eliges la **contraseña** de las copias, inicias sesión en Dropbox y vuelves a la app. Desde entonces, unos segundos después de cada cambio la app sube sola una copia **cifrada** a la carpeta **Aplicaciones/Auren Finance** de tu Dropbox (una por día y se guardan las 7 últimas). Dropbox no puede leerla y la app solo ve su propia carpeta. En el iPhone la copia se sube mientras la app está abierta. Para recuperarla: **Recuperar desde Dropbox**.',
+    ir: 'ajustes',
+    relacionadas: ['copia-guardar', 'cambiar-movil'],
   },
   // Recuperar copia.
   {
@@ -130,8 +139,8 @@ export const SEGURIDAD = conTema('seguridad', [
     id: 'cambiar-movil',
     preguntas: ['Voy a cambiar de móvil', '¿Cómo paso mis datos a otro iPhone?', 'Móvil nuevo', 'Pasar la app a otro teléfono', 'Migrar mis datos', 'He cambiado de móvil y no están mis datos'],
     claves: ['cambiar de movil', 'movil nuevo', 'otro iphone', 'migrar'],
-    respuesta: 'En el móvil viejo: **Ajustes → Datos → Guardar copia cifrada** y guárdala en iCloud Drive (o envíatela). En el nuevo: instala la app desde Safari (**Compartir → Añadir a pantalla de inicio**), abre **Ajustes → Recuperar una copia**, elige el archivo y escribe su contraseña. Las copias del iPhone no siempre incluyen los datos de las web apps, así que **no te fíes solo de ellas**.',
-    relacionadas: ['copia-guardar', 'instalar-iphone'],
+    respuesta: 'En el móvil viejo: **Ajustes → Datos → Guardar copia cifrada** y guárdala en iCloud Drive (o envíatela). En el nuevo: instala la app desde Safari (**Compartir → Añadir a pantalla de inicio**), abre **Ajustes → Recuperar una copia**, elige el archivo y escribe su contraseña. Si tenías la **copia automática en Dropbox**, basta con conectar el mismo Dropbox en Ajustes y tocar **Recuperar la más reciente**. Las copias del iPhone no siempre incluyen los datos de las web apps, así que **no te fíes solo de ellas**.',
+    relacionadas: ['copia-guardar', 'copia-automatica', 'instalar-iphone'],
   },
   // GitHub público.
   {

@@ -8,6 +8,12 @@ import { cabeceraArgumento, canjearCodigo, ClienteDropbox, direccionAutorizacion
 import { aBase64Url, crearSolicitudPkce, retoDeVerificador } from './pkce';
 // Programador de subidas.
 import { crearProgramador, type Temporizador } from './programador';
+// Motor de la copia automática.
+import { crearMotor, datosVacios, type DestinoNube, type EstadoMotor } from './motor';
+// Datos iniciales de la app (todo vacío) y su forma.
+import { DATOS_INICIALES, type DatosGuardados } from '@/datos/almacen';
+// Lectura de copias cifradas (para comprobar lo que se sube).
+import { leerCopia } from '@/features/copia-seguridad/copia';
 
 // Una petición anotada por el Dropbox falso.
 interface PeticionAnotada {
@@ -42,6 +48,44 @@ function dropboxFalso(respuestas: (Respuesta | Error)[]): { pedir: Pedir; petici
   };
   // Devolvemos ambas cosas.
   return { pedir, peticiones };
+}
+
+// Reloj falso controlado por la prueba.
+function relojFalso(): Temporizador & { avanzar(): Promise<void>; pendientes(): number } {
+  // Funciones programadas.
+  let programadas: { id: number; funcion: () => void }[] = [];
+  // Siguiente identificador.
+  let siguiente = 1;
+  // Reloj.
+  return {
+    // Programar.
+    poner(funcion) {
+      // Nuevo identificador.
+      const id = siguiente++;
+      // La guardamos.
+      programadas.push({ id, funcion });
+      // Devolvemos el identificador.
+      return id;
+    },
+    // Cancelar.
+    quitar(id) {
+      // La quitamos de la lista.
+      programadas = programadas.filter((p) => p.id !== id);
+    },
+    // Ejecuta lo programado y deja que terminen las promesas.
+    async avanzar() {
+      // Copia de la lista actual.
+      const ahora = programadas;
+      // Vaciamos la lista.
+      programadas = [];
+      // Ejecutamos cada función.
+      ahora.forEach((p) => p.funcion());
+      // Dejamos que terminen las promesas pendientes.
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    },
+    // Cuántas hay programadas.
+    pendientes: () => programadas.length,
+  };
 }
 
 // Respuesta típica de la dirección del token al renovar.
@@ -292,44 +336,6 @@ describe('copias diarias', () => {
 
 // Pruebas del programador de subidas.
 describe('programador de subidas', () => {
-  // Reloj falso controlado por la prueba.
-  function relojFalso(): Temporizador & { avanzar(): Promise<void>; pendientes(): number } {
-    // Funciones programadas.
-    let programadas: { id: number; funcion: () => void }[] = [];
-    // Siguiente identificador.
-    let siguiente = 1;
-    // Reloj.
-    return {
-      // Programar.
-      poner(funcion) {
-        // Nuevo identificador.
-        const id = siguiente++;
-        // La guardamos.
-        programadas.push({ id, funcion });
-        // Devolvemos el identificador.
-        return id;
-      },
-      // Cancelar.
-      quitar(id) {
-        // La quitamos de la lista.
-        programadas = programadas.filter((p) => p.id !== id);
-      },
-      // Ejecuta lo programado y deja que terminen las promesas.
-      async avanzar() {
-        // Copia de la lista actual.
-        const ahora = programadas;
-        // Vaciamos la lista.
-        programadas = [];
-        // Ejecutamos cada función.
-        ahora.forEach((p) => p.funcion());
-        // Dejamos que terminen las promesas pendientes.
-        for (let i = 0; i < 10; i++) await Promise.resolve();
-      },
-      // Cuántas hay programadas.
-      pendientes: () => programadas.length,
-    };
-  }
-
   // Varios cambios seguidos: una sola subida.
   it('agrupa varios cambios seguidos en una sola subida', async () => {
     // Reloj falso.
@@ -415,5 +421,138 @@ describe('programador de subidas', () => {
     await reloj.avanzar();
     // Hubo dos subidas.
     expect(subir).toHaveBeenCalledTimes(2);
+  });
+});
+
+// Pruebas del motor de la copia automática (con un Dropbox, un reloj y unos datos falsos).
+describe('motor de la copia automática', () => {
+  // Datos de prueba con una cuenta.
+  const DATOS: DatosGuardados = { ...DATOS_INICIALES, cuentas: [{ id: 'c1', nombre: 'Nómina', banco: 'Banco', tipo: 'corriente', saldo: 1500, color: '#000000' }] };
+
+  // Dropbox falso en memoria: guarda lo que se sube y deja listar y borrar.
+  function destinoFalso(iniciales: string[] = []): DestinoNube & { archivos: Map<string, string>; borrados: string[] } {
+    // Archivos por ruta.
+    const archivos = new Map<string, string>(iniciales.map((nombre) => [`/${nombre}`, '{}']));
+    // Rutas borradas.
+    const borrados: string[] = [];
+    // Destino.
+    return {
+      archivos, // Archivos.
+      borrados, // Borrados.
+      // Subir: guardamos el texto.
+      subir: async (ruta, texto) => void archivos.set(ruta, texto),
+      // Listar: nombres y rutas.
+      listar: async () => [...archivos.keys()].map((ruta) => ({ nombre: ruta.slice(1), ruta, fecha: '', tamano: 0 })),
+      // Borrar: quitamos y apuntamos.
+      borrar: async (ruta) => {
+        // Lo quitamos.
+        archivos.delete(ruta);
+        // Lo apuntamos.
+        borrados.push(ruta);
+      },
+    };
+  }
+
+  // Sube una copia cifrada con la contraseña que se abre con los mismos datos.
+  it('sube la copia del día cifrada con la contraseña', async () => {
+    // Dropbox falso.
+    const destino = destinoFalso();
+    // Estados avisados.
+    const estados: EstadoMotor[] = [];
+    // Motor.
+    const motor = crearMotor({
+      destino, // Dropbox falso.
+      leerContrasena: async () => 'contraseña-segura', // Contraseña.
+      leerDatos: () => DATOS, // Datos.
+      ahora: () => new Date(2026, 11, 3, 12, 40), // 3 de diciembre a las 12:40.
+      temporizador: relojFalso(), // Reloj falso.
+      alCambiarEstado: (estado) => estados.push(estado), // Avisos.
+    });
+    // Un cambio y subida inmediata.
+    motor.avisarCambio();
+    // Subimos.
+    await motor.subirYa();
+    // Archivo del día.
+    const texto = destino.archivos.get('/auren-finance-copia-2026-12-03.json');
+    // Existe.
+    expect(texto).toBeDefined();
+    // No lleva los datos a la vista.
+    expect(texto).not.toContain('Nómina');
+    // Se abre con la contraseña y trae los mismos datos.
+    expect((await leerCopia(texto as string, 'contraseña-segura')).datos.cuentas).toEqual(DATOS.cuentas);
+    // Estado final: copia hecha, sin pendientes ni problemas.
+    expect(motor.estado()).toMatchObject({ subiendo: false, pendiente: false, problema: null, ultimaCopia: new Date(2026, 11, 3, 12, 40).toISOString() });
+    // Pasó por "subiendo".
+    expect(estados.some((estado) => estado.subiendo)).toBe(true);
+  });
+
+  // Una app vacía nunca se sube.
+  it('no sube nada si la app está vacía', async () => {
+    // Dropbox falso con una copia buena.
+    const destino = destinoFalso(['auren-finance-copia-2026-12-03.json']);
+    // Motor con datos vacíos.
+    const motor = crearMotor({ destino, leerContrasena: async () => 'contraseña-segura', leerDatos: () => DATOS_INICIALES, ahora: () => new Date(2026, 11, 3), temporizador: relojFalso() });
+    // Subida forzada.
+    await motor.forzarSubida();
+    // La copia buena sigue intacta.
+    expect(destino.archivos.get('/auren-finance-copia-2026-12-03.json')).toBe('{}');
+    // Comprobación directa.
+    expect(datosVacios(DATOS_INICIALES)).toBe(true);
+  });
+
+  // Sin contraseña: problema y sigue pendiente.
+  it('avisa si falta la contraseña y lo deja pendiente', async () => {
+    // Motor sin contraseña.
+    const motor = crearMotor({ destino: destinoFalso(), leerContrasena: async () => null, leerDatos: () => DATOS, temporizador: relojFalso() });
+    // Subida forzada.
+    await motor.forzarSubida();
+    // Problema de contraseña y cambios pendientes.
+    expect(motor.estado()).toMatchObject({ problema: 'contrasena', pendiente: true });
+  });
+
+  // Borra las copias que sobran (solo 7) una vez al día.
+  it('deja solo las 7 copias más recientes', async () => {
+    // Nueve copias antiguas (del 20 al 28 de noviembre).
+    const antiguas = Array.from({ length: 9 }, (_, i) => `auren-finance-copia-2026-11-${20 + i}.json`);
+    // Dropbox falso con ellas.
+    const destino = destinoFalso(antiguas);
+    // Motor.
+    const motor = crearMotor({ destino, leerContrasena: async () => 'contraseña-segura', leerDatos: () => DATOS, ahora: () => new Date(2026, 11, 3), temporizador: relojFalso() });
+    // Subida.
+    await motor.forzarSubida();
+    // Quedan 7 (la de hoy y las 6 más recientes).
+    expect(destino.archivos.size).toBe(7);
+    // Se borraron las 3 más antiguas.
+    expect(destino.borrados).toEqual(['/auren-finance-copia-2026-11-22.json', '/auren-finance-copia-2026-11-21.json', '/auren-finance-copia-2026-11-20.json']);
+    // Otra subida el mismo día no vuelve a listar ni borrar.
+    await motor.forzarSubida();
+    // Siguen siendo 3 borrados.
+    expect(destino.borrados).toHaveLength(3);
+  });
+
+  // Lo pendiente de la vez anterior se sube al arrancar.
+  it('sube lo que quedó pendiente de la sesión anterior', async () => {
+    // Dropbox falso.
+    const destino = destinoFalso();
+    // Motor que arranca con algo pendiente.
+    const motor = crearMotor({ destino, leerContrasena: async () => 'contraseña-segura', leerDatos: () => DATOS, ahora: () => new Date(2026, 11, 3), temporizador: relojFalso(), estadoInicial: { pendiente: true } });
+    // Al abrir la app.
+    await motor.subirYa();
+    // Se subió.
+    expect(destino.archivos.size).toBe(1);
+  });
+
+  // Detenido: no sube nada más.
+  it('no sube nada tras desconectar', async () => {
+    // Dropbox falso.
+    const destino = destinoFalso();
+    // Motor.
+    const motor = crearMotor({ destino, leerContrasena: async () => 'contraseña-segura', leerDatos: () => DATOS, temporizador: relojFalso() });
+    // Desconectamos.
+    motor.detener();
+    // Intentamos subir.
+    await motor.forzarSubida();
+    // Nada.
+    expect(destino.archivos.size).toBe(0);
   });
 });
