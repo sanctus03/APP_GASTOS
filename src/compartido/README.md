@@ -20,15 +20,15 @@ Piezas reutilizables que usan todas las funcionalidades.
 | `componentes/BaldosaAcceso.tsx` | Baldosa de cristal pequeña (gema, nombre, explicación y cifra) que abre otra pantalla. Se usan de dos en dos. |
 | `componentes/CampoBusqueda.tsx` | Buscador en forma de píldora con lupa y una X para borrar (como el del iPhone). |
 
-## Aspecto de cristal en 3D (versiones 1.6.5 y 1.6.6)
+## Aspecto de cristal en 3D (versiones 1.6.5, 1.6.6 y 1.6.7)
 
-La app imita el cristal de iOS sin gastar de más y, desde la 1.6.6, todo tiene volumen. La luz viene siempre de **arriba a la izquierda**:
+La app imita el cristal de iOS sin gastar de más. Desde la 1.6.6 todo tiene volumen y, desde la 1.6.7, forma de **burbuja**: ninguna pieza tiene cantos planos, todas tienen los bordes redondeados. La luz viene siempre de **arriba a la izquierda**:
 
 - **Fondo con luz**: cuatro manchas de color muy difusas (verde, azul, morado y ámbar) y una quinta muy suave en el centro. En la web se pintan **una sola vez** en el fondo de la página; en el móvil, con SVG (`cristal/FondoAura.tsx`). Son estáticas: no cuestan nada al desplazar.
-- **Tarjetas de cristal grueso** (`superficieCristal`): relleno blanco (o azul noche) translúcido, brillo en el canto de arriba, luz que atraviesa por el borde de abajo, el **grosor** de la lámina asomando por debajo (`GROSOR_CANTO`) y una sombra que la despega del fondo. **No** llevan desenfoque de fondo: es lo más caro para el móvil y, como el fondo ya es difuso, no se nota.
+- **Tarjetas como burbujas de cristal** (`superficieCristal`): relleno blanco (o azul noche) translúcido, un brillo fino siguiendo la curva de arriba, un **halo claro por dentro de todos los bordes** (el borde curvo del cristal brilla más, token `burbujaBorde`), la curva de abajo algo más oscura, la luz que atraviesa concentrada en el borde de abajo, una cúpula de reflejo arriba (`reflejoCristal`) y por fuera solo sombras difuminadas. Las esquinas (`radio`) son más redondas desde la 1.6.7. **No** llevan desenfoque de fondo: es lo más caro para el móvil y, como el fondo ya es difuso, no se nota.
 - **Tres alturas** para lo que va dentro de una tarjeta: en **relieve** (`relieveInterior`, o `relieveTintado` con un color, para cajas, avisos y opciones), **hundido** en el cristal (`hueco`, para campos, buscador, carriles de barras y casillas) y **lentes** de cristal para los iconos (`sombraLente` + `REFLEJO_LENTE`).
 - **Desenfoque real** (`backdrop-filter`) solo en lo que flota encima del contenido: la barra de pestañas, la cabecera al desplazar y las hojas que suben desde abajo.
-- **Botones de gel y teclas**: el botón principal es de gel con su grosor de color (`degradadoGel` + `sombraGel`); los secundarios y las pastillas son teclas de cristal (`sombraTecla` + `BRILLO_TECLA`). Al pulsarlos se hunden. Las barras de progreso son tubos de gel (`tuboGel`) y el dinero total, un bloque de color grueso (`bloqueColor`).
+- **Botones de gel y teclas**: el botón principal es una gota de gel de color (`degradadoGel` + `sombraGel`); los secundarios y las pastillas son burbujas de cristal (`sombraTecla` + `BRILLO_TECLA`). Al pulsarlos se hunden. Las barras de progreso son tubos de gel (`tuboGel`) y el dinero total, una burbuja de color gruesa (`bloqueColor`).
 - Todo el relieve son **sombras y degradados** (sin imágenes ni desenfoque): cuesta lo mismo que la 1.6.5.
 - **3D**: el bloque del dinero total y todas las tarjetas pulsables se inclinan siguiendo el dedo, con un brillo en el punto tocado (`efectos/useInclinacion3D.ts`).
 - **Animaciones**: las tarjetas de cada pantalla entran en cascada (`efectos/Aparecer.tsx`), las pestañas cambian con un deslizamiento corto y la burbuja de la barra se desliza a la pestaña elegida. En la web son animaciones CSS (las hace la tarjeta gráfica, sin JavaScript); en el móvil, `Animated` con el controlador nativo.
@@ -48,7 +48,7 @@ const useEstilos = crearEstilos((c) => ({ caja: { backgroundColor: c.tarjeta } }
 
 ## Gráficos de quesitos en 3D
 
-`GraficoQuesitos` dibuja la tarta **siempre** inclinada hacia atrás, con grosor: la cara de arriba (con la luz de arriba a la izquierda y un brillo en el borde de atrás), la pared de fuera (mitad de delante, sombreada como un cilindro), la pared del hueco (mitad de atrás), las caras de corte del quesito elegido y una sombra en el suelo. Al tocar un quesito, la tarta se inclina un poco más y el quesito se levanta y se separa del resto con una animación de 0,38 s que frena al final. Las medidas (inclinación, grosor, altura del levantamiento y alto del dibujo) están en `TARTA` y `medidasTarta()`. Si el móvil tiene activado *Reducir movimiento* (o las animaciones están en «Mínimas»), el cambio es inmediato.
+`GraficoQuesitos` dibuja la tarta **siempre** inclinada hacia atrás, con grosor: la cara de arriba (con la luz de arriba a la izquierda y un brillo en el borde de atrás), la pared de fuera (mitad de delante, sombreada como un cilindro), la pared del hueco (mitad de atrás), las caras de corte del quesito elegido y una sombra en el suelo. Desde la 1.6.7 los bordes de cada cara están redondeados (unas franjas recortadas a la cara, claras atrás y oscuras delante). Al tocar un quesito, la tarta se inclina un poco más y el quesito se levanta y se separa del resto con una animación de 0,38 s que frena al final. Las medidas (inclinación, grosor, altura del levantamiento y alto del dibujo) están en `TARTA` y `medidasTarta()`. Si el móvil tiene activado *Reducir movimiento* (o las animaciones están en «Mínimas»), el cambio es inmediato.
 
 `GraficoLineas` dibuja cada línea como una **cinta** con grosor (su canto más oscuro, un brillo arriba y una sombra) y los puntos como esferas.
 

@@ -1,6 +1,6 @@
 # Registro de versiones
 
-Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.6.6`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
+Todas las versiones de **Auren Finance**, de la más nueva a la más antigua. Cada una tiene además su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases), con su etiqueta (`v1.0`, `v1.2`… `v1.6.7`) y un enlace para **comparar con la anterior** y ver todos los cambios del código.
 
 La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con el logo, y abajo del todo).
 
@@ -8,7 +8,35 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 1.6.7 · Cristal de burbuja
+
+*3 de diciembre de 2026* · [Cambios respecto a la 1.6.6](https://github.com/sanctus03/Auren_Finance/compare/v1.6.6...v1.6.7)
+
+Solo cambia el aspecto: el cristal pasa de lámina con canto plano a **burbuja de cristal con los bordes redondeados**.
+
+### Burbujas de cristal
+
+- **Sin cantos planos**: tarjetas, cajas de dentro, pastillas, botones, fichas de cuentas, días del calendario y el dinero total tienen ahora los bordes curvos, como una burbuja o una gota de cristal.
+- **Halo en los bordes**: el borde curvo del cristal brilla más que el centro (como el borde de una burbuja), con un brillo fino siguiendo la curva de arriba, la curva de abajo algo más oscura y la luz que atraviesa el cristal concentrada en el borde de abajo.
+- **Reflejo de burbuja**: una cúpula de luz arriba que se funde sin cortes, en las tarjetas, las teclas y los botones de gel.
+- **Esquinas más redondas** en toda la app (tarjetas, campos, cajas y botones).
+- **Sombras suaves**: por fuera solo quedan sombras difuminadas, sin escalones, así que cada pieza parece flotar.
+- Campos y barras siguen **hundidos**, ahora como un cuenco de bordes redondeados.
+
+### Quesitos y anillo
+
+- Cada quesito tiene los **bordes de su cara redondeados**: claros en los bordes de atrás (miran a la luz) y más oscuros en los de delante (se curvan hacia la pared).
+
+### Fluidez y seguridad
+
+- Todo sigue hecho con sombras y degradados, sin imágenes ni desenfoque extra en las tarjetas: va igual de fluido que la 1.6.6.
+- Los datos, el cifrado, el bloqueo y las copias de seguridad no cambian, ni sus nombres internos. Sin conexiones nuevas.
+
+---
+
 ## 1.6.6 · Cristal en 3D
+
+<!-- commit: 32f4b9f971e4f59e266411d25f9e6d6d2a186cf7 -->
 
 *3 de diciembre de 2026* · [Cambios respecto a la 1.6.5](https://github.com/sanctus03/Auren_Finance/compare/v1.6.5...v1.6.6)
 

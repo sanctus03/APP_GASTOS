@@ -11,7 +11,8 @@
 //   - con la luz llegando desde arriba a la izquierda: un brillo sobre la cara
 //     de arriba, las paredes más oscuras en los lados (parecen curvas) y un
 //     reflejo fino en el borde de atrás,
-//   - con un filo de luz en el canto de cada quesito (aspecto de cristal),
+//   - con un filo de luz en el canto de cada quesito (aspecto de cristal) y,
+//     desde la 1.6.7, los bordes de cada cara redondeados como una burbuja,
 //   - y una sombra suave debajo.
 // Al tocar un quesito, la tarta se inclina un poco más con una animación: ese
 // quesito se levanta y se separa del resto, y los demás se apagan un poco. Al
@@ -26,7 +27,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 // Componentes básicos de React Native.
 import { View, type GestureResponderEvent } from 'react-native';
 // Piezas de dibujo vectorial.
-import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 
 // Tema visual.
 import { crearEstilos, useTema } from '../tema';
@@ -211,6 +212,8 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
   function cara(q: (typeof trozos)[number], v: Vista3D, tope: number, aclarar = 0) {
     // Trazo de la cara.
     const d = caraSuperior(v, exterior, interior, q.desde, q.fin, tope);
+    // Número del quesito (para dar un nombre único a su recorte).
+    const indice = trozos.indexOf(q);
     // Color y, encima, la luz con el filo.
     return (
       <G key={`c${q.id}`}>
@@ -218,6 +221,17 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
         <Path d={d} fill={aclarar ? sombrear(q.color, -aclarar) : q.color} />
         {/* Brillo de la luz y filo de cristal en el canto. */}
         <Path d={d} fill={`url(#luz${id})`} stroke={filo} strokeWidth={0.8} strokeLinejoin="round" />
+        {/* Bordes redondeados (1.6.7): una franja por dentro de todos los bordes, clara en los de atrás y
+            oscura en los de delante, recortada a la cara; así cada quesito parece una burbuja de cristal. */}
+        <ClipPath id={`recorte${id}${indice}`}>
+          <Path d={d} />
+        </ClipPath>
+        <G clipPath={`url(#recorte${id}${indice})`}>
+          {/* Cinco franjas de distinto ancho, una encima de otra: juntas se ven más fuertes en el borde y se funden hacia dentro (curva suave). */}
+          {[14, 10, 7, 4, 2].map((ancho) => (
+            <Path key={`b${ancho}`} d={d} fill="none" stroke={`url(#bisel${id})`} strokeOpacity={0.3} strokeWidth={ancho} strokeLinejoin="round" />
+          ))}
+        </G>
       </G>
     );
   }
@@ -264,6 +278,12 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
             <Stop offset="0.42" stopColor="#FFFFFF" stopOpacity={0} />
             <Stop offset="1" stopColor="#000000" stopOpacity={0.16} />
           </RadialGradient>
+          {/* Bordes redondeados de las caras de arriba: claro arriba (la curva mira a la luz) y oscuro abajo (se curva hacia la pared). */}
+          <LinearGradient id={`bisel${id}`} x1={0} y1={cy - arriba - exterior * vista.k - elevacion} x2={0} y2={cy - arriba + exterior * vista.k + 4} gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={oscuro ? 0.3 : 0.55} />
+            <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={oscuro ? 0.08 : 0.16} />
+            <Stop offset="1" stopColor="#000000" stopOpacity={oscuro ? 0.3 : 0.2} />
+          </LinearGradient>
           {/* Luz de la pared de fuera: oscura en los lados (se curva) y con un brillo vertical a la izquierda. */}
           <LinearGradient id={`pared${id}`} x1={cx - exterior} y1={0} x2={cx + exterior} y2={0} gradientUnits="userSpaceOnUse">
             <Stop offset="0" stopColor="#000000" stopOpacity={0.4} />
