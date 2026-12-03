@@ -321,7 +321,7 @@ const useEstilos = crearEstilos((c) => ({
     borderRadius: radio.total, // Redondo.
     backgroundColor: BLANCO_FONDO, // Blanco transparente.
     backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
-    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 2px 0 0 rgba(0, 0, 0, 0.14)', // Brillo y canto.
+    boxShadow: 'inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.45), inset 0 0 8px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 5px -3px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.18)', // Burbuja: brillo, halo, curva de abajo y sombra suave.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },

@@ -14,11 +14,12 @@
 // "Transparencia: sólida" en Ajustes, se usan las versiones SÓLIDAS de las
 // paletas (mismos nombres, superficies opacas y sin desenfoque).
 //
-// Desde la 1.6.6 todo tiene RELIEVE 3D: cada tarjeta es una lámina gruesa de
-// cristal (se le ve el canto por debajo), con la luz llegando desde arriba a
-// la izquierda: brillo en el borde de arriba, luz que atraviesa el cristal en
-// el borde de abajo (como en el cristal de iOS) y la parte de abajo un poco
-// más oscura, como si estuviera abombada. Los campos y carriles están HUNDIDOS
+// Desde la 1.6.6 todo tiene RELIEVE 3D y, desde la 1.6.7, forma de BURBUJA:
+// cada tarjeta es cristal con los bordes REDONDEADOS (sin cantos planos), con
+// la luz llegando desde arriba a la izquierda: brillo siguiendo la curva de
+// arriba, un halo claro por dentro de todos los bordes (el borde curvo brilla
+// más, como en una burbuja), luz que atraviesa el cristal en el borde de abajo
+// (como en el cristal de iOS) y la curva de abajo un poco más oscura. Los campos y carriles están HUNDIDOS
 // en el cristal y los iconos van en LENTES redondas con un reflejo de esfera.
 // Las funciones para todo esto están al final (superficieCristal, hueco,
 // relieveInterior, lente y gel).
@@ -81,8 +82,8 @@ export interface Colores {
   cristalCaustica: string; // Luz que atraviesa el cristal y sale por el borde de abajo (como en iOS).
   relieveLuz: string; // Brillo del canto de arriba de cualquier relieve (también en modo sólido).
   relieveBajo: string; // Sombra interior de abajo: hace que las superficies parezcan abombadas.
-  cantoLuz: string; // Parte iluminada del grosor de la lámina (la franja que se ve por debajo).
-  cantoSombra: string; // Parte en sombra del grosor de la lámina (debajo de la anterior).
+  cantoSombra: string; // Sombra pegada y suave bajo cada burbuja (su parte de abajo es redonda).
+  burbujaBorde: string; // Halo claro por dentro de los bordes (1.6.7): el borde curvo del cristal brilla más.
   huecoSombra: string; // Sombra de dentro de los campos y carriles hundidos.
   huecoLuz: string; // Luz que pilla el borde de abajo de un hueco (el "labio" de abajo).
 }
@@ -125,8 +126,8 @@ export const paletaClara: Colores = {
   cristalCaustica: 'rgba(255, 255, 255, 0.55)', // Luz blanca por el borde de abajo.
   relieveLuz: 'rgba(255, 255, 255, 0.95)', // Brillo blanco casi opaco.
   relieveBajo: 'rgba(30, 50, 80, 0.12)', // Sombra azulada suave.
-  cantoLuz: 'rgba(255, 255, 255, 0.85)', // Canto blanco.
-  cantoSombra: 'rgba(100, 116, 139, 0.3)', // Canto gris pizarra translúcido.
+  cantoSombra: 'rgba(100, 116, 139, 0.3)', // Gris pizarra translúcido.
+  burbujaBorde: 'rgba(255, 255, 255, 0.75)', // Halo blanco en los bordes.
   huecoSombra: 'rgba(30, 50, 80, 0.16)', // Sombra azulada de dentro de los huecos.
   huecoLuz: 'rgba(255, 255, 255, 0.9)', // Labio blanco.
 };
@@ -170,8 +171,8 @@ export const paletaOscura: Colores = {
   cristalCaustica: 'rgba(255, 255, 255, 0.09)', // Luz tenue por el borde de abajo.
   relieveLuz: 'rgba(255, 255, 255, 0.17)', // Brillo tenue.
   relieveBajo: 'rgba(0, 0, 0, 0.32)', // Sombra negra suave.
-  cantoLuz: 'rgba(255, 255, 255, 0.08)', // Canto apenas iluminado.
-  cantoSombra: 'rgba(0, 0, 0, 0.6)', // Canto oscuro.
+  cantoSombra: 'rgba(0, 0, 0, 0.55)', // Negro translúcido.
+  burbujaBorde: 'rgba(255, 255, 255, 0.1)', // Halo tenue en los bordes.
   huecoSombra: 'rgba(0, 0, 0, 0.5)', // Sombra negra de dentro de los huecos.
   huecoLuz: 'rgba(255, 255, 255, 0.07)', // Labio apenas iluminado.
 };
@@ -195,6 +196,7 @@ function paletaSolida(p: Colores, huecos: string, bordes: string): Colores {
     aura3: 'rgba(0, 0, 0, 0)', // Sin manchas de luz.
     aura4: 'rgba(0, 0, 0, 0)', // Sin manchas de luz.
     cristalCaustica: 'rgba(255, 255, 255, 0)', // Sin luz que atraviese (no es cristal).
+    burbujaBorde: p === paletaOscura ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.6)', // Halo más discreto (superficies opacas).
   };
 }
 
@@ -222,11 +224,11 @@ export const espacio = {
   xxl: 32, // Enorme.
 } as const;
 
-// Radios de las esquinas redondeadas.
+// Radios de las esquinas redondeadas (más redondas desde la 1.6.7, para el aspecto de burbuja).
 export const radio = {
-  s: 8, // Esquinas poco redondeadas (botones pequeños).
-  m: 12, // Esquinas medianas (campos de texto).
-  l: 22, // Esquinas muy redondeadas (tarjetas de cristal).
+  s: 10, // Esquinas poco redondeadas (botones pequeños).
+  m: 16, // Esquinas medianas (campos de texto).
+  l: 26, // Esquinas muy redondeadas (tarjetas de cristal).
   total: 999, // Círculo o "píldora" completa.
 } as const;
 
@@ -371,51 +373,49 @@ export function sombraSuave(c: Colores, intensidad = 1) {
 }
 
 // -----------------------------------------------------------------------------
-// Cristal y relieve 3D (1.6.5 y 1.6.6)
+// Cristal en 3D con forma de BURBUJA (1.6.5, 1.6.6 y 1.6.7)
 // -----------------------------------------------------------------------------
-// La luz llega siempre desde arriba a la izquierda. Con eso, cada superficie se
-// dibuja con varias capas de sombra (todas en formato CSS, válido en la web y en
-// el móvil) que el navegador pinta una sola vez: no gastan nada al desplazar.
+// La luz llega siempre desde arriba a la izquierda. Desde la 1.6.7 nada tiene
+// cantos planos: cada superficie es como una burbuja o una gota de cristal con
+// los bordes REDONDEADOS. Eso se consigue con varias capas de sombra por dentro
+// (todas en formato CSS, válido en la web y en el móvil) que el navegador pinta
+// una sola vez, así que no gastan nada al desplazar:
+//   - un brillo fino que sigue el borde de arriba (la luz pega en la curva),
+//   - un halo claro por dentro de TODOS los bordes (el cristal es más grueso en
+//     el borde curvo y brilla más, como el borde de una burbuja),
+//   - sombra suave por dentro abajo (el borde de abajo se curva hacia abajo),
+//   - luz concentrada justo en el borde de abajo (la que atraviesa la curva),
+//   - y por fuera solo sombras difuminadas (sin escalones), que la despegan.
 // ¿Estamos en la web? (allí se puede desenfocar lo que hay detrás de una superficie).
 const ES_WEB = Platform.OS === 'web';
 
-// Grosor (en píxeles) del canto que se ve por debajo de una lámina según su altura.
-const GROSOR_CANTO = [0, 5, 6, 5] as const;
-
-// Sombra de una superficie de cristal en relieve. Capas, de dentro a fuera:
-//   1. Brillo fino en el canto de arriba (la luz pega en el borde).
-//   2. Luz que atraviesa el cristal y sale por el borde de abajo (refracción, como en iOS).
-//   3. Sombra interior suave abajo: la lámina parece abombada, no plana.
-//   4. El GROSOR de la lámina: una franja iluminada y otra en sombra que asoman por debajo.
-//   5. Sombra de contacto (pegada) y sombra amplia y difusa que la levanta del fondo.
+// Sombra de una superficie de cristal en forma de burbuja (capas explicadas arriba).
 // "altura" va de 1 (tarjeta) a 3 (botón flotante o ventana): cuanto más alta, más sombra.
 export function sombraCristal(c: Colores, altura: 1 | 2 | 3 = 1): string {
-  // Grosor del canto que asoma por debajo.
-  const grosor = GROSOR_CANTO[altura];
   // Distancia y difuminado de la sombra amplia según la altura.
   const y = [0, 14, 18, 24][altura]; // Desplazamiento hacia abajo.
   const difuminado = [0, 34, 42, 56][altura]; // Difuminado.
-  // Capas de la sombra, en el orden explicado arriba.
+  // Capas de la sombra, de dentro a fuera.
   return [
-    `inset 0 1px 0 0 ${c.relieveLuz}`, // 1. Brillo del canto de arriba.
-    `inset 0 -1px 0 0 ${c.cristalCaustica}`, // 2. Luz que sale por el borde de abajo.
-    `inset 0 -16px 24px -20px ${c.relieveBajo}`, // 3. Abombado (más oscuro abajo).
-    `0 ${Math.round(grosor / 2)}px 0 0 ${c.cantoLuz}`, // 4a. Canto iluminado.
-    `0 ${grosor}px 0 0 ${c.cantoSombra}`, // 4b. Canto en sombra.
-    `0 ${grosor + 2}px 8px -4px ${c.cristalSombra}`, // 5a. Sombra de contacto.
-    `0 ${y}px ${difuminado}px -14px ${c.cristalSombra}`, // 5b. Sombra amplia.
+    `inset 0 1.5px 0.5px 0 ${c.relieveLuz}`, // Brillo fino en la curva de arriba.
+    `inset 0 12px 16px -14px ${c.relieveLuz}`, // La curva de arriba se ilumina y se apaga hacia dentro.
+    `inset 0 0 18px 0 ${c.burbujaBorde}`, // Halo por dentro de todos los bordes (borde redondeado).
+    `inset 0 -14px 20px -16px ${c.relieveBajo}`, // La curva de abajo, en sombra.
+    `inset 0 -2px 3px -1px ${c.cristalCaustica}`, // Luz que atraviesa y se concentra en el borde de abajo.
+    `0 3px 6px -2px ${c.cantoSombra}`, // Sombra pegada y suave (la parte de abajo es redonda, sin canto).
+    `0 ${y}px ${difuminado}px -14px ${c.cristalSombra}`, // Sombra amplia que la levanta del fondo.
   ].join(', ');
 }
 
 // Reflejos sobre el cristal (formato CSS, varias capas de degradado):
-//   - un velo de luz que baja desde el borde de arriba,
+//   - una cúpula de luz arriba (el reflejo curvo de una burbuja),
 //   - un reflejo amplio en la esquina de arriba a la izquierda (de donde viene la luz),
 //   - y un resplandor en la esquina de abajo a la derecha (la luz que atraviesa y sale).
 export function reflejoCristal(c: Colores): string {
   // Tres degradados apilados (el primero queda encima).
   return [
-    `linear-gradient(180deg, ${c.cristalReflejo} 0%, rgba(255, 255, 255, 0) 26%)`, // Velo de arriba.
-    `radial-gradient(130% 85% at 0% 0%, ${c.cristalReflejo} 0%, rgba(255, 255, 255, 0) 52%)`, // Reflejo de la esquina.
+    `radial-gradient(95% 42% at 50% 0%, ${c.cristalReflejo} 0%, rgba(255, 255, 255, 0) 100%)`, // Cúpula de luz arriba.
+    `radial-gradient(120% 80% at 0% 0%, ${c.cristalReflejo} 0%, rgba(255, 255, 255, 0) 50%)`, // Reflejo de la esquina.
     `radial-gradient(85% 55% at 100% 112%, ${c.cristalCaustica} 0%, rgba(255, 255, 255, 0) 70%)`, // Resplandor de abajo.
   ].join(', ');
 }
@@ -430,58 +430,63 @@ export function desenfoque(c: Colores, intensidad = 24): Record<string, string> 
   return { backdropFilter: `blur(${intensidad}px) saturate(190%) brightness(1.04)` };
 }
 
-// Estilo completo de una superficie de cristal en relieve (tarjetas, fichas, baldosas...).
+// Estilo completo de una superficie de cristal en forma de burbuja (tarjetas, fichas, baldosas...).
 export function superficieCristal(c: Colores, altura: 1 | 2 | 3 = 1) {
-  // Devolvemos relleno, canto, sombras y reflejos.
+  // Devolvemos relleno, borde, sombras y reflejos.
   return {
     backgroundColor: c.cristal, // Relleno translúcido.
-    borderWidth: 1, // Canto fino...
+    borderWidth: 1, // Filo fino...
     borderColor: c.cristalBorde, // ...luminoso.
-    boxShadow: sombraCristal(c, altura), // Relieve, grosor y sombras.
+    boxShadow: sombraCristal(c, altura), // Bordes redondeados y sombras.
     backgroundImage: reflejoCristal(c), // Reflejos.
   } as const;
 }
 
-// Caja en relieve DENTRO de una tarjeta (recuadros de cifras, plantillas, secciones...):
-// una lámina más fina que la tarjeta, con su canto de 2 píxeles y una sombra corta.
+// Burbuja pequeña DENTRO de una tarjeta (recuadros de cifras, plantillas, secciones...):
+// igual que una tarjeta pero más fina, con su halo, sus curvas y una sombra corta.
 export function relieveInterior(c: Colores) {
-  // Devolvemos relleno, canto, sombras y reflejo.
+  // Devolvemos relleno, borde, sombras y reflejo.
   return {
     backgroundColor: c.cristal, // Cristal (sobre la tarjeta se ve un poco más claro).
-    borderWidth: 1, // Canto fino...
+    borderWidth: 1, // Filo fino...
     borderColor: c.cristalBorde, // ...luminoso.
     backgroundImage: reflejoCristal(c), // Reflejos.
     boxShadow: [
-      `inset 0 1px 0 0 ${c.relieveLuz}`, // Brillo arriba.
-      `inset 0 -10px 16px -14px ${c.relieveBajo}`, // Abombado.
-      `0 1px 0 0 ${c.cantoLuz}`, // Canto iluminado.
-      `0 2px 0 0 ${c.cantoSombra}`, // Canto en sombra.
-      `0 6px 12px -8px ${c.cristalSombra}`, // Sombra corta.
+      `inset 0 1px 0.5px 0 ${c.relieveLuz}`, // Brillo en la curva de arriba.
+      `inset 0 8px 10px -9px ${c.relieveLuz}`, // Curva de arriba iluminada.
+      `inset 0 0 12px 0 ${c.burbujaBorde}`, // Halo de los bordes.
+      `inset 0 -9px 12px -10px ${c.relieveBajo}`, // Curva de abajo en sombra.
+      `inset 0 -1.5px 2px -1px ${c.cristalCaustica}`, // Luz en el borde de abajo.
+      `0 2px 5px -2px ${c.cantoSombra}`, // Sombra pegada y suave.
+      `0 8px 14px -10px ${c.cristalSombra}`, // Sombra corta.
     ].join(', '),
   } as const;
 }
 
-// Caja en relieve TEÑIDA de un color (por ejemplo, las baldosas de ahorro e inversión): igual
-// que relieveInterior, pero el relleno, el canto y la sombra son de ese color. "color" es #RRGGBB.
+// Burbuja TEÑIDA de un color (por ejemplo, las baldosas de ahorro e inversión): igual que
+// relieveInterior, pero el relleno, la curva de abajo y la sombra son de ese color. "color" es #RRGGBB.
 export function relieveTintado(c: Colores, color: string) {
-  // Devolvemos relleno, canto, sombras y reflejo.
+  // Devolvemos relleno, borde, sombras y reflejo.
   return {
     backgroundColor: color + '14', // Tinte muy suave.
-    borderWidth: 1, // Canto fino...
+    borderWidth: 1, // Filo fino...
     borderColor: color + '33', // ...teñido.
     backgroundImage: reflejoCristal(c), // Reflejos.
     boxShadow: [
-      `inset 0 1px 0 0 ${c.relieveLuz}`, // Brillo arriba.
-      `inset 0 -10px 16px -14px ${color}40`, // Abombado teñido.
-      `0 1px 0 0 ${c.cantoLuz}`, // Canto iluminado.
-      `0 3px 0 0 ${color}38`, // Canto teñido.
-      `0 8px 14px -8px ${color}55`, // Sombra de color.
+      `inset 0 1px 0.5px 0 ${c.relieveLuz}`, // Brillo en la curva de arriba.
+      `inset 0 8px 10px -9px ${c.relieveLuz}`, // Curva de arriba iluminada.
+      `inset 0 0 12px 0 ${c.burbujaBorde}`, // Halo de los bordes.
+      `inset 0 -9px 12px -9px ${color}45`, // Curva de abajo teñida.
+      `inset 0 -1.5px 2px -1px ${c.cristalCaustica}`, // Luz en el borde de abajo.
+      `0 2px 5px -2px ${color}45`, // Sombra pegada de su color.
+      `0 8px 14px -8px ${color}50`, // Sombra de color.
     ].join(', '),
   } as const;
 }
 
 // Hueco HUNDIDO en el cristal (campos de texto, buscador, carriles de las barras, selectores):
-// sombra por dentro arriba (el borde de arriba tapa la luz) y un labio de luz abajo.
+// un cuenco de bordes redondeados: sombra difuminada por dentro arriba (el borde de arriba tapa
+// la luz), algo de luz que rebota en el fondo de abajo y un labio de luz por fuera.
 export function hueco(c: Colores) {
   // Devolvemos relleno, borde y sombras.
   return {
@@ -489,22 +494,25 @@ export function hueco(c: Colores) {
     borderWidth: 1, // Borde fino...
     borderColor: c.borde, // ...gris translúcido.
     boxShadow: [
-      `inset 0 2px 5px -1px ${c.huecoSombra}`, // Sombra de dentro, arriba.
-      `inset 0 1px 1px 0 ${c.huecoSombra}`, // Filo oscuro justo bajo el borde de arriba.
-      `0 1px 0 0 ${c.huecoLuz}`, // Labio de luz por fuera, abajo.
+      `inset 0 3px 6px -2px ${c.huecoSombra}`, // Sombra de dentro, arriba (borde curvo).
+      `inset 0 1px 2px 0 ${c.huecoSombra}`, // Filo oscuro bajo el borde de arriba.
+      `inset 0 -2px 4px -2px ${c.huecoLuz}`, // Luz que rebota abajo, por dentro.
+      `0 1px 1px 0 ${c.huecoLuz}`, // Labio de luz por fuera, abajo.
     ].join(', '),
   } as const;
 }
 
 // Sombra de una LENTE redonda (gemas de iconos, puntos, botones redondos): una esfera de
-// cristal con brillo arriba, el borde de abajo más oscuro y una sombra corta debajo.
-// "tinte" es el color de la lente (para teñir su canto y su sombra).
+// cristal con brillo arriba, halo en el borde, la parte de abajo más oscura y una sombra corta.
+// "tinte" es el color de la lente (para teñir su curva y su sombra).
 export function sombraLente(c: Colores, tinte: string): string {
-  // Capas: brillo arriba, borde de abajo teñido, canto y sombra.
+  // Capas: brillo arriba, halo, curva de abajo teñida, luz abajo y sombras suaves.
   return [
     `inset 0 1px 1px 0 ${c.relieveLuz}`, // Brillo arriba.
-    `inset 0 -3px 5px -2px ${tinte}38`, // Borde de abajo teñido (la esfera se curva).
-    `0 2px 0 0 ${tinte}26`, // Grosor teñido.
+    `inset 0 0 6px 0 ${c.burbujaBorde}`, // Halo del borde (esfera).
+    `inset 0 -3px 5px -2px ${tinte}40`, // La esfera se curva y oscurece abajo.
+    `inset 0 -1px 1.5px -0.5px ${c.cristalCaustica}`, // Luz en el borde de abajo.
+    `0 2px 4px -1px ${tinte}30`, // Sombra pegada teñida.
     `0 4px 8px -3px ${c.cristalSombra}`, // Sombra corta.
   ].join(', ');
 }
@@ -512,15 +520,15 @@ export function sombraLente(c: Colores, tinte: string): string {
 // Reflejo de una lente: un brillo redondo arriba a la izquierda, como en una canica de cristal.
 export const REFLEJO_LENTE = 'radial-gradient(75% 55% at 35% 18%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 62%)';
 
-// Degradado de un botón "de gel" (relieve 3D): una franja brillante arriba (como el reflejo de
-// una gota) y más oscuro abajo.
+// Degradado de un botón "de gel" con forma de gota: una cúpula de brillo arriba (el reflejo
+// curvo de una gota) que se funde sin cortes y la parte de abajo algo más oscura.
 export function degradadoGel(color: string, oscuro: boolean): string {
   // Brillo de arriba (más fuerte en claro).
-  const brillo = oscuro ? 'rgba(255, 255, 255, 0.26)' : 'rgba(255, 255, 255, 0.42)';
+  const brillo = oscuro ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.46)';
   // Sombra de abajo.
-  const fondo = oscuro ? 'rgba(0, 0, 0, 0.22)' : 'rgba(0, 0, 0, 0.16)';
-  // Franja de brillo arriba que se corta a la mitad (como el reflejo de una gota) y oscuro abajo.
-  return `linear-gradient(180deg, ${brillo} 0%, rgba(255, 255, 255, 0.08) 48%, rgba(255, 255, 255, 0) 52%, ${fondo} 100%)`;
+  const fondo = oscuro ? 'rgba(0, 0, 0, 0.22)' : 'rgba(0, 0, 0, 0.14)';
+  // Cúpula de brillo arriba (sin bordes duros) y oscurecido suave abajo.
+  return `radial-gradient(90% 62% at 50% 0%, ${brillo} 0%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, ${fondo} 100%)`;
 }
 
 // Relleno de una barra como un TUBO de gel de color: una franja de brillo arriba, más oscuro
@@ -529,82 +537,89 @@ export function tuboGel(color: string, oscuro: boolean) {
   // Devolvemos relleno, degradado y sombras.
   return {
     backgroundColor: color, // Color del tubo.
-    // Brillo arriba que se corta a media altura y sombra abajo (forma de tubo).
-    backgroundImage: `linear-gradient(180deg, rgba(255, 255, 255, ${oscuro ? 0.32 : 0.52}) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, ${oscuro ? 0.26 : 0.18}) 100%)`,
+    // Brillo arriba que se funde a media altura y sombra abajo (forma de tubo redondo).
+    backgroundImage: `linear-gradient(180deg, rgba(255, 255, 255, ${oscuro ? 0.32 : 0.52}) 0%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0) 58%, rgba(0, 0, 0, ${oscuro ? 0.26 : 0.18}) 100%)`,
     // Filo de luz arriba, borde oscuro abajo y resplandor de su color.
-    boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.45), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.16), 0 1px 5px -1px ${color}`,
+    boxShadow: `inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.18), 0 1px 5px -1px ${color}`,
   } as const;
 }
 
-// Sombra de un botón de gel de color (como una tecla): brillo arriba, su canto del mismo color
-// más oscuro asomando por debajo y una sombra de color. "pulsado" = hundido (canto casi oculto).
+// Sombra de un botón de gel de color con forma de gota: brillo en la curva de arriba, halo de
+// luz en los bordes, la curva de abajo más oscura, la luz que la atraviesa abajo y sombras
+// suaves de su color (sin canto plano). "pulsado" = hundido (casi pegado al fondo).
 export function sombraGel(color: string, pulsado = false): string {
-  // Canto: el color del botón oscurecido.
-  const canto = sombrear(color, 0.38);
-  // Capas: brillo arriba, sombra interior abajo, canto y sombra de color.
+  // Sombra pegada: el color del botón oscurecido.
+  const pegada = sombrear(color, 0.38);
+  // Capas, de dentro a fuera.
   return [
-    `inset 0 1px 0 0 rgba(255, 255, 255, 0.45)`, // Brillo arriba.
-    `inset 0 -2px 4px 0 rgba(0, 0, 0, 0.14)`, // Sombra interior abajo.
-    `0 ${pulsado ? 1 : 3}px 0 0 ${canto}`, // Canto (más fino al hundirse).
+    `inset 0 1.5px 0.5px 0 rgba(255, 255, 255, 0.55)`, // Brillo en la curva de arriba.
+    `inset 0 0 10px 0 rgba(255, 255, 255, 0.18)`, // Halo de los bordes (gota redondeada).
+    `inset 0 -5px 9px -3px rgba(0, 0, 0, ${pulsado ? 0.1 : 0.2})`, // La curva de abajo, en sombra.
+    `inset 0 -1.5px 2px -1px rgba(255, 255, 255, 0.35)`, // Luz que atraviesa y sale por abajo.
+    `0 ${pulsado ? 1 : 3}px ${pulsado ? 2 : 5}px -1px ${pegada}`, // Sombra pegada (más corta al hundirse).
     pulsado ? `0 3px 8px -4px ${color}` : `0 10px 22px -8px ${color}`, // Sombra de color.
   ].join(', ');
 }
 
-// Sombra de una TECLA de cristal tintado (botones claros, pastillas elegidas): brillo arriba,
-// abombado teñido, su canto teñido asomando por debajo y una sombra corta. "tinte" es #RRGGBB.
-// "pulsado" = hundida (el canto casi desaparece, como una tecla de verdad).
+// Sombra de una TECLA-burbuja de cristal tintado (botones claros, pastillas elegidas): brillo
+// arriba, halo en los bordes, curva de abajo teñida y sombras suaves. "tinte" es #RRGGBB.
+// "pulsado" = hundida (la burbuja se aplasta y casi no hace sombra).
 export function sombraTecla(c: Colores, tinte: string, pulsado = false): string {
-  // Capas: brillo arriba, abombado, canto y sombra.
+  // Capas, de dentro a fuera.
   return [
-    `inset 0 1px 0 0 ${c.relieveLuz}`, // Brillo arriba.
-    `inset 0 -6px 10px -8px ${tinte}45`, // Abombado teñido.
-    `0 ${pulsado ? 1 : 3}px 0 0 ${tinte}38`, // Canto teñido (más fino al hundirse).
+    `inset 0 1px 0.5px 0 ${c.relieveLuz}`, // Brillo en la curva de arriba.
+    `inset 0 0 8px 0 ${c.burbujaBorde}`, // Halo de los bordes.
+    pulsado ? `inset 0 2px 5px -1px ${tinte}40` : `inset 0 -5px 8px -5px ${tinte}50`, // Curva de abajo teñida (o hundida).
+    `inset 0 -1px 1.5px -0.5px ${c.cristalCaustica}`, // Luz en el borde de abajo.
+    `0 ${pulsado ? 1 : 2}px ${pulsado ? 2 : 5}px -1px ${tinte}35`, // Sombra pegada teñida.
     `0 ${pulsado ? 2 : 6}px ${pulsado ? 4 : 12}px -6px ${c.cristalSombra}`, // Sombra corta.
   ].join(', ');
 }
 
-// Brillo de una tecla de cristal claro: una franja de luz en la mitad de arriba.
-export const BRILLO_TECLA = 'linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0) 52%)';
+// Brillo de una tecla-burbuja de cristal claro: una cúpula de luz en la parte de arriba que se
+// funde sin cortes (como el reflejo en una burbuja).
+export const BRILLO_TECLA = 'radial-gradient(95% 65% at 50% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 70%, rgba(255, 255, 255, 0) 100%)';
 
-// Bloque GRUESO de cristal de color (el dinero total, la cabecera de una cuenta): reflejo
-// arriba a la izquierda, más oscuro abajo, su canto del mismo color asomando por debajo en dos
-// tonos y una sombra de su color que lo levanta. "color" es #RRGGBB (el más oscuro del bloque).
+// Bloque GRUESO de cristal de color con forma de burbuja (el dinero total, la cabecera de una
+// cuenta): reflejo arriba a la izquierda, bordes redondeados con halo de luz, la curva de abajo
+// más oscura y una sombra de su color que lo levanta. "color" es #RRGGBB (el más oscuro del bloque).
 export function bloqueColor(color: string) {
-  // Devolvemos degradados, canto y sombras (el relleno lo pone cada bloque).
+  // Devolvemos degradados, borde y sombras (el relleno lo pone cada bloque).
   return {
-    // Reflejo de la esquina de arriba a la izquierda y sombra suave en la parte de abajo.
-    backgroundImage: `radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14) 100%)`,
-    borderWidth: 1, // Canto del cristal...
+    // Reflejo de la esquina de arriba a la izquierda, cúpula de luz arriba y sombra suave abajo.
+    backgroundImage: `radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 46%), radial-gradient(90% 38% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14) 100%)`,
+    borderWidth: 1, // Filo del cristal...
     borderColor: 'rgba(255, 255, 255, 0.24)', // ...claro.
     boxShadow: [
-      'inset 0 1px 0 0 rgba(255, 255, 255, 0.5)', // Brillo del canto de arriba.
-      'inset 0 -1px 0 0 rgba(255, 255, 255, 0.16)', // Luz que sale por el borde de abajo.
-      'inset 0 -20px 28px -22px rgba(0, 0, 0, 0.35)', // Abombado (más oscuro abajo).
-      `0 3px 0 0 ${sombrear(color, 0.2)}`, // Canto (parte iluminada).
-      `0 6px 0 0 ${sombrear(color, 0.45)}`, // Canto (parte en sombra).
-      '0 9px 10px -4px rgba(0, 0, 0, 0.22)', // Sombra de contacto.
+      'inset 0 1.5px 0.5px 0 rgba(255, 255, 255, 0.55)', // Brillo en la curva de arriba.
+      'inset 0 14px 20px -16px rgba(255, 255, 255, 0.4)', // Curva de arriba iluminada.
+      'inset 0 0 24px 0 rgba(255, 255, 255, 0.13)', // Halo de los bordes (burbuja).
+      'inset 0 -22px 30px -22px rgba(0, 0, 0, 0.4)', // Curva de abajo, en sombra.
+      'inset 0 -2px 3px -1px rgba(255, 255, 255, 0.24)', // Luz que sale por el borde de abajo.
+      `0 4px 8px -2px ${sombrear(color, 0.35)}`, // Sombra pegada y suave.
       `0 26px 46px -20px ${color}`, // Sombra de su color.
     ].join(', '),
   } as const;
 }
 
-// Pastilla de cristal blanco ENCIMA de un bloque de color (importes del dinero total, datos
-// de una cuenta): brillo arriba, su canto oscuro y una sombra corta.
+// Burbuja de cristal blanco ENCIMA de un bloque de color (importes del dinero total, datos
+// de una cuenta): brillo arriba, halo en los bordes, curva de abajo y una sombra corta.
 export const PASTILLA_SOBRE_COLOR = {
   backgroundColor: 'rgba(255, 255, 255, 0.16)', // Blanco muy transparente.
-  backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 55%)', // Franja de luz arriba.
-  borderWidth: 1, // Canto...
+  backgroundImage: 'radial-gradient(95% 60% at 50% 0%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 100%)', // Cúpula de luz arriba.
+  borderWidth: 1, // Filo...
   borderColor: 'rgba(255, 255, 255, 0.24)', // ...claro.
-  boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.4), 0 2px 0 0 rgba(0, 0, 0, 0.14), 0 7px 12px -6px rgba(0, 0, 0, 0.35)', // Brillo, canto y sombra.
+  boxShadow:
+    'inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.45), inset 0 0 10px 0 rgba(255, 255, 255, 0.12), inset 0 -4px 7px -4px rgba(0, 0, 0, 0.2), 0 3px 6px -2px rgba(0, 0, 0, 0.25), 0 8px 14px -8px rgba(0, 0, 0, 0.3)', // Brillo, halo, curva y sombras.
 } as const;
 
 // Canica de cristal de color (círculos para elegir un color): reflejo arriba a la izquierda,
-// borde de abajo más oscuro y una sombra corta.
+// halo en el borde, la parte de abajo más oscura y una sombra corta.
 export function canica(c: Colores) {
   // Devolvemos reflejo y sombras (el color lo pone cada círculo).
   return {
     backgroundImage: REFLEJO_LENTE, // Reflejo de canica.
-    boxShadow: `inset 0 -3px 5px 0 rgba(0, 0, 0, 0.22), 0 3px 6px -2px ${c.cristalSombra}`, // Borde de abajo oscuro y sombra.
+    boxShadow: `inset 0 0 6px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 5px 0 rgba(0, 0, 0, 0.22), 0 3px 6px -2px ${c.cristalSombra}`, // Halo, curva de abajo y sombra.
   } as const;
 }
 
